@@ -256,7 +256,10 @@ result — frequency, attack, fade-out, the Nyquist limit, sequence timing and a
 decoded WAV export — because a mocked `AudioContext` cannot show what would be
 heard. Playwright's WebKit ships without Web Audio, so those tests report as
 skipped there and real Safari, iOS and Android checks on devices stay open in
-ROADMAP P00. UI and actual browser audio tests are still needed.
+ROADMAP P00. Run the three-engine suite separately from coverage. On a
+busy machine, use `npm test -- --pool=threads --maxWorkers=2` and then
+`npm run test:browser -- --maxWorkers=1`. The practice tests exercise each
+language separately, including wrong answers, hints and keyboard focus.
 The 24 lint errors found by the audit are fixed (ROADMAP P00); `npm run lint`
 and `npm run format:check` must pass, and the Baseline checks GitHub workflow
 fails on a lint or formatting error. `npm run format` rewrites the authored

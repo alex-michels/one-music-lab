@@ -27,7 +27,16 @@ test('Acoustics and musical form have separate searchable periods and permanent 
   expect(new Set(terms.map(termAnchor)).size).toBe(terms.length);
 });
 
+test('Generalbass keeps both the notation and the accompaniment practice discoverable', () => {
+  const found = results('Generalbass', 'de');
+  expect(found.exact).toContain('Figured bass');
+  expect(found.exact).toContain('concept-821');
+  expect(results('Generalbasspraxis', 'de').exact).toEqual(['concept-821']);
+});
+
 test.each([
+  ['en', '4–3 motion', 'concept-828'],
+  ['ru', 'Fourth to third (4–3)', 'concept-828'],
   ['ru', '  BASS   CLEF  ', 'Bass clef'],
   ['de', 'ступень 0', 'Scala degree'],
   ['ru', 'Scala-Index', 'Scala degree'],

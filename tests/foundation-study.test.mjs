@@ -173,8 +173,9 @@ afterEach(async () => {
   container?.remove();
   root = container = null;
 });
-test('Each lesson offers a specific practice route with a changed example, hints and feedback', async () => {
-  for (const lang of ['ru', 'de', 'en'])
+test.each(['ru', 'de', 'en'])(
+  'Each %s lesson offers a specific practice route with a changed example, hints and feedback',
+  async (lang) => {
     for (const study of studies) {
       const topic = study.topicId;
       await show(Theory, {
@@ -233,7 +234,8 @@ test('Each lesson offers a specific practice route with a changed example, hints
       if (lang === 'ru' && topic === 'scales')
         expect(find('.answer-correct i').textContent).toBe('фа-диез');
     }
-});
+  },
+);
 test('A learner can locate the source section for both a worked example and a related exercise without leaving the lesson', async () => {
   for (const [topic, lang, expected, words] of [
     [

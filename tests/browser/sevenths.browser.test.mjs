@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SeventhsLab } from '../../components/sevenths-lab.tsx';
+import { glyphs } from '../../lib/glyphs.ts';
 import '../../app/globals.css';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let host, root;
@@ -31,6 +32,18 @@ test('An inversion changes the bass but preserves the root in three languages. E
   await page.viewport(320, 840);
   await mount('ru');
   expect(all('.listen-button')).toHaveLength(0);
+  expect(
+    all('figure path').some((p) => p.getAttribute('d') === glyphs.fClef),
+  ).toBe(true);
+  expect(all('select')[1].offsetWidth).toBeGreaterThan(220);
+  expect(host.querySelector('fieldset p strong').textContent).toBe(
+    'Малый мажорный септаккорд',
+  );
+  await select(1, 8);
+  expect(
+    all('figure path').some((p) => p.getAttribute('d') === glyphs.gClef),
+  ).toBe(true);
+  await select(1, 0);
   await select(0, 'G');
   await select(2, 3);
   expect(output(0)).toContain('Бас · фа');

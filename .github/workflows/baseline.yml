@@ -21,7 +21,7 @@ jobs:
   baseline:
     name: Tests, types, lint, build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -94,7 +94,7 @@ jobs:
         if: always()
         run: |
           printf '%s\n' '## Baseline only — not publication readiness' >> "$GITHUB_STEP_SUMMARY"
-          printf '%s\n' 'Coverage now measures every authored file, but the numbers are low and no threshold is enforced yet; browser and audio paths are not covered. ROADMAP P00 and gate G remain open.' >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' 'V8 measures the unit and Chromium suites, including audio. Firefox and WebKit run separately. See the attached report for gaps. There is no percentage threshold. Publication requires separate owner approval.' >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' 'Lint is a required step; the run fails on any lint error.' >> "$GITHUB_STEP_SUMMARY"
       - name: Attach audit reports
         if: always()

@@ -74,7 +74,7 @@ microphone, tunnel, hosting credentials or external service is needed to run it.
   details, then submits an answer in each foundation study with the keyboard.
   The focused explanation must include the correct answer. Asking for a new
   example must clear the result and focus the new question.
-  These 516 view checks cover the present course inventory. They do not
+  These 600 view checks cover the present course inventory. They do not
   establish that all planned topics have been authored.
 
 - Each language path returns its own document before hydration. Tests

@@ -1,3 +1,7 @@
+fieldset label.formula {
+  flex-basis: 21rem;
+}
+
 .numbers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(6.7rem, 100%), 1fr));

@@ -34,11 +34,11 @@ const concepts = [
   term(
     821,
     'concept-821',
-    t('Thoroughbass', 'Генерал-бас', 'Generalbass'),
+    t('Thoroughbass', 'Генерал-бас', 'Generalbasspraxis'),
     t(
       'Figured bass practice, thorough-bass',
       'Цифрованный бас, практика генерал-баса',
-      'Generalbaß, bezifferter Bass',
+      'Generalbass, Generalbaß, bezifferter Bass',
     ),
     t(
       'An accompaniment practice in which a bass line serves as the harmonic foundation. Figures help identify the notes above it. In use in the Baroque period and cultivated later as a teaching method, it left choices of disposition to the player.',
@@ -165,9 +165,13 @@ const concepts = [
   term(
     828,
     'concept-828',
-    t('4–3 motion', 'Ход 4–3 над басом', 'Quart-Terz-Fortschreitung'),
     t(
-      'Prepared fourth, 4–3 suspension',
+      'Fourth to third (4–3)',
+      'Ход 4–3 над басом',
+      'Quart-Terz-Fortschreitung',
+    ),
+    t(
+      'Prepared fourth, 4–3 motion, 4–3 suspension',
       'Приготовленная кварта, задержание 4–3',
       'Vorbereitete Quarte, Quartvorhalt',
     ),

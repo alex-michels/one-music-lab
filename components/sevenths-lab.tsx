@@ -92,7 +92,7 @@ function Forge(props: WorkshopProps) {
               ))}
             </select>
           </label>
-          <label>
+          <label className={styles.formula}>
             {t('Chord', 'Аккорд', 'Akkord')[lang]}
             <select
               value={shape}
@@ -125,7 +125,9 @@ function Forge(props: WorkshopProps) {
             </label>
           )}
         </div>
-        <p>{chord.recipe.clue[lang]}</p>
+        <p>
+          <strong>{chord.recipe.name[lang]}</strong>. {chord.recipe.clue[lang]}
+        </p>
         <div className={styles.numbers}>
           {chord.stacked.map((m) => (
             <div
@@ -148,7 +150,15 @@ function Forge(props: WorkshopProps) {
           }
         </p>
         <figure className="workshop-score">
-          <Staff pitches={pitches} lang={lang} />
+          <Staff
+            pitches={pitches}
+            lang={lang}
+            clef={
+              pitches[0].midi < 55 && pitches[pitches.length - 1].midi <= 64
+                ? 'bass'
+                : 'treble'
+            }
+          />
           <figcaption>
             <strong>{chord.symbol}</strong> · {lineNames(pitches, lang)}
           </figcaption>
