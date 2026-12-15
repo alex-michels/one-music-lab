@@ -35,6 +35,8 @@ jobs:
         run: npm test
       - name: Reproduce notation glyphs from pinned Verovio
         run: npm run glyphs:check
+      - name: Reproduce the notation examples
+        run: npm run notation:check
       - name: Browser, audio and accessibility tests (Chromium, Firefox, WebKit)
         # Concurrent pages in Firefox can take keyboard focus from one another.
         run: npm run test:browser -- --maxWorkers=1
@@ -74,6 +76,7 @@ jobs:
         run: |
           npm run build:static
           npm run test:static
+          npm run test:journey
           # The three language roots are documents in their own right, not
           # variants of index.html: en/ru/de each carry their own lang, their
           # own description and their own canonical. Packing the list without

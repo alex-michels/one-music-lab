@@ -58,6 +58,8 @@ an ephemeral port at `127.0.0.1`. Each scenario uses a fresh browser profile
 with service workers blocked. Requests outside the test origin and uncaught
 page errors fail the test. The server closes at the end. No account,
 microphone, tunnel, hosting credentials or external service is needed to run it.
+The baseline workflow runs this suite on the same static build it packages.
+It also checks glyphs and notation examples against the pinned renderer.
 
 ## What the tests establish
 
@@ -70,8 +72,10 @@ timing and timbre. Both exercise the same authentic cadence.
 The independent site journey below still tests the built assets.
 
 The 360 px component tour navigates to 50 lessons in each language through
-real fragment changes. It waits for the browser's `hashchange` event and
-checks the address and lesson before measuring the layout. Rapidly calling
+real fragment changes. It uses `location.replace`, waits for the browser's
+`hashchange` event and checks the address, the history length and the lesson
+before measuring the layout. Keeping one history entry for the tour leaves
+room for the separate Back and Forward tests. Rapidly calling
 `replaceState` for the whole tour had exhausted WebKit's history update
 budget and interrupted the cleanup of later tests.
 

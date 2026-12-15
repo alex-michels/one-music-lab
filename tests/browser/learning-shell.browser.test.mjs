@@ -26,16 +26,19 @@ async function visit(hash) {
   });
 }
 // A rapid tour of 150 lesson pages exceeds WebKit's replaceState budget.
-// Follow real fragment navigations here, waiting for each native event.
+// Follow real fragment navigations without filling the joint history of
+// the runner and its iframe before the Back/Forward tests.
 async function followLesson(hash) {
+  const entries = window.history.length;
   await act(async () => {
     if (window.location.hash === hash) return;
     await new Promise((resolve) => {
       window.addEventListener('hashchange', resolve, { once: true });
-      window.location.hash = hash;
+      window.location.replace(hash);
     });
   });
   expect(window.location.hash).toBe(hash);
+  expect(window.history.length).toBe(entries);
   expect(container.querySelector('.lesson-article')).not.toBeNull();
 }
 const click = (element) =>
