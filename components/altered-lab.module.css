@@ -1,0 +1,73 @@
+.figure,
+.voices,
+.staff,
+.readings {
+  display: grid;
+  min-width: 0;
+  gap: var(--sp-2);
+  overflow-wrap: anywhere;
+}
+.figure figcaption {
+  font-size: var(--t-lead);
+  font-weight: var(--w-medium);
+}
+.voices {
+  font-size: var(--t-ui);
+}
+.notes {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  margin-top: var(--sp-1);
+}
+.notes > span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-1);
+  align-content: start;
+  padding: var(--sp-1);
+  background: var(--c-surface);
+  border-radius: var(--r-2);
+}
+.notes small {
+  color: var(--c-ink-2);
+  font-size: var(--t-meta);
+}
+.active {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.staff {
+  margin-block: var(--sp-1);
+  padding-top: var(--sp-2);
+  border-top: var(--bw) solid var(--c-rule-strong);
+}
+.staff svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 15rem;
+  margin-inline: auto;
+}
+.readings {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.readings > button[aria-pressed='true'] {
+  color: var(--c-surface);
+  background: var(--c-ink);
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+@media (min-width: 42rem) {
+  .voices > div {
+    display: grid;
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+    gap: var(--sp-2);
+    align-items: center;
+  }
+  .staff {
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+    align-items: center;
+  }
+}

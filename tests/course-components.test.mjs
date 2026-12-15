@@ -47,11 +47,11 @@ test('All four indexes use the same complete teaching order, with honest practic
   for (const lang of ['en', 'ru', 'de'])
     for (const lens of ['read', 'play', 'drill', 'define']) {
       await mount(CourseIndex, { route: route(lens, lang) });
-      expect(container.querySelectorAll('.course-chapter')).toHaveLength(5);
+      expect(container.querySelectorAll('.course-chapter')).toHaveLength(16);
       const links = [
         ...container.querySelectorAll('.chapter-lessons > li > a'),
       ];
-      expect(links).toHaveLength(19);
+      expect(links).toHaveLength(50);
       expect(
         links.map(
           (link) =>
@@ -70,9 +70,11 @@ test('All four indexes use the same complete teaching order, with honest practic
         );
       if (lens === 'drill') {
         expect(container.querySelectorAll('.course-unavailable')).toHaveLength(
-          6,
+          0,
         );
-        expect(links[0].hash).toBe(`#/${lang}/t/sound/read`);
+        expect(links.map((link) => link.hash)).toEqual(
+          readingOrder.map((id) => `#/${lang}/t/${id}/drill`),
+        );
       }
       expect(
         container.querySelectorAll('.chapter-prerequisites a').length,
@@ -87,7 +89,7 @@ test('Section and chapter indexes filter lessons without exposing unrelated exer
     }),
   });
   expect(container.querySelectorAll('.course-chapter')).toHaveLength(1);
-  expect(container.querySelectorAll('.chapter-lessons > li')).toHaveLength(4);
+  expect(container.querySelectorAll('.chapter-lessons > li')).toHaveLength(5);
   await mount(CourseIndex, {
     route: route('drill', 'ru', {
       collection: { kind: 'chapter', id: 'rhythm' },
@@ -129,9 +131,20 @@ test('A lesson always exposes its actual position, prerequisites, definitions an
   }
   expect(container.querySelector('.course-finish a').hash).toBe('#/ru/read');
   await mount(LessonNavigation, { topic: 'chords', lang: 'en' });
+  expect(container.querySelector('[rel="next"]').hash).toBe(
+    '#/en/t/cadences/read',
+  );
+  await mount(LessonNavigation, { topic: 'cadences', lang: 'en' });
   expect(container.querySelector('[rel="next"]').textContent).toContain(
     'Next chapter',
   );
+  await mount(LessonConnections, { topic: 'cadences', lang: 'de' });
+  expect(
+    Array.from(
+      container.querySelectorAll('.chapter-prerequisites a'),
+      (link) => link.hash,
+    ),
+  ).toEqual(['#/de/t/scales/read', '#/de/t/chords/read']);
 });
 
 test('Topic context and available chapter links follow the selected view', async () => {
@@ -147,7 +160,7 @@ test('Topic context and available chapter links follow the selected view', async
     ).toContain('1 / 2');
     expect(
       container.querySelector('.chapter-contents [aria-current="page"]').hash,
-    ).toBe(`#/de/t/sound/${lens === 'drill' ? 'read' : lens}`);
+    ).toBe(`#/de/t/sound/${lens}`);
     await mount(CourseNavigation, { route: route(lens) });
     expect(container.querySelector('.course-browse') !== null).toBe(
       lens !== 'read',
@@ -175,13 +188,21 @@ test('Topic context and available chapter links follow the selected view', async
   }
 });
 
-test('A direct drill URL for an unscored topic explains the gap and returns to its own experiment', async () => {
+test('A direct chord drill asks about the bass and returns to the same topic in all views', async () => {
   for (const lang of ['en', 'ru', 'de']) {
     await mount(Practice, { lang, topic: 'chords' });
-    expect(container.querySelector('.drill-question')).toBeNull();
     expect(
-      [...container.querySelectorAll('a')].map((link) => link.hash),
-    ).toEqual([`#/${lang}/t/chords/play`, `#/${lang}/t/chords/read`]);
+      container
+        .querySelector('.foundation-study .exercise-prompt')
+        .textContent.toLowerCase(),
+    ).toContain(lang === 'ru' ? 'бас' : 'bass');
+    expect(
+      [...container.querySelectorAll('.study-links a')].map(
+        (link) => link.hash,
+      ),
+    ).toEqual(
+      ['read', 'play', 'define'].map((lens) => `#/${lang}/t/chords/${lens}`),
+    );
   }
 });
 

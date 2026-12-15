@@ -40,9 +40,11 @@ test('The complete file catalog passes the seven-entity schema and graph checks 
   expect(contentProblems(catalog)).toEqual([]);
   expect(catalogSchema.parse(catalog)).toEqual(catalog);
   expect(catalog.topics.map((topic) => topic.id)).toEqual([...TOPIC_IDS]);
-  expect(catalog.lessons).toHaveLength(19);
-  expect(catalog.experiments).toHaveLength(19);
-  expect(catalog.concepts).toHaveLength(141);
+  expect(catalog.lessons).toHaveLength(50);
+  expect(catalog.experiments).toHaveLength(50);
+  expect(catalog.concepts).toHaveLength(557);
+  expect(view.notationReferences).toHaveLength(432);
+  expect(catalog.sources).toHaveLength(400);
   expect(
     catalog.exercises
       .filter((exercise) => exercise.kind === 'generated')
@@ -78,9 +80,42 @@ test('Migration preserves every published text, citation, Russian note marker, p
     course,
   };
   for (const [key, value] of Object.entries(values))
-    expect(digest(value), `${key} changed from ${fixture.base}`).toBe(
-      fixture.digests[key],
-    );
+    expect
+      .soft(digest(value), `${key} changed from ${fixture.base}`)
+      .toBe(fixture.digests[key]);
+});
+
+test('Dictation in 2/4 has checked sources and does not become a scored notation rule', () => {
+  const [record] = view.dictations;
+  expect(record.prerequisites).toEqual(['durations', 'dots-ties']);
+  expect(
+    view.lessonSources['beat-division'].map((source) => source.id),
+  ).toEqual(
+    expect.arrayContaining([
+      'source-077',
+      'source-078',
+      'source-018',
+      'source-050',
+      'source-009',
+    ]),
+  );
+  expect(Object.keys(view.ruleTopic)).not.toContain(record.id);
+  for (const lang of ['en', 'ru', 'de']) {
+    expect(record.label[lang]).toContain('2/4');
+    for (const id of ['Rhythmic cell', 'Rhythmic dictation']) {
+      const term = view.terms.find((entry) => entry.id === id);
+      expect(term.lesson).toBe('beat-division');
+      expect(term.body[lang]).toBeTruthy();
+      expect(term.relatedTopics).toContain('dots-ties');
+    }
+  }
+  const invalid = copy();
+  invalid.exercises.find((item) => item.kind === 'dictation').sourceIds = [
+    'source-042',
+  ];
+  expect(contentProblems(invalid)).toContain(
+    'exercises.rhythm-dictation.sourceIds: unchecked source source-042',
+  );
 });
 
 test('Renaming a localized headword never changes its permanent concept URL', () => {
@@ -98,6 +133,11 @@ test('Prerequisites, forward modules and notation presets resolve to the existin
   for (const topic of catalog.topics) {
     const chapter = chapters.find((entry) => entry.lessons.includes(topic.id));
     expect(topic.prerequisites, topic.id).toEqual(chapter.prerequisites);
+    const sequence = chapters.flatMap((entry) => entry.lessons);
+    for (const id of view.lessonPrerequisites[topic.id])
+      expect(sequence.slice(0, sequence.indexOf(topic.id)), topic.id).toContain(
+        id,
+      );
   }
   expect(
     catalog.lessons
@@ -143,19 +183,32 @@ test('Every registered asset, source evidence path and rights notice exists; not
     }
 });
 
-test('Migration does not silently certify old citations or invent evidence for unsourced concepts', () => {
-  expect(catalog.concepts.filter((concept) => !concept.sourceId)).toHaveLength(
-    12,
+test('Reviewed claims have locators, reviewers and dates while inherited citations stay distinct', () => {
+  expect(catalog.concepts.filter((concept) => !concept.sourceId)).toEqual([]);
+  for (const study of view.studies) {
+    expect(study.sources.length).toBeGreaterThan(0);
+    for (const citation of study.sources)
+      expect(
+        catalog.sources.find((s) => s.title === citation.title),
+      ).toMatchObject({
+        verification: 'checked',
+        reviewer: expect.any(String),
+        checkedOn: expect.any(String),
+        locator: expect.any(String),
+        edition: expect.any(String),
+      });
+  }
+  for (const lesson of catalog.lessons)
+    expect(catalog.sources.find((s) => s.id === lesson.sourceId)).toMatchObject(
+      {
+        verification: 'checked',
+        edition: expect.any(String),
+        locator: expect.any(String),
+      },
+    );
+  expect(view.lessons.find((l) => l.id === 'scales').source).toContain(
+    'TheMajorScale.html',
   );
-  expect(
-    catalog.sources.every(
-      (source) => source.verification === 'inherited-unverified',
-    ),
-  ).toBe(true);
-  expect(catalog.sources.some((source) => source.locator === null)).toBe(true);
-  expect(
-    catalog.sources.some((source) => source.url.includes('table-of-contents')),
-  ).toBe(true);
   expect(
     catalog.assets
       .filter((asset) => asset.kind === 'notation-figure')
@@ -165,7 +218,78 @@ test('Migration does not silently certify old citations or invent evidence for u
   ).toBe(true);
 });
 
+test('An inherited reference is allowed as context only, including when a locator is unknown', () => {
+  const c = copy();
+  const old = {
+    ...c.sources[0],
+    id: 'legacy-example',
+    verification: 'inherited-unverified',
+    locator: null,
+    edition: null,
+  };
+  delete old.checkedOn;
+  delete old.reviewer;
+  c.sources.push(old);
+  c.concepts[0].furtherSourceIds = [old.id];
+  expect(contentProblems(c)).toEqual([]);
+  for (const use of [
+    (v) => {
+      v.lessons[0].sourceId = old.id;
+    },
+    (v) => {
+      reading(v).reading.sourceId = old.id;
+    },
+    (v) => {
+      v.concepts[0].sourceId = old.id;
+    },
+    (v) => {
+      generated(v).sourceIds.push(old.id);
+    },
+    (v) => {
+      diagnostic(v)[0].sourceIds = [old.id];
+    },
+    (v) => {
+      v.exercises.find((s) => s.kind === 'study').sourceIds = [old.id];
+    },
+  ]) {
+    const invalid = structuredClone(c);
+    use(invalid);
+    expect(contentProblems(invalid)).toEqual([
+      expect.stringContaining('unchecked source legacy-example'),
+    ]);
+  }
+});
+
 test.each([
+  ...['reviewer', 'edition', 'locator', 'checkedOn'].map((field) => [
+    'checked source without ' + field,
+    (c) => {
+      delete c.sources.find((s) => s.verification === 'checked')[field];
+    },
+    field,
+  ]),
+  [
+    'nonexistent check date',
+    (c) => {
+      c.sources.find((s) => s.verification === 'checked').checkedOn =
+        '2026-02-30';
+    },
+    'checkedOn',
+  ],
+  [
+    'definition without primary evidence',
+    (c) => {
+      delete c.concepts[0].sourceId;
+    },
+    'missing primary source',
+  ],
+  [
+    'study mapped to a different topic',
+    (c) => {
+      c.exercises.find((s) => s.kind === 'study').id = 'study-clefs';
+    },
+    'expected study-sound',
+  ],
   [
     'unsupported schema version',
     (c) => {

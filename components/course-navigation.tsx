@@ -24,6 +24,7 @@ import {
 } from '@/lib/topics';
 import { NoteText } from './note-text';
 import { EntryDiagnostic } from './entry-diagnostic';
+import { lessonPrerequisites } from '@/lib/content/adapters';
 import { useLocalProfile } from './local-data';
 
 const labels = {
@@ -376,8 +377,10 @@ export function LessonConnections({
   lang: Lang;
 }) {
   const position = lessonPosition(topic)!;
-  const prerequisites =
-    position.inChapter > 0
+  const explicit = lessonPrerequisites[topic];
+  const prerequisites = explicit.length
+    ? explicit
+    : position.inChapter > 0
       ? [position.chapter.lessons[position.inChapter - 1]]
       : position.chapter.prerequisites;
   return (

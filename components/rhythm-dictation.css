@@ -1,0 +1,126 @@
+.rhythm-dictation {
+  min-width: 0;
+  max-width: 46rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding-block: var(--sp-5);
+  border-block: var(--bw) solid var(--c-rule-strong);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+.rhythm-dictation > *,
+.rhythm-dictation fieldset,
+.rhythm-dictation figure,
+.rhythm-dictation label {
+  min-inline-size: 0;
+  margin: 0;
+}
+.rhythm-dictation fieldset {
+  border: none;
+  padding: 0;
+}
+.rhythm-dictation h2,
+.rhythm-dictation legend {
+  font-size: var(--t-h3);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-h3);
+  letter-spacing: var(--ls-h2);
+}
+.rhythm-dictation legend {
+  padding-block: var(--sp-2);
+}
+.rhythm-dictation [tabindex] {
+  scroll-margin-block: calc(var(--topbar-h) + var(--sp-5));
+}
+.rhythm-dictation :focus-visible {
+  outline: 2px solid var(--c-link);
+  outline-offset: 2px;
+}
+.rhythm-row,
+.rhythm-tempo,
+.rhythm-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+.rhythm-row,
+.rhythm-tempo {
+  flex-wrap: wrap;
+}
+.rhythm-dictation select,
+.rhythm-toggle,
+.rhythm-dictation button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  font-size: var(--t-ui);
+  line-height: var(--lh-body);
+}
+.rhythm-dictation button[aria-pressed='true'] {
+  color: var(--c-link);
+  border-color: currentColor;
+  background: var(--k-tone-wash);
+  box-shadow: inset 0 -3px 0 currentColor;
+}
+.rhythm-dictation select {
+  display: block;
+  padding-inline: var(--sp-2);
+  background: var(--c-surface-sunk);
+  color: inherit;
+  border: var(--bw) solid var(--c-rule-strong);
+  border-radius: var(--r-2);
+}
+.rhythm-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--sp-3);
+  margin-block: var(--sp-3);
+  font-weight: var(--w-bold);
+}
+.rhythm-cells select {
+  width: 100%;
+  margin-top: var(--sp-1);
+  font-weight: normal;
+}
+.rhythm-toggle input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--c-link);
+}
+.rhythm-dictation figure {
+  text-align: center;
+  padding: var(--sp-2);
+  border-radius: var(--r-2);
+  background: var(--c-surface-sunk);
+}
+.rhythm-dictation svg[viewBox]:not(.lucide) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 24rem;
+  margin-inline: auto;
+}
+.rhythm-dictation .rhythm-diagram svg {
+  color: var(--c-link);
+}
+.rhythm-dictation figcaption {
+  font-size: var(--t-ui);
+}
+.rhythm-dictation figcaption span {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.rhythm-feedback:not(:empty),
+.rhythm-hints,
+.rhythm-dictation output {
+  display: block;
+  border-inline-start: 3px solid var(--c-link);
+  padding-inline-start: var(--sp-3);
+}
+@media print {
+  .rhythm-dictation {
+    display: none;
+  }
+}

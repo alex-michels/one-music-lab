@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import {
   course,
@@ -24,6 +25,31 @@ const context = {
   ...courseAddresses,
 };
 
+test('Self-study questions link directly to the complete local reading path in chapter order', () => {
+  const guide = readFileSync(
+    new URL('../docs/foundation-practice.md', import.meta.url),
+    'utf8',
+  );
+  const links = Array.from(
+    guide.matchAll(/^\| \[[^\]]+\]\((http[^)]+)\)/gm),
+    (match) => new URL(match[1]),
+  );
+  expect(links.map((url) => url.hash)).toEqual(
+    readingOrder.map((topic) =>
+      hashOf({
+        lang: 'ru',
+        lens: 'read',
+        topic,
+        anchor: null,
+      }),
+    ),
+  );
+  for (const link of links) {
+    expect(link.origin).toBe('http://127.0.0.1:4173');
+    expect(link.pathname).toBe('/ru');
+  }
+});
+
 test('All existing lessons join one book, with sound before notation and pitch spelling before harmony', () => {
   expect(courseProblems(course)).toEqual([]);
   expect(new Set(readingOrder)).toEqual(
@@ -47,7 +73,7 @@ test('All existing lessons join one book, with sound before notation and pitch s
   expect(readingOrder.indexOf('durations')).toBeLessThan(
     readingOrder.indexOf('dots-ties'),
   );
-  expect(readingOrder.at(-1)).toBe('repeats');
+  expect(readingOrder.at(-1)).toBe('figured-bass');
   for (const section of course) {
     expect(section.id).toMatch(/^[a-z]+(?:-[a-z]+)*$/);
     for (const lang of ['en', 'ru', 'de']) {
@@ -67,9 +93,41 @@ test('Reading boundaries end cleanly and each transition is reversible across ch
   expect(lessonPosition(null)).toBeNull();
   expect(lessonPosition('unwritten')).toBeNull();
   expect(lessonPosition('sound').previous).toBeNull();
-  expect(lessonPosition('repeats').next).toBeNull();
+  expect(lessonPosition('repeats').next).toBe('beats');
+  expect(lessonPosition('beats').next).toBe('temperaments');
+  expect(lessonPosition('temperaments').next).toBe('scala');
+  expect(lessonPosition('scala').next).toBe('strings');
+  expect(lessonPosition('strings').next).toBe('resonance');
+  expect(lessonPosition('resonance').next).toBe('acoustic-modes');
+  expect(lessonPosition('acoustic-modes').next).toBe('hearing');
+  expect(lessonPosition('hearing').next).toBe('spatial');
+  expect(lessonPosition('spatial').next).toBe('sampling');
+  expect(lessonPosition('sampling').next).toBe('filters');
+  expect(lessonPosition('filters').next).toBe('synthesis');
+  expect(lessonPosition('synthesis').next).toBe('effects');
+  expect(lessonPosition('effects').next).toBe('midi');
+  expect(lessonPosition('midi').next).toBe('accents');
+  expect(lessonPosition('accents').next).toBe('ensemble');
+  expect(lessonPosition('ensemble').next).toBe('neumes');
+  expect(lessonPosition('neumes').next).toBe('tablature');
+  expect(lessonPosition('tablature').next).toBe('encoding');
+  expect(lessonPosition('encoding').next).toBe('modal-center');
+  expect(lessonPosition('modal-center').next).toBe('collections');
+  expect(lessonPosition('collections').next).toBe('cycles');
+  expect(lessonPosition('cycles').next).toBe('sevenths');
+  expect(lessonPosition('sevenths').next).toBe('altered');
+  expect(lessonPosition('altered').next).toBe('chord-symbols');
+  expect(lessonPosition('chord-symbols').next).toBe('figured-bass');
+  expect(lessonPosition('figured-bass').next).toBeNull();
   expect(lessonPosition('note-names').next).toBe('staff');
-  expect(lessonPosition('chords').next).toBe('timbre');
+  expect(lessonPosition('chords').next).toBe('cadences');
+  expect(lessonPosition('cadences').next).toBe('motives');
+  expect(lessonPosition('motives').next).toBe('song-form');
+  expect(lessonPosition('song-form').next).toBe('practice-plan');
+  expect(lessonPosition('practice-plan').next).toBe('ear-copy');
+  expect(lessonPosition('ear-copy').next).toBe('timbre');
+  expect(lessonPosition('timbre').next).toBe('listening-context');
+  expect(lessonPosition('listening-context').next).toBe('dynamics');
   expect(lessonPosition('timbre').section.id).toBe('expression');
   for (const topic of readingOrder) {
     const position = lessonPosition(topic);
@@ -184,8 +242,8 @@ test('Malformed/stale collection links recover to a usable index', () => {
 test('Practice links never substitute a different topic for an unwritten exercise', () => {
   for (const lens of ['read', 'play', 'define'])
     expect(lessonAvailable('sound', lens)).toBe(true);
-  expect(lessonAvailable('sound', 'drill')).toBe(false);
-  expect(lessonAvailable('chords', 'drill')).toBe(false);
+  expect(lessonAvailable('sound', 'drill')).toBe(true);
+  expect(lessonAvailable('chords', 'drill')).toBe(true);
   expect(lessonAvailable('staff', 'drill')).toBe(true);
 });
 

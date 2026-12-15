@@ -1,0 +1,44 @@
+.scale figcaption {
+  font-weight: var(--w-medium);
+}
+.blocks,
+.bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--sp-3);
+  margin-block: var(--sp-2);
+}
+.blocks > div,
+.bars > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.blocks svg {
+  display: block;
+  width: 100%;
+  margin: auto;
+  max-width: 16rem;
+}
+.pulses,
+.layers > div > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  gap: 2px;
+  margin-block: var(--sp-1);
+}
+.pulses > span,
+.layers > div > div > span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: var(--sp-2) var(--sp-1);
+  background: var(--c-surface-sunk);
+  overflow-wrap: anywhere;
+}
+.layers > div > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+}
+.pulses small {
+  font-size: var(--t-meta);
+}

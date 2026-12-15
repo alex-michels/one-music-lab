@@ -63,6 +63,142 @@ class Context {
   }
 }
 globalThis.AudioContext = Context;
+
+test('Spatial playback protects the other lessons’ duration limit and keeps stereo distinct from HRTF', async () => {
+  const audio = new AudioEngine(),
+    context = audio.context,
+    copies = [],
+    panners = [],
+    sources = [];
+  context.createBuffer = (channels, length, rate) => ({
+    duration: length / rate,
+    copyToChannel(data, channel) {
+      assert.ok(channel < channels);
+      copies.push(data[0]);
+    },
+  });
+  context.createPanner = () => {
+    const node = new Node();
+    node.positionX = new Param();
+    node.positionZ = new Param();
+    node.disconnect = () => {
+      node.disconnected = true;
+    };
+    panners.push(node);
+    return node;
+  };
+  context.createBufferSource = () => {
+    const node = new Node();
+    sources.push(node);
+    return node;
+  };
+  const pcm = new Float32Array(60000).fill(0.25);
+  const stereo = new Float32Array(60000).fill(-0.125);
+  const spatial = { sampleRate: 12000, spatial: true, pcm };
+  for (const extra of [
+    { pcm: new Float32Array(60001) },
+    { stereo: pcm.slice(1) },
+    { stereo: new Float32Array(60000).fill(NaN) },
+    { azimuth: 91 },
+    { azimuth: -90.001 },
+    { azimuth: NaN },
+    { azimuth: 0, stereo },
+    { spatial: false, azimuth: 45, pcm: pcm.slice(0, 200) },
+    { spatial: false, stereo: pcm.slice(0, 200), pcm: pcm.slice(0, 200) },
+  ])
+    await assert.rejects(
+      audio.previewSample({ ...spatial, ...extra }, 0.1),
+      RangeError,
+    );
+  assert.equal(copies.length, 0);
+  await audio.previewSample({ ...spatial, stereo }, 0.1);
+  assert.deepEqual(copies, [0.25, -0.125]);
+  assert.equal(panners.length, 0);
+  for (const azimuth of [-90, 0, 90]) {
+    await audio.previewSample({ ...spatial, azimuth }, 0.1);
+    const node = panners.at(-1);
+    assert.equal(node.panningModel, 'HRTF');
+    assert.ok(Math.abs(node.positionX.value - azimuth / 90) < 1e-10);
+    assert.ok(
+      Math.abs(node.positionZ.value - (azimuth === 0 ? -1 : 0)) < 1e-10,
+    );
+    sources.at(-1).onended();
+    assert.equal(node.disconnected, true);
+  }
+});
+
+test('A sampled strike validates before scheduling, snapshots data and honors cancellation while resuming', async () => {
+  const audio = new AudioEngine(),
+    context = audio.context,
+    copies = [],
+    sources = [];
+  context.createBuffer = (channels, length, rate) => {
+    assert.equal(channels, 1);
+    return {
+      duration: length / rate,
+      copyToChannel(pcm, channel) {
+        assert.equal(channel, 0);
+        copies.push(pcm.slice());
+      },
+    };
+  };
+  context.createBufferSource = () => {
+    const node = new Node();
+    sources.push(node);
+    return node;
+  };
+  const pcm = new Float32Array(16800).fill(0.5);
+  const sample = { pcm, sampleRate: 12000 };
+  for (const [input, level] of [
+    [{ ...sample, sampleRate: 44100 }, 0.1],
+    [{ ...sample, pcm: pcm.subarray(0, 119) }, 0.1],
+    [{ ...sample, pcm: new Float32Array(16801) }, 0.1],
+    [{ ...sample, cycle: true, pcm: new Float32Array(115201) }, 0.1],
+    [{ ...sample, cycle: true, spatial: true }, 0.1],
+    [{ ...sample, cycle: true, azimuth: 20 }, 0.1],
+    [{ ...sample, cycle: true, stereo: pcm }, 0.1],
+    [sample, NaN],
+    [sample, -0.1],
+    [sample, 1.1],
+    ...[0.71, -0.71, NaN].map((value) => [
+      { ...sample, pcm: new Float32Array(120).fill(value) },
+      0.1,
+    ]),
+  ])
+    await assert.rejects(audio.previewSample(input, level), RangeError);
+  assert.equal(copies.length, 0);
+  const pending = audio.previewSample(sample, 0.25);
+  pcm.fill(1);
+  audio.stopAll();
+  await pending;
+  assert.equal(copies[0][0], 0.5);
+  assert.equal(sources.length, 0);
+  pcm.fill(0.5);
+  await audio.previewSample(sample, 0);
+  assert.equal(sources.length, 0);
+  await audio.previewSample(sample, 1);
+  assert.equal(sources.length, 1);
+  assert.ok(
+    Math.abs(sources[0].stopped[0] - sources[0].started[0] - 1.4) < 1e-8,
+  );
+  context.currentTime += 0.1;
+  await audio.previewSample({ ...sample, pcm: pcm.subarray(0, 120) }, 0.2);
+  assert.ok(sources[0].stopped.at(-1) < context.currentTime + 0.1);
+  assert.equal(sources.length, 2);
+  const cycle = {
+    sampleRate: 12000,
+    cycle: true,
+    pcm: new Float32Array(115200),
+  };
+  await audio.previewSample(cycle, 0.25);
+  assert.ok(
+    Math.abs(sources[2].stopped[0] - sources[2].started[0] - 9.6) < 1e-8,
+  );
+  context.currentTime += 4.8;
+  audio.stopAll();
+  assert.ok(sources[2].stopped.at(-1) < context.currentTime + 0.1);
+  assert.equal(context.oscillators.length, 0);
+});
 test('A sustained tone fades in, follows frequency changes, and stops', async () => {
   const audio = new AudioEngine();
   assert.equal(await audio.start(432, 'triangle', 0.2), true);
@@ -92,6 +228,24 @@ test('Stopping during AudioContext resume cancels pending start', async () => {
   resume();
   assert.equal(await start, false);
   assert.equal(audio.context.oscillators.length, 0);
+  audio.dispose();
+});
+test('Unison tones share an onset, gain and phase even if the audio clock advances between voices', async () => {
+  const audio = new AudioEngine();
+  const context = audio.context;
+  const create = context.createOscillator.bind(context);
+  context.createOscillator = () => {
+    context.currentTime += 128 / context.sampleRate;
+    return create();
+  };
+  await audio.preview([440.5, 440.5], 'sine', 0.18, 4, 0);
+  const [first, second] = context.oscillators;
+  assert.equal(first.frequency.value, 440.5);
+  assert.equal(second.frequency.value, 440.5);
+  assert.deepEqual(first.started, [10.01]);
+  assert.deepEqual(second.started, first.started);
+  assert.deepEqual(second.stopped, first.stopped);
+  assert.deepEqual(context.gains[1].gain.events, context.gains[2].gain.events);
   audio.dispose();
 });
 test('Sequential preview schedules notes with explicit spacing and silence stops all', async () => {
@@ -236,4 +390,60 @@ test('A chord divides gain across voices and skips frequencies beyond Nyquist', 
   for (const gain of audio.context.gains.slice(1))
     assert.ok(gain.gain.events.some((e) => e[0] === 'ramp' && e[1] === 0.25));
   audio.dispose();
+});
+
+test('A muted preview cancels queued attacks, creates no voices and allows the next audible request', async () => {
+  const audio = new AudioEngine();
+  const context = audio.context;
+  await audio.preview([330, 440], 'sine', 0.2, 0.3, 0.4);
+  await audio.preview([550, 660], 'sine', 0, 0.3, 0.4);
+  assert.equal(context.oscillators.length, 2);
+  for (const voice of context.oscillators)
+    assert.ok(voice.stopped.at(-1) < voice.started[0]);
+  await audio.preview([220], 'triangle', 0.1);
+  assert.equal(context.oscillators.length, 3);
+  assert.equal(context.oscillators[2].frequency.value, 220);
+  audio.dispose();
+});
+
+test('A later preview failure cancels all previous voices and preserves the original error even if a stop is refused', async () => {
+  for (const stage of ['create', 'start']) {
+    const audio = new AudioEngine();
+    const context = audio.context;
+    const create = context.createOscillator.bind(context);
+    const failure = new Error(stage);
+    let disconnected = false;
+    context.createOscillator = () => {
+      const index = context.oscillators.length;
+      if (stage === 'create' && index === 2) throw failure;
+      const voice = create();
+      if (index === 0) {
+        const stop = voice.stop.bind(voice);
+        voice.stop = (time) => {
+          if (voice.stopped.length) throw new Error('Second stop refused');
+          stop(time);
+        };
+        voice.disconnect = () => {
+          disconnected = true;
+        };
+      }
+      if (index === 2)
+        voice.start = () => {
+          throw failure;
+        };
+      return voice;
+    };
+    await assert.rejects(
+      audio.preview([330, 440, 550], 'sine', 1, 0.3, 0.4),
+      (error) => error === failure,
+    );
+    assert.ok(disconnected);
+    const second = context.oscillators[1];
+    assert.ok(second.stopped.at(-1) < second.started[0]);
+    context.createOscillator = create;
+    await audio.preview([660], 'triangle', 0.2);
+    assert.equal(context.oscillators.at(-1).frequency.value, 660);
+    assert.equal(second.stopped.length, 2);
+    audio.dispose();
+  }
 });

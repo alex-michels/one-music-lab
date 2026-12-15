@@ -133,6 +133,55 @@ const exerciseFields = {
 export const exerciseSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     ...exerciseFields,
+    kind: z.literal('dictation'),
+    id: z.literal('rhythm-dictation'),
+    topicId: z.literal('beat-division'),
+  }),
+  z.strictObject({
+    ...exerciseFields,
+    kind: z.literal('study'),
+    topicId: z.enum([
+      'sound',
+      'tuning',
+      'intervals',
+      'scales',
+      'chords',
+      'cadences',
+      'motives',
+      'song-form',
+      'practice-plan',
+      'ear-copy',
+      'listening-context',
+      'beats',
+      'temperaments',
+      'scala',
+      'strings',
+      'resonance',
+      'acoustic-modes',
+      'hearing',
+      'spatial',
+      'sampling',
+      'filters',
+      'synthesis',
+      'effects',
+      'midi',
+      'accents',
+      'ensemble',
+      'neumes',
+      'tablature',
+      'encoding',
+      'modal-center',
+      'collections',
+      'cycles',
+      'sevenths',
+      'altered',
+      'chord-symbols',
+      'figured-bass',
+      'timbre',
+    ]),
+  }),
+  z.strictObject({
+    ...exerciseFields,
     kind: z.literal('generated'),
     generator: z.enum([
       'octave-region',
@@ -184,23 +233,36 @@ const path = text.regex(
   /^(?![A-Za-z]:)(?!\/)(?!.*(?:^|\/)\.\.?(?:\/|$))[A-Za-z0-9_./-]+$/,
   'Repository-relative path required',
 );
-export const sourceSchema = z.strictObject({
+const sourceFields = {
   ...common,
   locales: z.array(locale).min(1),
   title: text,
   url: z.url({ protocol: /^https?$/ }),
-  edition: text.nullable(),
-  locator: text.nullable(),
-  // This migration preserves citations; it does not certify the claims they support.
-  verification: z.literal('inherited-unverified'),
   evidence: z.array(path).min(1),
-});
+};
+// Reading one section is evidence only for the claims recorded alongside it.
+export const sourceSchema = z.discriminatedUnion('verification', [
+  z.strictObject({
+    ...sourceFields,
+    verification: z.literal('inherited-unverified'),
+    edition: text.nullable(),
+    locator: text.nullable(),
+  }),
+  z.strictObject({
+    ...sourceFields,
+    verification: z.literal('checked'),
+    edition: text,
+    locator: text,
+    reviewer: text,
+    checkedOn: z.iso.date(),
+  }),
+]);
 export const assetSchema = z.strictObject({
   ...common,
   locales: z.array(locale),
   path,
   entry: text.optional(),
-  kind: z.enum(['notation-figure', 'font-outlines']),
+  kind: z.enum(['notation-figure', 'font-outlines', 'facsimile']),
   description: localTextSchema.optional(),
   rights: z
     .array(z.strictObject({ part: text, license: text, evidence: path }))

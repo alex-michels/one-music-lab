@@ -41,10 +41,8 @@ test('Content retains the thirteen lessons and assigns dotted/tied rhythm to per
     expect(lessons.filter((lesson) => lesson.id === id)).toHaveLength(1);
 });
 
-test('Standalone notation references expose sources for their own subject without changing legacy sound entries', () => {
-  for (const term of terms.filter((entry) =>
-    Object.hasOwn(notationProgramme, entry.lesson),
-  )) {
+test('Every notation and sound article exposes a source for its subject', () => {
+  for (const term of terms) {
     expect(term.source?.title, term.title.en).toBeTruthy();
     expect(new URL(term.source.url).protocol).toBe('https:');
   }
@@ -53,13 +51,10 @@ test('Standalone notation references expose sources for their own subject withou
   expect(reference('Stem').source.url).toContain('inside-the-staff#stems');
   expect(reference('Slur').source.url).toContain('expressive-marks-as-curves');
   expect(reference('Middle C').source.url).toContain('unsw.edu.au');
-  const legacy = terms.filter(
-    (term) =>
-      !Object.hasOwn(notationProgramme, term.lesson) &&
-      term.title.en !== 'Chord symbols',
-  );
-  expect(legacy).toHaveLength(12);
-  expect(legacy.every((term) => !('source' in term))).toBe(true);
+  expect(reference('Scale').source.url).toContain('TheMajorScale.html');
+  expect(reference('Cent').source.url).toContain('jw/notes.html');
+  expect(reference('Voice leading').source.url).toContain('VoiceLeading.html');
+  expect(reference('Just intonation').source.url).toContain('about5limit');
 });
 
 test('Aliases retain duration equivalence and culturally qualified ornament lookup without replacing term identities', () => {
@@ -110,9 +105,13 @@ test('The glossary finds the tie and equal temperament by every name the lessons
 test('Chords reuse a real subject and deferred traditions link to existing curriculum homes', async () => {
   expect(reference('Chord symbols').lesson).toBe('chords');
   expect(lessons.some((lesson) => lesson.id === 'chords')).toBe(true);
-  expect(reference('Tablature').forwardModules).toContain('N05');
+  for (const id of ['Tablature', 'Graphic notation', 'Why extend notation?'])
+    expect(reference(id).relatedTopics).toContain('tablature');
+  for (const id of ['Instruments and clefs', 'Keyboard and organ staves'])
+    expect(reference(id).relatedTopics).toContain('ensemble');
   expect(reference('Figured bass').forwardModules).toContain('H04');
-  expect(reference('Chant divisions').forwardModules).toContain('N04');
+  for (const id of ['Chant divisions', 'Historical multi-measure rests'])
+    expect(reference(id).relatedTopics).toContain('neumes');
   for (const [module, href] of Object.entries(notationForwardLinks)) {
     const url = new URL(href);
     expect(url.hash).toBe(`#${module.toLowerCase()}`);
@@ -137,6 +136,8 @@ test('Chords reuse a real subject and deferred traditions link to existing curri
 
 test('New figures have localized teaching alternatives and distinguish repeat, duration and performance meanings', () => {
   expect(Object.keys(notationFigureDescriptions)).toHaveLength(30);
+  expect(notationFigureDescriptions).not.toHaveProperty('undefined');
+  expect(notationFigureDescriptions).not.toHaveProperty('met-96-32-8');
   for (const [id, description] of Object.entries(notationFigureDescriptions)) {
     expect(
       Object.values(notationProgramme).some((lesson) =>
@@ -181,4 +182,14 @@ test('Corrected reading does not reinstate universal tuplet ratios or cross-syst
   expect(reference('Mancando: historical vocabulary').source.url).toBe(
     'https://www.dolmetsch.com/defsm.htm',
   );
+  const history = reference('Mancando: historical vocabulary');
+  expect(
+    history.furtherSources.some((entry) =>
+      entry.url.endsWith('pg19499-images.html#Page_59'),
+    ),
+  ).toBe(true);
+  for (const lang of languages) {
+    expect(history.body[lang]).toContain('1914');
+    expect(history.body[lang]).not.toContain('1985');
+  }
 });

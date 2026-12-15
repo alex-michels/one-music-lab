@@ -1,0 +1,40 @@
+.rack {
+  overflow-wrap: anywhere;
+}
+.plot svg {
+  display: block;
+  width: min(100%, 36rem);
+  margin: 0 auto var(--sp-2);
+}
+.plot text {
+  fill: currentColor;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.plot rect {
+  fill: var(--c-link);
+}
+.plot g:first-child rect {
+  fill: currentColor;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.actions button {
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid currentColor;
+  color: var(--c-link);
+  background: transparent;
+  border-radius: var(--sp-2);
+  cursor: pointer;
+}
+.rack output {
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.actions button:hover {
+  text-decoration: underline;
+}

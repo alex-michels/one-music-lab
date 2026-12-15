@@ -6,6 +6,48 @@ import {
   type NotationExampleId,
 } from './notation-experiments';
 import type { TopicId } from './content/ids';
+import { cadence } from './cadences';
+import { phraseTiming } from './phrase-timing';
+import { envelopeDuration, type PreviewEnvelope } from './preview-envelope';
+import { motiveListening } from './motives';
+import { songListening } from './song-form';
+import { planListening } from './practice-plan';
+import { copyListening } from './ear-copy';
+import { contextListening } from './listening-context';
+import { beatsListening } from './beats';
+import { temperamentListening } from './temperaments';
+import { scalaListening } from './scala-study';
+import { seventhsListening } from './sevenths';
+import { alteredListening } from './altered';
+import { chordSymbolsListening } from './chord-symbols';
+import { figuredBassListening } from './figured-bass';
+import { modalCenterListening } from './modal-center';
+import { collectionsListening } from './collections';
+import { cyclesListening } from './cycles';
+import { accentsListening } from './accents';
+import { ensembleListening } from './ensemble';
+import { neumesListening } from './neumes';
+import { tablatureListening } from './tablature';
+import { encodingListening } from './encoding';
+import { midiListening } from './midi';
+import { samplingListening } from './sampling';
+import { filtersListening } from './filters';
+import { synthesisListening } from './synthesis';
+import { effectsListening } from './effects';
+import { stringsListening } from './strings';
+import { resonanceListening } from './resonance';
+import type { AcousticSample } from './audio';
+import { modesListening, renderAcoustic, type AcousticExample } from './modes';
+import {
+  hearingListening,
+  renderMasking,
+  type MaskingExample,
+} from './hearing';
+import {
+  spatialListening,
+  renderSpatial,
+  type SpatialExample,
+} from './spatial';
 
 /**
  * What a lesson lets the reader hear without leaving the page.
@@ -15,19 +57,34 @@ import type { TopicId } from './content/ids';
  * pair. Nothing here states a new fact about music; a label names what sounds,
  * and the explanation stays in the lesson and its sources.
  *
- * Lesson examples always sound in twelve-tone equal temperament at A4 = 440 Hz,
+ * Note examples default to twelve-tone equal temperament at A4 = 440 Hz,
  * whatever the laboratory is currently set to, so that «220 Hz» is 220 Hz for
  * every reader. The tuning lesson is the one place a step names another tuning,
  * because comparing them is its subject. The lab itself keeps the reader's own
- * reference pitch and tuning.
+ * reference pitch and tuning. The beating experiment specifies its frequencies
+ * directly in hertz, so rounding them to the nearest key would erase the effect.
  */
 export type ListenStep =
+  | { label: LocalText; acoustic: AcousticExample }
+  | { label: LocalText; masking: MaskingExample }
+  | { label: LocalText; spatial: SpatialExample }
+  | { label: LocalText; synth: () => AcousticSample }
+  | {
+      label: LocalText;
+      sineHertz: readonly number[];
+      level: number;
+    }
   | {
       label: LocalText;
       /** MIDI note numbers; 69 is A4. */
       midis: readonly number[];
       /** Sounded as one chord rather than one after another. */
       together?: boolean;
+      /** Sequential blocks of four simultaneous voices in the cadence lesson. */
+      voicesPerChord?: 4;
+      /** Duration of each attack in eighth notes, quarter = 80. */
+      pulses?: readonly (1 | 2)[];
+      envelope?: PreviewEnvelope;
       wave?: Wave;
       tuning?: Tuning;
     }
@@ -41,6 +98,10 @@ export type ListenStep =
 /** Inputs for `AudioEngine.preview`, plus how long the whole example lasts. */
 export type ListenPlan = {
   frequencies: number[];
+  sample?: AcousticSample;
+  voicesPerChord?: 4;
+  pulses?: readonly (1 | 2)[];
+  envelope?: PreviewEnvelope;
   wave: Wave;
   /** Seconds each tone sounds. */
   duration: number;
@@ -61,6 +122,50 @@ const HELD = 1.5;
 
 /** No audio and no timers: only the numbers the engine and the caption need. */
 export function planListenStep(step: ListenStep): ListenPlan {
+  if (
+    'acoustic' in step ||
+    'masking' in step ||
+    'spatial' in step ||
+    'synth' in step
+  ) {
+    const sample =
+      'acoustic' in step
+        ? renderAcoustic(step.acoustic)
+        : 'masking' in step
+          ? renderMasking(step.masking)
+          : 'spatial' in step
+            ? renderSpatial(step.spatial)
+            : step.synth();
+    const duration = sample.pcm.length / sample.sampleRate;
+    return {
+      sample,
+      frequencies: [],
+      wave: 'sine',
+      duration,
+      spacing: 0,
+      total: duration,
+      gain: 0.4,
+    };
+  }
+  if ('sineHertz' in step) {
+    const { sineHertz, level } = step;
+    if (
+      ![2, 4].includes(sineHertz.length) ||
+      sineHertz.some((hz) => !Number.isFinite(hz) || hz < 100 || hz > 2050) ||
+      ![0.2, 0.4, 0.6].includes(level)
+    )
+      throw new RangeError(
+        'Expected a bounded two- or four-component comparison',
+      );
+    return {
+      frequencies: [...sineHertz],
+      wave: 'sine',
+      duration: 4,
+      spacing: 0,
+      total: 4,
+      gain: level,
+    };
+  }
   if ('example' in step) {
     const plan = planNotationExample(step.example, step.tempo);
     return {
@@ -77,6 +182,63 @@ export function planListenStep(step: ListenStep): ListenPlan {
   const frequencies = step.midis.map((midi) =>
     frequencyForMidi(midi, LESSON_REFERENCE, step.tuning ?? 'equal'),
   );
+  if (step.envelope) {
+    if (
+      frequencies.length !== 1 ||
+      !step.together ||
+      step.wave !== 'sine' ||
+      step.pulses ||
+      step.voicesPerChord
+    )
+      throw new RangeError(
+        'Select a single fundamental for additive synthesis',
+      );
+    const duration = envelopeDuration(step.envelope);
+    return {
+      frequencies: step.envelope.amplitudes.map(
+        (_, i) => frequencies[0] * (i + 1),
+      ),
+      envelope: step.envelope,
+      wave: 'sine',
+      gain: 1,
+      duration,
+      spacing: 0,
+      total: duration,
+    };
+  }
+  if (step.pulses) {
+    if (step.together || step.voicesPerChord)
+      throw new RangeError('Single melodic line required');
+    const { duration, spacing, total } = phraseTiming(
+      step.pulses,
+      frequencies.length,
+    );
+    return {
+      frequencies,
+      wave: step.wave ?? 'triangle',
+      gain: 1,
+      duration,
+      spacing,
+      total,
+      pulses: step.pulses,
+    };
+  }
+  if (step.voicesPerChord) {
+    const chords = frequencies.length / step.voicesPerChord;
+    if (step.together || !Number.isInteger(chords) || chords < 1 || chords > 4)
+      throw new RangeError('A cadence needs one to four complete chords');
+    const spacing = 1.05;
+    const duration = 0.95;
+    return {
+      frequencies,
+      wave: 'triangle',
+      voicesPerChord: step.voicesPerChord,
+      duration,
+      spacing,
+      gain: 1,
+      total: spacing * (chords - 1) + duration,
+    };
+  }
   const sequence = !step.together && frequencies.length > 1;
   const duration = sequence ? SEQUENCE.duration : HELD;
   const spacing = sequence ? SEQUENCE.spacing : 0;
@@ -111,6 +273,40 @@ const C_MAJOR = [60, 62, 64, 65, 67, 69, 71, 72];
 const C_DORIAN = [60, 62, 63, 65, 67, 69, 70, 72];
 
 export const lessonListening: Record<TopicId, readonly ListenStep[]> = {
+  motives: motiveListening,
+  'song-form': songListening,
+  'practice-plan': planListening,
+  'ear-copy': copyListening,
+  'listening-context': contextListening,
+  beats: beatsListening,
+  temperaments: temperamentListening,
+  scala: scalaListening,
+  strings: stringsListening,
+  resonance: resonanceListening,
+  'acoustic-modes': modesListening,
+  hearing: hearingListening,
+  spatial: spatialListening,
+  sampling: samplingListening,
+  filters: filtersListening,
+  synthesis: synthesisListening,
+  effects: effectsListening,
+  midi: midiListening,
+  accents: accentsListening,
+  ensemble: ensembleListening,
+  neumes: neumesListening,
+  tablature: tablatureListening,
+  encoding: encodingListening,
+  'modal-center': modalCenterListening,
+  collections: collectionsListening,
+  cycles: cyclesListening,
+  sevenths: seventhsListening,
+  altered: alteredListening,
+  'chord-symbols': chordSymbolsListening,
+  'figured-bass': figuredBassListening,
+  cadences: [1, 0, 2].map((ending) => {
+    const phrase = cadence('major', 7, ending);
+    return { ...phrase.steps[0], label: phrase.result.label };
+  }),
   sound: [
     { label: text('220 Hz', '220 Гц', '220 Hz'), midis: [57], wave: 'sine' },
     { label: text('440 Hz', '440 Гц', '440 Hz'), midis: [69], wave: 'sine' },

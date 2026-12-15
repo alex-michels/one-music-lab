@@ -25,6 +25,12 @@ clearing the saved learning history and current practice session. Export first
 if you want a copy: there is no undo after a confirmed replacement. A failed
 storage write does not apply an import/reset to the live app.
 
+The [practice diary](practice-plan.md) uses a separate, optional local store.
+Saving a diary entry is explicit. Profile exports, restores and resets leave
+the diary alone. Use the export and erase controls in
+`/#/en/t/practice-plan/play` to manage those entries. Clearing site data
+in the browser removes both stores.
+
 ## Scope and meaning
 
 - Preferences: language, light/dark/system theme, sidebar width.

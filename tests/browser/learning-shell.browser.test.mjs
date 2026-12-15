@@ -25,6 +25,22 @@ async function visit(hash) {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
 }
+// A rapid tour of 150 lesson pages exceeds WebKit's replaceState budget.
+// Follow real fragment navigations without filling the joint history of
+// the runner and its iframe before the Back/Forward tests.
+async function followLesson(hash) {
+  const entries = window.history.length;
+  await act(async () => {
+    if (window.location.hash === hash) return;
+    await new Promise((resolve) => {
+      window.addEventListener('hashchange', resolve, { once: true });
+      window.location.replace(hash);
+    });
+  });
+  expect(window.location.hash).toBe(hash);
+  expect(window.history.length).toBe(entries);
+  expect(container.querySelector('.lesson-article')).not.toBeNull();
+}
 const click = (element) =>
   act(async () => page.elementLocator(element).click());
 // Some engines in CI have no Web Audio. Tests that spy on the engine's methods
@@ -65,6 +81,261 @@ afterEach(async () => {
   delete document.documentElement.dataset.theme;
   document.documentElement.classList.remove('dark');
   window.scrollTo(0, 0);
+});
+
+test('Dictation shares the player with the lesson, respects Escape and remains available beside notation practice', async () => {
+  audioContextIfMissing();
+  const rhythm = vi
+    .spyOn(AudioEngine.prototype, 'rhythm')
+    .mockResolvedValue(true);
+  const preview = vi
+    .spyOn(AudioEngine.prototype, 'preview')
+    .mockResolvedValue();
+  const stop = vi.spyOn(AudioEngine.prototype, 'stopAll');
+  await mount();
+  await visit('#/en/t/beat-division/read');
+  const example = () =>
+    container.querySelector('.rhythm-dictation button[aria-pressed]');
+  const sidebar = container.querySelector('.lesson-listen button');
+  expect(rhythm).not.toHaveBeenCalled();
+  await click(sidebar);
+  expect(preview).toHaveBeenCalledOnce();
+  expect(sidebar.getAttribute('aria-pressed')).toBe('true');
+  await click(example());
+  expect(sidebar.getAttribute('aria-pressed')).toBe('false');
+  expect(example().getAttribute('aria-pressed')).toBe('true');
+  const [events, bpm, volume] = rhythm.mock.lastCall;
+  expect(events).toEqual([
+    { start: 0, ticks: 12 },
+    { start: 12, ticks: 6 },
+    { start: 18, ticks: 6 },
+  ]);
+  expect(bpm).toBe(60);
+  expect(volume).toBeGreaterThanOrEqual(0);
+  expect(volume).toBeLessThanOrEqual(1);
+  stop.mockClear();
+  await act(async () => userEvent.keyboard('{Escape}'));
+  expect(stop).toHaveBeenCalled();
+  expect(example().getAttribute('aria-pressed')).toBe('false');
+  await click(sidebar);
+  expect(sidebar.getAttribute('aria-pressed')).toBe('true');
+  await visit('#/en/t/beat-division/read~compare-beaming');
+  expect(sidebar.getAttribute('aria-pressed')).toBe('false');
+  await visit('#/de/t/beat-division/drill');
+  expect(container.querySelector('.drill-question')).toBeTruthy();
+  expect(example().textContent).toContain('Beispiel anhören');
+  await click(example());
+  expect(rhythm).toHaveBeenCalledTimes(2);
+  await visit('#/de/t/tempo/drill');
+  expect(example()).toBeNull();
+});
+
+test('A restored zero lab volume explains the silent route in both lesson and practice and keeps the editor usable', async () => {
+  const saved = emptyProfile();
+  saved.lab.volume = 0;
+  const create = vi.fn();
+  vi.stubGlobal('AudioContext', create);
+  await mount();
+  try {
+    await act(async () => profileStore.replace(saved));
+    for (const [hash, caption] of [
+      ['#/ru/t/beat-division/read', 'Громкость в лаборатории'],
+      ['#/de/t/beat-division/drill', 'Lautstärke im Klanglabor'],
+      ['#/en/t/beat-division/drill', 'Sound lab volume is 0%'],
+    ]) {
+      await visit(hash);
+      expect(container.querySelector('main').textContent).toContain(caption);
+      expect(container.querySelector('.lesson-listen')).toBeNull();
+      expect(
+        container.querySelector('.rhythm-dictation [aria-pressed]'),
+      ).toBeNull();
+      expect(container.querySelectorAll('.rhythm-diagram circle')).toHaveLength(
+        3,
+      );
+    }
+    await click(container.querySelector('.rhythm-dictation .primary-button'));
+    expect(container.querySelector('.rhythm-feedback').textContent).toContain(
+      'beat 2',
+    );
+    await visit('#/en/t/tempo/drill');
+    expect(container.querySelector('main').textContent).not.toContain(
+      'Sound lab volume is 0%',
+    );
+    expect(create).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => profileStore.replace(emptyProfile()));
+  }
+});
+
+test('Pitch workshops and their source sections travel with the topic and can be studied in silence', async () => {
+  const saved = emptyProfile();
+  saved.lab.volume = 0;
+  const create = vi.fn();
+  vi.stubGlobal('AudioContext', create);
+  await page.viewport(360, 780);
+  await mount();
+  try {
+    await act(async () => profileStore.replace(saved));
+    for (const [lang, topic, notice] of [
+      ['ru', 'intervals', 'Громкость в лаборатории'],
+      ['de', 'scales', 'Lautstärke im Klanglabor'],
+      ['en', 'chords', 'Sound lab volume is 0%'],
+      ['de', 'timbre', 'Lautstärke im Klanglabor'],
+    ]) {
+      await visit('#/' + lang + '/t/' + topic + '/read');
+      const heading = container.querySelector('.pitch-workshop h2').textContent;
+      expect(heading.trim()).toBeTruthy();
+      await visit('#/' + lang + '/t/' + topic + '/drill');
+      expect(container.querySelector('.pitch-workshop h2').textContent).toBe(
+        heading,
+      );
+      expect(container.querySelector('main').textContent).toContain(notice);
+      expect(container.querySelector('.lesson-listen')).toBeNull();
+      expect(container.querySelector('.pitch-workshop select')).toBeTruthy();
+      const list = container.querySelector('.foundation-study details');
+      await click(list.querySelector('summary'));
+      expect(list.querySelectorAll('li p').length).toBeGreaterThan(2);
+      expect(list.textContent).not.toMatch(/undefined|null/);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(361);
+    }
+    await visit('#/en/t/cadences/play');
+    expect(container.querySelector('main').textContent).toContain(
+      'Sound lab volume is 0%',
+    );
+    expect(container.querySelector('.cadence-chords')).toBeTruthy();
+    expect(container.querySelector('.lesson-listen')).toBeNull();
+    await visit('#/en/t/cadences/drill');
+    expect(container.querySelector('.pitch-workshop')).toBeNull();
+    expect(container.querySelector('main').textContent).not.toContain(
+      'Sound lab volume is 0%',
+    );
+    expect(create).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => profileStore.replace(emptyProfile()));
+  }
+});
+
+test('Cadences play as four voices at once in the built-in instrument and never trigger the free tone shortcuts', async () => {
+  audioContextIfMissing();
+  const preview = vi
+    .spyOn(AudioEngine.prototype, 'preview')
+    .mockResolvedValue();
+  const stop = vi
+    .spyOn(AudioEngine.prototype, 'stopAll')
+    .mockImplementation(() => {});
+  const note = vi.spyOn(AudioEngine.prototype, 'start').mockResolvedValue(true);
+  await mount();
+  await visit('#/ru/t/cadences/read');
+  await click(container.querySelector('.lesson-experiment .primary-button'));
+  await expect.poll(() => location.hash).toBe('#/ru/t/cadences/play');
+  await userEvent.keyboard('a');
+  expect(preview).not.toHaveBeenCalled();
+  expect(note).not.toHaveBeenCalled();
+  await click(container.querySelector('.cadence-lab .listen-button'));
+  const [frequencies, wave, level, duration, spacing, voices] =
+    preview.mock.calls[0];
+  expect(frequencies.length).toBe(16);
+  expect(frequencies[0]).toBeCloseTo(130.81, 2);
+  expect([wave, level, duration, spacing, voices]).toEqual([
+    'triangle',
+    0.18,
+    0.95,
+    1.05,
+    4,
+  ]);
+  stop.mockClear();
+  await act(async () => userEvent.keyboard('{Escape}'));
+  expect(stop).toHaveBeenCalled();
+  expect(
+    container.querySelector('.listen-button[aria-pressed=true]'),
+  ).toBeNull();
+});
+
+test('Writing and listening instruments open from their lessons, keep their routes, and play only on request', async () => {
+  audioContextIfMissing();
+  const preview = vi
+    .spyOn(AudioEngine.prototype, 'preview')
+    .mockResolvedValue();
+  vi.spyOn(AudioEngine.prototype, 'stopAll').mockImplementation(() => {});
+  await mount();
+  await page.viewport(360, 780);
+  for (const topic of [
+    'motives',
+    'song-form',
+    'practice-plan',
+    'listening-context',
+    'beats',
+    'temperaments',
+    'scala',
+    'strings',
+    'resonance',
+    'acoustic-modes',
+    'hearing',
+    'spatial',
+    'sampling',
+    'filters',
+    'synthesis',
+    'effects',
+    'midi',
+    'accents',
+    'ensemble',
+    'neumes',
+    'tablature',
+    'encoding',
+    'modal-center',
+    'collections',
+    'cycles',
+    'sevenths',
+    'altered',
+    'chord-symbols',
+    'figured-bass',
+    'ear-copy',
+  ]) {
+    await visit('#/ru/t/' + topic + '/read');
+    await click(container.querySelector('.lesson-experiment .primary-button'));
+    await expect.poll(() => location.hash).toBe('#/ru/t/' + topic + '/play');
+    expect(container.querySelector('#frequency')).toBeNull();
+    expect(container.querySelector('.experiment-brief a').hash).toBe(
+      '#/ru/t/' + topic + '/read',
+    );
+    expect(document.documentElement.scrollWidth, topic).toBeLessThanOrEqual(
+      361,
+    );
+    expect(preview).not.toHaveBeenCalled();
+  }
+  await click(
+    container.querySelector('.ear-copy .lesson-listen li:nth-child(2) button'),
+  );
+  expect(preview.mock.calls[0][6]).toEqual([1, 1, 2]);
+});
+
+test('Room reflections are scheduled as one bounded buffer, only by a gesture and cancelled on navigation', async () => {
+  audioContextIfMissing();
+  const sample = vi
+    .spyOn(AudioEngine.prototype, 'previewSample')
+    .mockResolvedValue();
+  const stop = vi
+    .spyOn(AudioEngine.prototype, 'stopAll')
+    .mockImplementation(() => {});
+  await mount();
+  await visit('#/de/t/acoustic-modes/read');
+  expect(sample).not.toHaveBeenCalled();
+  expect(container.querySelector('.listen-note').textContent).toContain(
+    'auf deinem Gerät',
+  );
+  expect(container.querySelector('.listen-note').textContent).not.toContain(
+    '440 Hz',
+  );
+  await click(container.querySelector('.lesson-listen li:last-child button'));
+  expect(sample).toHaveBeenCalledOnce();
+  const [audio, gain] = sample.mock.calls[0];
+  expect(audio.sampleRate).toBe(12000);
+  expect(audio.pcm.length / audio.sampleRate).toBeGreaterThan(1.2);
+  expect(gain).toBeCloseTo(0.18 * 0.4, 9);
+  stop.mockClear();
+  await visit('#/de/t/acoustic-modes/define');
+  expect(stop).toHaveBeenCalled();
+  expect(sample).toHaveBeenCalledOnce();
 });
 
 test('The bar stays in view and a move leaves the whole title visible below it, on a phone and on a desktop', async () => {
@@ -286,7 +557,7 @@ for (const lang of ['en', 'ru', 'de']) {
     await page.viewport(360, 740);
     await mount();
     for (const topic of readingOrder) {
-      await visit(`#/${lang}/t/${topic}/read`);
+      await followLesson(`#/${lang}/t/${topic}/read`);
       expect(document.documentElement.scrollWidth, topic).toBeLessThanOrEqual(
         window.innerWidth + 1,
       );

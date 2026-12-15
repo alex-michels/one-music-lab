@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, readdir, stat } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { chromium, firefox, webkit } from 'playwright';
 
 const root = resolve('dist/client');
@@ -10,6 +11,11 @@ const html = await readFile(join(root, 'index.html'), 'utf8');
 
 await test('Static export includes the page, RSC navigation payload and not-found page', async () => {
   assert.match(html, /<title>OML — One Music Lab<\/title>/);
+  const image = await readFile(join(root, 'met-96-32-8.jpg'));
+  assert.equal(
+    createHash('sha256').update(image).digest('hex'),
+    '2455699c7497c3639157ca030beba01d0af503a6681e06bb7531cf4d560281b8',
+  );
   for (const file of ['index.rsc', '404.html', 'favicon.svg']) {
     assert.ok((await stat(join(root, file))).size > 0, file);
   }

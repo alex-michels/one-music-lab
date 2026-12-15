@@ -211,7 +211,7 @@ function finishNoteText(item: Item): Item {
 }
 
 /** Deterministic 32-bit generator, the same one the property tests use. */
-function random(seed: number): () => number {
+export function random(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;

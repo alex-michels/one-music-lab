@@ -19,6 +19,9 @@ and assets in `lib/content/`. Follow the [content schema](docs/content-schema.md
 for stable IDs, revisions, scope, prerequisites, EN/RU/DE text and provenance.
 Run `npm run content:check` when editing content; both builds also run this
 check. A valid schema does not certify source claims or satisfy gate G.
+Use the [lesson and evidence templates](docs/lesson-templates.md) for a new
+topic or a revision. The [self-study guide](docs/foundation-practice.md) has
+one worked checkpoint per lesson, in the order checked by the course tests.
 
 Follow the [README](README.md) to install Node 24 and run `npm ci`. Create a branch
 from current `main`, make a bounded change, and open a PR back to `main`. The owner
@@ -164,6 +167,9 @@ npm run typecheck
 npm run lint
 npm run format:check
 npm run build
+npm run build:static
+npm run test:static
+npm run test:journey
 ```
 
 Tests run on Vitest, which loads TSX and the `@/` alias the same way the
@@ -177,8 +183,9 @@ authored production code, including files no test imports yet, plus the
 imported copies changed locally. Untouched imported copies are reported
 separately, as [ui-provenance](docs/ui-provenance.md) describes. Nothing is
 excluded to improve a number, and `tests/coverage-boundary.test.mjs` fails if a
-new authored file is left out of the denominator. Instrumentation is not
-coverage: every authored file is now measured, but most are still at 0%.
+new authored file is left out of the denominator. Measurement alone leaves
+gaps. Inspect the zero-hit files, branches and functions in the report and
+record the remaining risks with the validation results.
 
 On a memory-constrained Windows host, a cold test run can fail with
 "Timeout waiting for worker to respond" or a linter-child-process timeout

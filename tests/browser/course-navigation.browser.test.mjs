@@ -66,7 +66,7 @@ for (const lang of ['en', 'ru', 'de']) {
         chapters[3].title[lang],
       );
       expect(container.querySelectorAll('.chapter-lessons > li')).toHaveLength(
-        4,
+        5,
       );
       expect(container.querySelector('.drill-question')).toBeNull();
       expect(container.querySelector('#frequency')).toBeNull();
@@ -88,7 +88,7 @@ for (const lang of ['en', 'ru', 'de']) {
     }
     await visit(`#/${lang}/read`);
     expect(container.querySelectorAll('.chapter-lessons > li')).toHaveLength(
-      19,
+      50,
     );
     for (const link of container.querySelectorAll('.course-section > h2 a')) {
       const destination = routeFromHash(link.hash, {
@@ -153,7 +153,7 @@ test('A direct sound experiment loads its preset and preserves edits through the
   );
   expect(
     container.querySelector('.chapter-contents summary').textContent,
-  ).toContain('1 / 4');
+  ).toContain('1 / 5');
 });
 
 test('Notes-lab settings survive a trip through practice and back to the same topic', async () => {
@@ -253,7 +253,7 @@ test('Language changes keep a chapter address and unknown chapters recover to th
   );
   await visit('#/de/c/no-such-chapter/read');
   expect(window.location.hash).toBe('#/de/read');
-  expect(container.querySelectorAll('.course-chapter')).toHaveLength(5);
+  expect(container.querySelectorAll('.course-chapter')).toHaveLength(16);
 });
 
 test('Browsing a laboratory chapter cannot trigger a hidden oscillator from keyboard shortcuts', async () => {
@@ -291,7 +291,7 @@ test('The optional diagnostic remains usable on mobile and leaves every chapter 
   expect(container.querySelector('.diagnostic-feedback').textContent).toContain(
     option.feedback.de,
   );
-  expect(container.querySelectorAll('.course-chapter')).toHaveLength(5);
+  expect(container.querySelectorAll('.course-chapter')).toHaveLength(16);
   expect(details.scrollWidth).toBeLessThanOrEqual(details.clientWidth + 1);
   await click(container.querySelector('.chapter-lessons a'));
   await expect.poll(() => window.location.hash).toBe('#/de/t/sound/read');

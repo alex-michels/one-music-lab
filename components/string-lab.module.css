@@ -1,0 +1,68 @@
+.sheet figure {
+  margin: 0;
+  min-width: 0;
+}
+.sheet figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 32rem;
+  margin-block: var(--sp-2);
+}
+.sheet polyline {
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+.sheet line {
+  stroke: currentColor;
+  stroke-dasharray: 3 3;
+}
+.sheet circle,
+.sheet text {
+  fill: currentColor;
+}
+.sheet text {
+  font-size: 14px;
+  font-family: inherit;
+}
+.sheet input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+}
+.sheet table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sheet caption {
+  text-align: start;
+  margin-block: var(--sp-2);
+}
+.sheet th,
+.sheet td {
+  text-align: right;
+  border-bottom: var(--bw) solid var(--c-rule);
+  padding: var(--sp-1);
+}
+.sheet th:first-child {
+  width: 15%;
+  text-align: start;
+}
+.sheet tbody th {
+  font-weight: normal;
+}
+.sheet .chosen {
+  font-weight: var(--w-medium);
+  background-color: var(--c-surface-sunk);
+}
+@media (max-width: 28rem) {
+  .sheet table {
+    font-size: var(--t-meta);
+  }
+  .sheet th,
+  .sheet td {
+    padding-inline: 1px;
+  }
+}

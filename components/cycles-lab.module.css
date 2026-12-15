@@ -1,0 +1,78 @@
+.lab {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.lab label:first-child {
+  flex-basis: 18rem;
+}
+.lab select,
+.lab label {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.guide {
+  display: grid;
+  grid-auto-flow: column;
+  line-height: 1.55;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.guide > div {
+  text-align: center;
+  min-width: 0;
+  border-bottom: 1px solid currentColor;
+}
+.guide span {
+  display: block;
+}
+.guide .now {
+  outline: 2px solid currentColor;
+  font-weight: bold;
+}
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr));
+  gap: var(--sp-1);
+}
+.cells[data-count='16'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@container (min-width: 30rem) {
+  .cells[data-count='16'] {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@container (max-width: 32rem) {
+  .guide:is([data-count='16'], [data-count='12']) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    row-gap: var(--sp-2);
+  }
+  .guide[data-count='12'] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.cells button {
+  padding-inline: 0.15rem;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cells button[aria-pressed='true'] {
+  border: 2px solid currentColor;
+  font-weight: 700;
+}
+.counter {
+  min-height: 6rem;
+  padding-block: var(--sp-2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+.counter div {
+  font-size: 1.15rem;
+}
+.counter strong {
+  font-size: 1.6rem;
+  display: inline-block;
+  min-width: 2ch;
+}

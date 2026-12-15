@@ -218,7 +218,7 @@ test('Russian notation, root/bass feedback and source tabs stay usable at phone 
   expect(container.textContent).toContain('исходный пример');
 });
 
-test('All style examples and accompaniment controls change what gets scheduled', async () => {
+test('Changing styles replaces the cards and schedules every chord in the new progression', async () => {
   mount();
   for (const [name, expected] of [
     ['Minor key · the leading tone · i–iv–V7–i', ['Cm', 'Fm', 'G7', 'Cm']],
@@ -241,13 +241,22 @@ test('All style examples and accompaniment controls change what gets scheduled',
     expect(playback.mock.lastCall[0].starts).toHaveLength(expected.length);
     await button('Stop').click();
   }
-  await page.getByText('Sound & accompaniment', { exact: true }).click();
+});
+
+test('Accompaniment controls change timing, level, timbre and placement against the beat', async () => {
+  mount();
+  expect(cards()).toEqual(['C', 'F', 'G7', 'C']);
+  await act(async () => {
+    await page.getByText('Sound & accompaniment', { exact: true }).click();
+  });
   await choose('Texture', 'Quarter-note pulse');
   await choose('Timbre', 'Pure sine');
   await choose('Play through', '2×');
-  await page
-    .getByRole('spinbutton', { name: 'Tempo', exact: true })
-    .fill('120');
+  await act(async () => {
+    await page
+      .getByRole('spinbutton', { name: 'Tempo', exact: true })
+      .fill('120');
+  });
   act(() => {
     const volume = container.querySelector('input[type="range"]');
     Reflect.set(HTMLInputElement.prototype, 'value', '50', volume);
@@ -283,7 +292,11 @@ test('All style examples and accompaniment controls change what gets scheduled',
   ).toHaveLength(0);
   await choose('Texture', 'Held chords');
   await choose('Timbre', 'Soft triangle');
-  await page.getByRole('tab', { name: 'Terms & sources', exact: true }).click();
+  await act(async () => {
+    await page
+      .getByRole('tab', { name: 'Terms & sources', exact: true })
+      .click();
+  });
   expect(container.textContent).toContain('not from the key tonic');
 });
 

@@ -1,0 +1,41 @@
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--sp-3);
+}
+.input {
+  background-color: var(--c-surface);
+  color: var(--c-ink);
+  border: var(--bw) solid var(--c-rule-strong);
+  border-radius: var(--r-4);
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-2);
+}
+.beats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block-start: var(--sp-2);
+  gap: var(--sp-1);
+}
+.beats span {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  text-align: center;
+  padding: var(--sp-1);
+  background: var(--c-surface);
+  font-size: var(--t-ui);
+}
+.beats span:nth-child(odd) {
+  border-inline-start: 2px solid var(--c-link);
+}
+.prompt {
+  display: grid;
+  gap: var(--sp-2);
+  padding-inline-start: 1.25rem;
+  list-style: decimal;
+  line-height: 1.6;
+}

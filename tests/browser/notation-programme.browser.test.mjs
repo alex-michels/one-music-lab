@@ -72,6 +72,12 @@ for (const { lang, headings } of [
           ),
         ].map((h) => h.textContent),
       ).toEqual(headings);
+      if (lesson.id === 'sound') {
+        expect(container.querySelectorAll('.first-sound > h2')).toHaveLength(2);
+        expect(
+          container.querySelectorAll('.first-sound input[type="range"]'),
+        ).toHaveLength(2);
+      }
       expect(container.querySelector('.lesson-goal p').textContent).toBe(
         lesson.summary[lang],
       );

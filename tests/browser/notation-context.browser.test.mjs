@@ -59,7 +59,7 @@ test('A pasted term address opens the same reference after application hydration
 });
 
 for (const lang of ['en', 'ru', 'de']) {
-  test(`All nineteen lessons form a complete reading route in ${lang}`, async () => {
+  test(`All lessons form a complete reading route in ${lang}`, async () => {
     const order = readingOrder;
     await page.viewport(390, 844);
     await mount(Home);
@@ -108,10 +108,16 @@ for (const lang of ['en', 'ru', 'de']) {
     });
     await expect
       .poll(() => window.location.hash)
-      .toBe(`#/${lang}/t/articulation/read`);
+      .toBe(`#/${lang}/t/${order.at(-2)}/read`);
+    expect(
+      container.querySelector('.lesson-navigation [rel="next"]').hash,
+    ).toBe(`#/${lang}/t/${order.at(-1)}/read`);
   });
   test(`Reference entries expose their related lessons, future modules and additional sources in ${lang}`, async () => {
     for (const title of [
+      'Chant divisions',
+      'Tablature',
+      'Instruments and clefs',
       'Figured bass',
       'Acciaccatura: distinguish the usage',
       'Pitch-name systems',

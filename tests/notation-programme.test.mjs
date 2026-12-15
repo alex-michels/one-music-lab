@@ -64,7 +64,12 @@ test('Every source-PDF lesson is taught, playable and connected to its permanent
   expect(notationProgramme['accidental-signs'].tasks).toEqual(['014']);
   expect(notationProgramme['accidental-scope'].tasks).toEqual(['014']);
   expect(notationProgramme.enharmonics.tasks).toEqual(['014']);
-  expect(notationProgramme['beat-division'].tasks).toEqual(['023', '024']);
+  expect(notationProgramme['beat-division'].tasks).toEqual([
+    '023',
+    '024',
+    '025',
+    '026',
+  ]);
   expect(exerciseKinds).toHaveLength(14);
   for (const [topic, chapter] of Object.entries(notationProgramme)) {
     expect(lessons.some((lesson) => lesson.id === topic)).toBe(true);

@@ -216,7 +216,7 @@ const content: TopicBundle = {
     },
     {
       id: 'Fortepiano (fp)',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -233,7 +233,7 @@ const content: TopicBundle = {
         ru: 'Сильное начало звука с немедленным тихим продолжением; здесь это исполнительское указание, а не название инструмента.',
         de: 'Kräftiger Beginn mit unmittelbar leiser Fortsetzung; hier eine Vortragsangabe, nicht der Instrumentenname.',
       },
-      sourceId: 'source-012',
+      sourceId: 'source-032',
     },
     {
       id: 'Character: line and expression',
@@ -318,7 +318,7 @@ const content: TopicBundle = {
     },
     {
       id: 'Mancando: historical vocabulary',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -336,12 +336,12 @@ const content: TopicBundle = {
         de: 'mancando',
       },
       body: {
-        en: 'Mancando asks the sound to lose strength. Dolmetsch’s dictionary describes fading, while its tempo table includes slowing as well as softening, as does Wolf’s 1985 account. These descriptions guide interpretation; they do not prescribe a numerical tempo or gain curve. Decide how the passage subsides from its phrase, instrument and edition.',
-        ru: 'Mancando — ослабевая. Словарь Dolmetsch описывает угасание, а таблица темпов того же издания включает замедление вместе с ослаблением звучности, как и изложение Вольфа 1985 года. Эти толкования направляют исполнение, но не задают числовой кривой темпа или громкости. Характер угасания определяют фраза, инструмент и редакция.',
-        de: 'Mancando verlangt ein Nachlassen der Klangstärke. Das Dolmetsch-Wörterbuch beschreibt ein Verlöschen; seine Tempotabelle nennt zusätzlich eine Verlangsamung, ebenso wie Wolfs Darstellung von 1985. Daraus folgt keine feste Tempo- oder Lautstärkekurve. Phrase, Instrument und Ausgabe bestimmen, wie die Passage nachlässt.',
+        en: 'Mancando asks the sound to fade. The Dolmetsch dictionary describes this loss of strength. Its tempo table also mentions slowing down. In 1914 Karl W. Gehrkens grouped mancando with terms that combine both changes. Try softening the end of a phrase, then repeat with a little slowing as well. Choose the effect to suit the phrase, instrument and edition.',
+        ru: 'Mancando — ослабевая. Словарь Dolmetsch описывает угасание звука. В таблице темпов того же издания упомянуто и замедление. В учебнике 1914 года Карл Геркенс относит mancando к обозначениям, сочетающим оба изменения. Сыграйте конец фразы тише, затем повторите его, добавив небольшое замедление. При выборе варианта учитывайте фразу, инструмент и редакцию.',
+        de: 'Mancando verlangt ein Nachlassen der Klangstärke. Das Dolmetsch-Wörterbuch beschreibt ein Verlöschen. Die Tempotabelle desselben Werks erwähnt auch die Verlangsamung. Karl W. Gehrkens zählte mancando 1914 zu den Begriffen, die beides verbinden. Spiele das Phrasenende leiser und beim zweiten Mal zusätzlich etwas langsamer. Berücksichtige bei der Wahl die Phrase, das Instrument und die Ausgabe.',
       },
       sourceId: 'source-033',
-      furtherSourceIds: ['source-013', 'source-042'],
+      furtherSourceIds: ['source-013', 'source-079'],
     },
     {
       id: 'piano (p)',

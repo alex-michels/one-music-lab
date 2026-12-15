@@ -2,6 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { matchesGlob } from 'node:path';
 import {
   authoredProductionCode,
   modifiedCopies,
@@ -72,6 +73,18 @@ test('Imported copies follow their provenance classification', () => {
     assert.ok(
       !covered.has(path),
       `${path} is untouched vendor code and is reported separately`,
+    );
+  }
+});
+
+test('New labs and their nested helpers enter coverage without a separate registration step', () => {
+  for (const future of [
+    'components/new-lab.tsx',
+    'components/exercises/new-model.ts',
+  ]) {
+    assert.ok(
+      authoredProductionCode.some((glob) => matchesGlob(future, glob)),
+      future,
     );
   }
 });

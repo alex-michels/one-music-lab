@@ -25,6 +25,20 @@ const citation = (id: string) => ({
   url: sources[id].url,
 });
 
+/** Keep the bibliography at the end of each lesson local and usable offline.
+ * Cite sections by record ID. A single book can support several distinct claims. */
+export const lessonSources = Object.fromEntries(
+  contentCatalog.lessons.map((lesson) => {
+    const ids = new Set([lesson.sourceId]);
+    if (lesson.reading) ids.add(lesson.reading.sourceId);
+    for (const exercise of contentCatalog.exercises) {
+      if (exercise.topicId === lesson.topicId)
+        for (const id of exercise.sourceIds) ids.add(id);
+    }
+    return [lesson.id, Array.from(ids, (id) => sources[id])];
+  }),
+);
+
 /** Existing public view models keep their routes, property presence and text. */
 export const lessons = contentCatalog.lessons.map((lesson) => ({
   id: lesson.id,
@@ -46,6 +60,14 @@ export const lessons = contentCatalog.lessons.map((lesson) => ({
 export const lessonGuides = Object.fromEntries(
   contentCatalog.lessons.map((lesson) => [lesson.id, lesson.guide]),
 ) as Record<TopicId, LessonGuide>;
+
+/** Some lessons need two earlier skills, or revisit one from another chapter. */
+export const lessonPrerequisites = Object.fromEntries(
+  contentCatalog.lessons.map((lesson) => [
+    lesson.topicId,
+    lesson.prerequisites,
+  ]),
+) as Record<TopicId, TopicId[]>;
 
 export function termView(concept: Concept) {
   return {
@@ -69,6 +91,17 @@ export function termView(concept: Concept) {
   };
 }
 export const terms = contentCatalog.concepts.map(termView);
+export const dictations = contentCatalog.exercises.filter(
+  (exercise) => exercise.kind === 'dictation',
+);
+export const studies = contentCatalog.exercises
+  .filter((exercise) => exercise.kind === 'study')
+  .map(({ topicId, label, sourceIds }) => ({
+    topicId,
+    label,
+    sources: sourceIds.map((id) => sources[id]),
+  }));
+export type StudyTopic = (typeof studies)[number]['topicId'];
 export const notationReferences = contentCatalog.concepts
   .filter((concept) => concept.reference)
   .map(termView);
@@ -107,7 +140,9 @@ export const notationProgramme = Object.fromEntries(
 export const notationFigureDescriptions: Record<string, LocalText> =
   Object.fromEntries(
     contentCatalog.assets
-      .filter((asset) => asset.description !== undefined)
+      .filter(
+        (asset) => asset.entry !== undefined && asset.description !== undefined,
+      )
       .map((asset) => [asset.entry, asset.description as LocalText]),
   );
 export const notationLessonPresets = Object.fromEntries(

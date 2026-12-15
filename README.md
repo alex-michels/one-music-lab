@@ -18,8 +18,7 @@ whole course as a map — sections, chapters, lessons, the lesson you are in and
 your own *worked through* markers — and the Read index opens with the lesson to
 continue. Every lesson leads through its topic: the question it answers, the
 explanation, one example step by step, the rule at a glance, a card to try and
-hear it, a common mix-up, a question where the topic has one (13 of the 19
-lessons) and what to keep. The buttons on that
+hear it, a common mix-up, an exercise and what to keep. The buttons on that
 **Try it in the lab** card play the sounds the lesson describes without leaving
 the page, beside the text on a wide screen; a lesson's Play view repeats its
 task above the instrument. The top bar stays in view with the language and the
@@ -61,12 +60,91 @@ and still requires the owner's authorization.
 
 ## Included
 
+**Start here for self-study.** Open `/#/ru/t/sound/read` locally. Compare wave
+height and spacing without playing audio, try the [listening precautions](docs/first-sound.md),
+then follow the next lesson to find keys and count repeated sounds on the
+[interactive keyboard](docs/keyboard-foundations.md). Replace `ru` with `en`
+or `de` for the other editions. All 50 lessons have dedicated practice.
+The [37 topic studies and teaching review](docs/foundation-practice.md)
+explain what you can check yourself. These self-checks are separate from the
+saved notation, ear training and creative work records.
+Use [the metre comparison](docs/metre-lab.md) to group the same six notes
+in different ways. In [rhythmic dictation](docs/rhythm-dictation.md), open
+`/#/ru/t/beat-division/drill`, listen to two count-in clicks and transcribe
+one bar in 2/4. Play your answer, compare your score with a diagram or
+work through all 16 bars without sound. At 0% volume the lessons omit
+playback controls and dictation shows its diagram. Change the volume in
+the Sound lab to hear examples again. In the tuning lesson, [match two pure tones](docs/beat-tuning.md)
+by listening for beats or following the amplitude envelope without audio.
+In chapter four, use the workshops on [intervals](docs/interval-workshop.md),
+[scales](docs/scale-workshop.md) and [triads](docs/triad-workshop.md) in Read
+and Drill. Then open [How a phrase ends](docs/cadences.md) at
+`/#/ru/t/cadences/read`. The lab compares four cadences in 15 major and 15
+minor keys. Hear each outside voice or reconstruct the bass from memory.
+The lab checks the notes of your answer. Your impression of finality is yours to describe.
+
+Open chapter five at `/#/ru/c/making-music/read`. Vary a [motive](docs/motives.md),
+shape two phrases in [song form](docs/song-form.md) and choose a passage
+to practise. The [practice diary](docs/practice-plan.md) only stores entries
+you save on this device. Export or erase them in the diary itself. Profile
+backup and reset are separate. Finish with [melodic transcription](docs/ear-copy.md).
+In chapter six, change one partial or the attack in the [timbre workshop](docs/timbre-workshop.md),
+then compare [what you heard with a musician’s account](docs/listening-context.md).
+
+Chapter seven at `/#/ru/c/tuning-systems/read` starts with
+[beats and roughness](docs/beats.md). Compare thirds in
+[historical tunings](docs/temperaments.md), then try an octave in 19 steps,
+a 3∶1 period and a keyboard with missing keys. The [Scala lab](docs/scala.md)
+includes examples and reads local `.scl` and `.kbm` files separately. No upload
+or MIDI hardware is needed.
+
+Chapter eight follows [strings](docs/strings.md) and [air columns](docs/resonance.md)
+to [vibrating surfaces, room modes and reflections](docs/modes.md).
+In chapter nine compare [what is in the signal](docs/hearing.md) with
+[what you hear in space](docs/spatial.md). Each experiment includes
+numbers or a diagram for a silent comparison. These exercises cannot
+establish a hearing threshold.
+
+Chapter ten at `/#/ru/c/digital-audio/read` starts with
+[sampling and spectrum analysis](docs/sampling.md). Set the partials
+in a [filter exercise](docs/filters.md), build and compare
+[synthesizer patches](docs/synthesis.md), then match two versions of
+a phrase by RMS in the [effects rack](docs/effects.md). Follow the
+events in the [virtual MIDI sequencer](docs/midi.md) without a hardware
+controller or device permissions.
+
+Chapter eleven pairs [syncopation and accent](docs/accents.md) with
+[written and sounding pitch in an ensemble](docs/ensemble.md). In chapter
+twelve open `/#/ru/t/neumes/play` to compare a [Florentine manuscript
+and a modern transcription](docs/neumes.md). The image is included locally.
+Read [tablatures and playing instructions](docs/tablature.md) and try
+[a one-bar MusicXML and MEI exchange](docs/encoding.md). The reader accepts
+the lesson's restricted 2/4 format, up to 8192 UTF-8 bytes. Keep your
+originals. The browser does not upload the score.
+
+Chapter thirteen compares [melodic centers](docs/modal-center.md) and
+[pitch collections](docs/collections.md). Build a scale and write an answer
+with its notes. Chapter fourteen offers [rhythmic cycles](docs/cycles.md).
+Hold one part across two rounds while the other parts continue.
+
+Chapter fifteen builds [seventh chords and extensions](docs/sevenths.md).
+In chapter sixteen compare [altered sonorities](docs/altered.md), choose
+[chord symbols](docs/chord-symbols.md) for a specific question and
+[realize a figured bass](docs/figured-bass.md) in several ways.
+
+The [scope and spectrum guide](docs/signal-display.md)
+explains the units and normalization in the sound lab. The
+[encyclopedia search](docs/term-search.md) accepts all three languages.
+Expand **Further reading** at the end of a lesson to find the editions and
+sections behind its examples and exercises. The labels are available offline.
+Opening the original publications requires internet access.
+
 - **Notation prototype (№553):** the Notes lab draws four clefs, ledger lines and accidentals locally. Practice → Reading notation → Read a note supports choices, typed EN/RU/DE note names and pointer/keyboard placement. See the [user guide, engine evidence and limits](docs/notation-engine.md).
 
 - **Notation programme (№558):** thirteen connected EN/RU/DE lessons, bounded Notes-lab experiments, per-note practice feedback and sourced reference entries. Start with **Read → Note names and octaves** and follow the previous/next lesson links; use the four views of each topic to read, experiment, practise and look up terms. In **Play → Notes**, choose a note, accidental, octave and clef; compare its written and sounding pitch, play short examples, place notes on the staff, and compare key signatures and octave shifts. Labelled menus support keyboard selection and readable light/dark themes; scores use light ink in dark mode, while piano keys retain their colours. The [PDF coverage and evidence record](docs/notation-programme.md) explains the programme's scope and checks for personal learning. Public release remains separate.
 
-**Connected chapters (№537/542):** Read now groups all 19 existing lessons into five
-chapters across Foundations and Expression and performance. Each has goals,
+**Connected chapters (№537/542):** Read groups all 50 existing lessons into sixteen
+chapters on foundations, expression, acoustics, score reading, modes, rhythm and harmony. Each has goals,
 prerequisites, contents and previous/next lesson links; Play, Drill and Define
 share the same chapter indexes. The optional five-question starting check suggests
 an explanation to revisit without restricting access or claiming mastery.
@@ -112,6 +190,13 @@ octave labels such as a′. The language preference stays in this browser. See t
 [German guide and verified sources](docs/german-localization.md).
 
 ## Development
+
+For local study in this checkout, install Node.js 24 and run `npm ci`
+once. Then use `npm run learn` to build the portable site and start it on
+loopback. Open [the Russian course](http://127.0.0.1:4173/ru#/ru/read).
+Stop with Ctrl+C. Use `npm run preview:static` to reopen that build.
+If you have since run the Workers build, run `npm run learn` again.
+See the [local checks and limitations](docs/local-browser-checks.md).
 
 Install **Node.js 24** (including npm) and Git. These commands work in PowerShell,
 macOS Terminal, and Linux shells:
@@ -171,7 +256,10 @@ result — frequency, attack, fade-out, the Nyquist limit, sequence timing and a
 decoded WAV export — because a mocked `AudioContext` cannot show what would be
 heard. Playwright's WebKit ships without Web Audio, so those tests report as
 skipped there and real Safari, iOS and Android checks on devices stay open in
-ROADMAP P00. UI and actual browser audio tests are still needed.
+ROADMAP P00. Run the three-engine suite separately from coverage. On a
+busy machine, use `npm test -- --pool=threads --maxWorkers=2` and then
+`npm run test:browser -- --maxWorkers=1`. The practice tests exercise each
+language separately, including wrong answers, hints and keyboard focus.
 The 24 lint errors found by the audit are fixed (ROADMAP P00); `npm run lint`
 and `npm run format:check` must pass, and the Baseline checks GitHub workflow
 fails on a lint or formatting error. `npm run format` rewrites the authored
@@ -209,7 +297,9 @@ Open the URL Wrangler prints. **This runs a local Wrangler development emulator;
 it is not a production command for a Linux VPS.** The generated stack uses
 Vinext, React, Vite, Sites/Cloudflare plugins, Base UI/Shadcn, and Web Audio.
 For the separate portable target, see [private staging](docs/private-staging.md):
-`npm run build:static` and `npm run test:static`. GitHub Actions builds a static
+`npm run build:static` and `npm run test:static`. Run `npm run test:journey`
+against that same build for [browser, navigation and audio checks](docs/local-browser-checks.md).
+GitHub Actions builds a static
 artifact for private review; it does not deploy or receive VPS credentials.
 The documented Windows static-build shutdown failure must not be treated as a
 successful build. Use a successful Linux CI artifact for the private Caddy setup.
@@ -237,7 +327,7 @@ The persistent oscillator and previews stop on navigation, page hiding, page exi
 ## Content model
 
 The site uses versioned files, with no database. `lib/content/topics/` holds the
-19 existing topics and their EN/RU/DE lessons, experiments, exercises and
+50 existing topics and their EN/RU/DE lessons, experiments, exercises and
 concepts; `lib/content/sources.ts` and `assets.ts` hold citations and provenance.
 The [content schema](docs/content-schema.md) documents stable IDs, scope,
 prerequisites, revisions and inherited source gaps. Run `npm run content:check`

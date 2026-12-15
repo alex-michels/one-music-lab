@@ -80,6 +80,10 @@ test('MEI round-trip preserves supported pitches, durations and signs', async ()
     ['note', 'a', '3', '4', 'ff'],
     ['note', 'b', '3', '2', ''],
     ['note', 'c', '4', '1', ''],
+    ['rest', null, null, '4', ''],
+    ['note', 'g', '4', '8', ''],
+    ['rest', null, null, '8', ''],
+    ['note', 'a', '4', '2', ''],
   ]);
   expect(music(again.mei)).toEqual(music(first.mei));
 });
@@ -161,13 +165,14 @@ test('Invalid or oversized input is refused, and a later valid score still rende
 });
 
 test('Unsupported MEI containers are demonstrably lost; exports must not replace originals', async () => {
-  const score = (await fixture('glyphs.mei')).replace(
+  const original = await fixture('glyphs.mei');
+  const score = original.replace(
     '<section>',
     '<section><ossia xml:id="unsupported-553"><note pname="f" oct="5" dur="4"/></ossia>',
   );
   const result = await engrave(score);
   expect(result.mei).not.toContain('unsupported-553');
-  expect(music(result.mei)).toHaveLength(7);
+  expect(music(result.mei)).toEqual(music(original));
 });
 
 test('A failed engraving producing no pages is refused, not emitted as a successful artifact', async () => {

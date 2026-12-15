@@ -1,9 +1,15 @@
 # Connected chapters and learning routes — №537/542
 
 This is the implementation and evidence record for the shared learning structure.
+
+The coverage configuration discovers TypeScript and TSX files throughout
+`components/`, including nested helpers and future labs. The previous manual
+component list in the historical notation design has been retired. The
+[import provenance](ui-provenance.md) classification still applies. The
+coverage boundary test checks all authored files and the paths of future labs.
 [ROADMAP](../ROADMAP.md) is the only completion register. The structure covers all
-19 existing lessons in EN/RU/DE and is the authoring contract for future lessons.
-It does not claim that the full F01–F11 curriculum has been written or close any
+50 existing lessons in EN/RU/DE and is the authoring contract for future lessons.
+It does not claim that the full F01–F15 curriculum has been written or close any
 of its separate educational topic IDs. Public launch remains a separate decision.
 
 ## Reading and exploring
@@ -24,16 +30,26 @@ the contents and all lessons remain available without taking it.
 | Foundations | First sounds and note names | sound → note-names |
 | Foundations | Reading pitch | staff → clefs → accidental-signs → accidental-scope → enharmonics |
 | Foundations | Rhythm and musical time | durations → dots-ties → beat-division → tempo |
-| Foundations | Tuning, intervals, scales and chords | tuning → intervals → scales → chords |
-| Expression and performance | Sound colour and performance marks | timbre → dynamics → articulation → repeats |
+| Foundations | Tuning, intervals, scales and chords | tuning → intervals → scales → chords → cadences |
+| Foundations | From a motive to a song | motives → song-form → practice-plan → ear-copy |
+| Expression and performance | Sound colour and performance marks | timbre → listening-context → dynamics → articulation → repeats |
+| Acoustics and tuning | From beats to keyboard tunings | beats → temperaments → scala |
+| Acoustics and tuning | Strings, resonators and rooms | strings → resonance → acoustic-modes |
+| Acoustics and tuning | Hearing and space | hearing → spatial |
+| Acoustics and tuning | Digital sound and synthesis | sampling → filters → synthesis → effects → midi |
+| Reading scores | Accent and ensemble | accents → ensemble |
+| Reading scores | From manuscript to file | neumes → tablature → encoding |
+| Modes and rhythmic cycles | A pitch collection and its center | modal-center → collections |
+| Modes and rhythmic cycles | Layers and returns | cycles |
+| Harmony and voice leading | Beyond the triad | sevenths |
+| Harmony and voice leading | Voice leading and chord symbols | altered → chord-symbols → figured-bass |
 
 This order is an editorial choice for the available introductory material: sound
 and note names precede staff reading, spelling precedes interval/scale/chord
 explanations, and basic durations precede their combinations and performance
 marks. It preserves the relative order of the 13 notation lessons while connecting
-the other six lessons to the same route. It is not a universal learning sequence
-for all musical traditions. F09–F11 and other unwritten material retain their
-original curriculum requirements and task IDs.
+the other 37 lessons to the same route. Each tradition needs its own context.
+The [teaching review](foundation-practice.md) includes one self-check per lesson.
 
 Each lesson introduces its connection to earlier material and links to its
 prerequisites and reference terms. Its existing explanation, worked example,
@@ -44,13 +60,19 @@ practice without wrapping to an unrelated lesson or claiming mastery.
 
 The same hierarchy appears in **Play**, **Drill** and **Define** through **All
 chapters**. A chapter index opens the selected view of a lesson; a lesson's chapter
-contents marks its current position. Six introductory lessons have no scored
-generator. Their Drill chapter entries explain this and link to their explanation
-and lab. Direct Drill links to those lessons also explain the gap instead of
-silently substituting unrelated notation questions. Mixed practice and the
-unfiltered encyclopedia remain available at their main indexes.
+contents marks its current position. Each lesson opens its own Drill view.
+The [37 topic studies](foundation-practice.md) provide practice on
+sound, tuning, pitch relationships, composition, learning strategies, melodic
+transcription, timbre, context, acoustics, tuning, perception, synthesis, MIDI,
+ensemble reading, historical notations, music data, modes, cycles and harmony. The other thirteen lessons
+use the notation rules. The mixed notation session and unfiltered encyclopedia
+remain available at their main indexes. Use the [multilingual search](term-search.md)
+to look up a headword or alias while reading in another language.
 
-Opening a topic's laboratory directly loads its authored tone/notation preset.
+Dedicated workshops open with reproducible examples. Opening a workshop leaves
+the free Sound and Notes settings alone. A visit to another view ends the
+workshop example. Only a deliberate save adds an entry to the practice diary.
+Opening a Sound or Notes lesson directly loads its authored tone/notation preset.
 Returning from another view to the same laboratory topic preserves the current
 tone, interval/scale experiment choices and Notes-lab settings during that mounted
 session. The scale lesson opens the scale experiment directly. Chords-lab edits, undo/redo
@@ -166,7 +188,7 @@ npm run test:static
 malformed collection routes, old addresses and diagnostic outcomes/errors.
 `tests/course-components.test.mjs` exercises all language/view combinations,
 current positions, definitions, unavailable practice, feedback, restart and
-language changes. Browser suites traverse all 19 lessons and test mobile wrapping,
+language changes. Browser suites traverse all 50 lessons and test mobile wrapping,
 keyboard contents, chapter/section links, history, hydration, language switching,
 experiment return context and non-playing chapter pages.
 

@@ -36,8 +36,48 @@ test('The topic list is exactly the lessons, in their reading order', () => {
   );
   for (const topic of topics) {
     assert.equal(topicById[topic.id], topic);
-    if (topic.order >= 6) assert.match(topic.module, /^(F01|F03|F04|F05|N02)$/);
-    else assert.equal(topic.module, null);
+    const guided = {
+      cadences: 'F09',
+      motives: 'F10',
+      'song-form': 'F11',
+      'practice-plan': 'F12',
+      'ear-copy': 'F13',
+      'listening-context': 'F14',
+      beats: 'T01',
+      temperaments: 'T02',
+      scala: 'T03',
+      strings: 'T04',
+      resonance: 'T05',
+      'acoustic-modes': 'T06',
+      hearing: 'T07',
+      spatial: 'T08',
+      sampling: 'T09',
+      filters: 'T10',
+      synthesis: 'T11',
+      effects: 'T12',
+      midi: 'T13',
+      accents: 'N01',
+      ensemble: 'N03',
+      neumes: 'N04',
+      tablature: 'N05',
+      encoding: 'N06',
+      'modal-center': 'V01',
+      collections: 'V02',
+      cycles: 'V03',
+      sevenths: 'H01',
+      altered: 'H02',
+      'chord-symbols': 'H03',
+      'figured-bass': 'H04',
+    };
+    if (Object.hasOwn(guided, topic.id))
+      assert.equal(topic.module, guided[topic.id]);
+    else if (topic.order >= 6)
+      assert.match(topic.module, /^(F01|F03|F04|F05|N02)$/);
+    else
+      assert.equal(
+        topic.module,
+        ['F01', 'F02', 'F06', 'F15', 'F07', 'F08'][topic.order],
+      );
   }
 });
 
@@ -78,7 +118,7 @@ test('The kind census accounts for every term exactly once', () => {
   const census = { sign: 0, concept: 0, measure: 0, tone: 0 };
   for (const topic of topics)
     census[topic.kind] += termsByTopic[topic.id].length;
-  assert.deepEqual(census, { sign: 45, concept: 52, measure: 37, tone: 7 });
+  assert.deepEqual(census, { sign: 68, concept: 296, measure: 41, tone: 152 });
   assert.equal(
     Object.values(census).reduce((a, b) => a + b, 0),
     terms.length,
@@ -128,14 +168,11 @@ test('The paragraph anchors are the rules of that topic, and nothing else', () =
   );
   for (const rule of RULES)
     assert.ok(paragraphAnchors[ruleTopic[rule]].includes(rule), rule);
-  // Eight of nineteen, and the site says so in words rather than as a ratio.
-  assert.equal(drilledTopics.length, 13);
-  for (const id of TOPIC_IDS)
-    assert.equal(
-      drilledTopics.includes(id),
-      paragraphAnchors[id].length > 0,
-      id,
-    );
+  assert.deepEqual(drilledTopics, TOPIC_IDS);
+  assert.deepEqual(
+    TOPIC_IDS.filter((id) => !paragraphAnchors[id].length),
+    toneBedTopics,
+  );
 });
 
 test('Each topic plays on exactly one bench, and the two sets cover all of them', () => {
@@ -148,13 +185,43 @@ test('Each topic plays on exactly one bench, and the two sets cover all of them'
       engraved.includes(id) || toneBedTopics.includes(id),
       `${id} is on neither bench`,
     );
-  // The seven without an engraving are the ones whose play link has to read
-  // "hear this pitch" instead of "open in the notes lab".
+  // These have their own tone or harmony experiments, outside the notes lab.
   assert.deepEqual([...toneBedTopics].sort(alphabetical), [
+    'accents',
+    'acoustic-modes',
+    'altered',
+    'beats',
+    'cadences',
+    'chord-symbols',
     'chords',
+    'collections',
+    'cycles',
+    'ear-copy',
+    'effects',
+    'encoding',
+    'ensemble',
+    'figured-bass',
+    'filters',
+    'hearing',
     'intervals',
+    'listening-context',
+    'midi',
+    'modal-center',
+    'motives',
+    'neumes',
+    'practice-plan',
+    'resonance',
+    'sampling',
+    'scala',
     'scales',
+    'sevenths',
+    'song-form',
     'sound',
+    'spatial',
+    'strings',
+    'synthesis',
+    'tablature',
+    'temperaments',
     'timbre',
     'tuning',
   ]);

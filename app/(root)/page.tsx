@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
 import {
   Theory,
   Practice,
+  hasAudioPractice,
   Encyclopedia,
   resetPracticeSession,
 } from '@/components/learning';
@@ -25,6 +26,38 @@ import {
   type LocalProfile,
 } from '@/lib/local-profile';
 import { ChordsLab, type ChordsLabSnapshot } from '@/components/chords-lab';
+import { CadenceLab } from '@/components/cadence-lab';
+import { MotiveLab } from '@/components/motive-lab';
+import { SongLab } from '@/components/song-lab';
+import { PracticeLab } from '@/components/practice-lab';
+import { EarCopyLab } from '@/components/ear-copy-lab';
+import { ContextLab } from '@/components/context-lab';
+import { BeatsLab } from '@/components/beats-lab';
+import { TemperamentLab } from '@/components/temperament-lab';
+import { ScalaLab } from '@/components/scala-lab';
+import { StringLab } from '@/components/string-lab';
+import { ResonanceLab } from '@/components/resonance-lab';
+import { ModeLab } from '@/components/mode-lab';
+import { HearingLab } from '@/components/hearing-lab';
+import { SpatialLab } from '@/components/spatial-lab';
+import { SamplingLab } from '@/components/sampling-lab';
+import { FiltersLab } from '@/components/filters-lab';
+import { SynthesisLab } from '@/components/synthesis-lab';
+import { EffectsLab } from '@/components/effects-lab';
+import { MidiLab } from '@/components/midi-lab';
+import { AccentsLab } from '@/components/accents-lab';
+import { EnsembleLab } from '@/components/ensemble-lab';
+import { NeumesLab } from '@/components/neumes-lab';
+import { TablatureLab } from '@/components/tablature-lab';
+import { EncodingLab } from '@/components/encoding-lab';
+import { ModalCenterLab } from '@/components/modal-center-lab';
+import { CollectionsLab } from '@/components/collections-lab';
+import { CyclesLab } from '@/components/cycles-lab';
+import { SeventhsLab } from '@/components/sevenths-lab';
+import { AlteredLab } from '@/components/altered-lab';
+import { ChordSymbolsLab } from '@/components/chord-symbols-lab';
+import { FiguredBassLab } from '@/components/figured-bass-lab';
+import type { WorkshopProps } from '@/components/workshop-playback';
 import { CourseIndex, CourseNavigation } from '@/components/course-navigation';
 import { CourseMap } from '@/components/course-map';
 import { ExperimentBrief } from '@/components/experiment-brief';
@@ -33,6 +66,7 @@ import type { ListenPlan } from '@/lib/lesson-listening';
 import { lessonReadAt } from '@/lib/course-progress';
 import { collectionTitle, courseAddresses } from '@/lib/course';
 import { PlayLens } from '@/components/play-lens';
+import type { ScopeSignal } from '@/lib/signal-display';
 import type { ExperimentSnapshot } from '@/components/experiments';
 import {
   initialNotesLabState,
@@ -43,6 +77,8 @@ import {
 import { exportTone } from '@/lib/wav';
 import { registerLabTools, type LabState } from '@/lib/webmcp';
 import {
+  createElement,
+  type ComponentType,
   useEffect,
   useEffectEvent,
   useRef,
@@ -121,6 +157,52 @@ function addressedLang(): Lang {
     profileStore.getSnapshot().profile.settings.language
   );
 }
+// One registry controls both routing and the free instrument's keyboard guard.
+const lessonInstruments = {
+  cadences: CadenceLab,
+  motives: MotiveLab,
+  'song-form': SongLab,
+  'practice-plan': PracticeLab,
+  'ear-copy': EarCopyLab,
+  'listening-context': ContextLab,
+  beats: BeatsLab,
+  temperaments: TemperamentLab,
+  scala: ScalaLab,
+  strings: StringLab,
+  resonance: ResonanceLab,
+  'acoustic-modes': ModeLab,
+  hearing: HearingLab,
+  spatial: SpatialLab,
+  sampling: SamplingLab,
+  filters: FiltersLab,
+  synthesis: SynthesisLab,
+  effects: EffectsLab,
+  midi: MidiLab,
+  accents: AccentsLab,
+  ensemble: EnsembleLab,
+  neumes: NeumesLab,
+  tablature: TablatureLab,
+  encoding: EncodingLab,
+  'modal-center': ModalCenterLab,
+  collections: CollectionsLab,
+  cycles: CyclesLab,
+  sevenths: SeventhsLab,
+  altered: AlteredLab,
+  'chord-symbols': ChordSymbolsLab,
+  'figured-bass': FiguredBassLab,
+} satisfies Partial<Record<TopicId, ComponentType<WorkshopProps>>>;
+function LessonInstrument({
+  topic,
+  ...props
+}: WorkshopProps & { topic: keyof typeof lessonInstruments }) {
+  return createElement(lessonInstruments[topic], props);
+}
+function isLessonInstrument(
+  topic: string | null,
+): topic is keyof typeof lessonInstruments {
+  return topic !== null && Object.hasOwn(lessonInstruments, topic);
+}
+
 const routeStore = createClientStore<Route>(
   () =>
     initialRoute(
@@ -248,10 +330,7 @@ function SubjectLine({
     drill: t('Drill', 'Упражнение'),
     define: t('Define', 'Определения'),
   };
-  // Every lens is scoped now except that a subject only has a drill if the
-  // generator can ask about it: thirteen of the nineteen topics have a rule, and
-  // for the other six the rail says so rather than opening a drill that
-  // would have to invent a question.
+  // Both generated notation rules and topic-specific studies support direct practice.
   const shows = (lens: Lens) =>
     route.topic === null ||
     lens === 'read' ||
@@ -483,7 +562,8 @@ function HomeSession({
   const [tuning, setTuning] = useState<Tuning>(initial.lab.tuning);
   const [wave, setWave] = useState<Wave>(initial.lab.wave);
   const [volume, setVolume] = useState(initial.lab.volume);
-  const [playing, setPlaying] = useState(false);
+  const [signal, setSignal] = useState<ScopeSignal | null>(null);
+  const playing = signal !== null;
   const [octave, setOctave] = useState(initial.lab.octave);
   const [error, setError] = useState<LocalText | null>(null);
   // Returning from theory/practice/reference keeps the current experiment.
@@ -594,7 +674,8 @@ function HomeSession({
   function go(next: Route) {
     moved.current = true;
     audio.current?.stopAll();
-    setPlaying(false);
+    window.dispatchEvent(new Event('oml:lesson-sound'));
+    setSignal(null);
     setError(null);
     routeStore.set(next);
     const hash = hashOf(next);
@@ -617,10 +698,19 @@ function HomeSession({
       setError(null);
       if (playing) {
         audio.current?.stopAll();
-        setPlaying(false);
+        setSignal(null);
       } else {
-        const started = await engine().start(frequency, wave, volume / 100);
-        if (started) setPlaying(true);
+        const source = engine();
+        // Establish the display window before starting a sustained tone.
+        // A failed analyser read must not leave an unreported tone running.
+        const count = source.samples().length;
+        const started = await source.start(frequency, wave, volume / 100);
+        if (started)
+          setSignal({
+            sampleRate: source.context.sampleRate,
+            count,
+            read: () => source.samples(),
+          });
       }
     } catch {
       setError(
@@ -637,7 +727,7 @@ function HomeSession({
     shape = wave,
   ) {
     audio.current?.stopAll();
-    setPlaying(false);
+    setSignal(null);
     setError(null);
     try {
       await engine().preview(
@@ -667,14 +757,19 @@ function HomeSession({
    */
   async function playLessonExample(plan: ListenPlan) {
     audio.current?.stopAll();
-    setPlaying(false);
+    setSignal(null);
     setError(null);
+    if (plan.sample)
+      return engine().previewSample(plan.sample, (volume / 100) * plan.gain);
     await engine().preview(
       plan.frequencies,
       plan.wave,
       (volume / 100) * plan.gain,
       plan.duration,
       plan.spacing,
+      plan.voicesPerChord,
+      plan.pulses,
+      plan.envelope,
     );
   }
   async function download() {
@@ -692,17 +787,17 @@ function HomeSession({
       setExporting(false);
     }
   }
-  /**
-   * The live signal, handed to the scope as a function rather than as data: the
-   * analyser's buffer is written in place sixty times a second, so passing the
-   * array itself would hand the lens a value React sees as unchanged.
-   */
-  function readSamples() {
-    return audio.current?.samples() ?? null;
-  }
   function stopSound() {
     audio.current?.stopAll();
-    setPlaying(false);
+    setSignal(null);
+  }
+  async function playRhythm(
+    events: Parameters<AudioEngine['rhythm']>[0],
+    bpm: number,
+  ) {
+    stopSound();
+    setError(null);
+    return engine().rhythm(events, bpm, volume / 100);
   }
   function changeLabTab(tab: 'tone' | 'notes') {
     stopSound();
@@ -735,6 +830,8 @@ function HomeSession({
   function openLab(hz: number, shape: Wave, lessonId: string) {
     // The play lens of a subject, so the address and the rail both say which.
     go({ lang, lens: 'play', topic: lessonId, anchor: null });
+    // Guided instruments leave the free instrument and notes preset alone.
+    if (isLessonInstrument(lessonId)) return;
     setHz(hz);
     setWave(shape);
     setExperimentSnapshot(undefined);
@@ -854,7 +951,8 @@ function HomeSession({
     const reread = () => {
       moved.current = true;
       audio.current?.stopAll();
-      setPlaying(false);
+      window.dispatchEvent(new Event('oml:lesson-sound'));
+      setSignal(null);
       setError(null);
       const next = routeFromHash(window.location.hash, {
         lang,
@@ -909,7 +1007,7 @@ function HomeSession({
   useEffect(() => {
     const silence = () => {
       audio.current?.stopAll();
-      setPlaying(false);
+      setSignal(null);
     };
     const hidden = () => {
       if (document.hidden) silence();
@@ -926,7 +1024,7 @@ function HomeSession({
   const onKeydown = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       audio.current?.stopAll();
-      setPlaying(false);
+      setSignal(null);
       return;
     }
     if (
@@ -936,6 +1034,7 @@ function HomeSession({
       e.metaKey ||
       e.altKey ||
       page !== 'lab' ||
+      isLessonInstrument(route.topic) ||
       route.collection !== undefined ||
       labTab !== 'tone'
     )
@@ -1009,7 +1108,7 @@ function HomeSession({
     audio.current?.stopAll();
     const labRoute = routeForPage('lab', lang);
     flushSync(() => {
-      setPlaying(false);
+      setSignal(null);
       routeStore.set(labRoute);
       const ref = values.reference ?? reference;
       const tune = (values.tuning ?? tuning) as Tuning;
@@ -1032,7 +1131,7 @@ function HomeSession({
   });
   const stopLab = useEffectEvent(() => {
     audio.current?.stopAll();
-    flushSync(() => setPlaying(false));
+    flushSync(() => setSignal(null));
   });
   useEffect(
     () =>
@@ -1043,6 +1142,8 @@ function HomeSession({
       ),
     [],
   );
+  const lessonAudio =
+    volume === 0 ? {} : { listen: playLessonExample, playRhythm, stopSound };
   const whiteKeys = Array.from(
     { length: 15 },
     (_, i) =>
@@ -1197,12 +1298,29 @@ function HomeSession({
               headingRef={headingRef}
             />
             <CourseNavigation route={route} />
+            {volume === 0 &&
+              lessonId &&
+              (page === 'theory' ||
+                (page === 'lab' && isLessonInstrument(lessonId)) ||
+                (page === 'practice' && hasAudioPractice(lessonId))) && (
+                <p className="prose">
+                  {
+                    localizedText(
+                      'Sound lab volume is 0%. You can work without sound or adjust the volume in the Sound lab.',
+                      'Громкость в лаборатории звука установлена на 0%. Можно заниматься без звука или изменить громкость в лаборатории.',
+                      'Die Lautstärke im Klanglabor steht auf 0 %. Du kannst ohne Ton üben oder die Lautstärke im Klanglabor ändern.',
+                    )[lang]
+                  }
+                </p>
+              )}
             {/* The lesson's task, on the instrument it is done with. */}
             {!route.collection && (page === 'lab' || page === 'chords') && (
               <ExperimentBrief topic={route.topic} lang={lang} />
             )}
             {route.collection ? (
               <CourseIndex route={route} />
+            ) : page === 'lab' && isLessonInstrument(lessonId) ? (
+              <LessonInstrument topic={lessonId} lang={lang} {...lessonAudio} />
             ) : page === 'lab' ? (
               <PlayLens
                 key={route.topic ?? 'free'}
@@ -1224,9 +1342,8 @@ function HomeSession({
                 waveNames={waveNames}
                 volume={volume}
                 setVolume={setVolume}
-                playing={playing}
+                signal={signal}
                 toggle={toggle}
-                samples={readSamples}
                 reference={reference}
                 referenceLabel={referenceLabel}
                 changeReference={changeReference}
@@ -1259,11 +1376,10 @@ function HomeSession({
                 openLab={openLab}
                 anchor={route.anchor}
                 recent={recentLesson}
-                listen={playLessonExample}
-                stopSound={stopSound}
+                {...lessonAudio}
               />
             ) : page === 'practice' ? (
-              <Practice lang={lang} topic={route.topic} />
+              <Practice lang={lang} topic={route.topic} {...lessonAudio} />
             ) : (
               // Keyed on the subject so that arriving from a second ledger row
               // reselects the facet: the initial state of a mounted component

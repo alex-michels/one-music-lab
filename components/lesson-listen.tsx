@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Play, Square } from 'lucide-react';
-import { localizedText as text } from '@/lib/i18n';
+import { localizedText as text, type LocalText } from '@/lib/i18n';
 import type { Lang } from '@/lib/client-store';
 import type { TopicId } from '@/lib/content/ids';
 import {
@@ -9,6 +9,7 @@ import {
   namesOwnTuning,
   planListenStep,
   type ListenPlan,
+  type ListenStep,
 } from '@/lib/lesson-listening';
 import { NoteText } from './note-text';
 
@@ -20,8 +21,16 @@ const labels = {
     'Звук не запустился. Проверьте настройки звука в браузере и попробуйте ещё раз.',
     'Der Klang konnte nicht starten. Prüfe die Klangeinstellungen des Browsers und versuche es erneut.',
   ),
-  // What the examples are tuned to. True of every lesson but one: where the
-  // buttons themselves name a tuning, the caption must not contradict them.
+  hertz: text(
+    'These examples use exact frequencies in hertz. The level scales the lab volume. It does not measure sound pressure.',
+    'Частоты примеров заданы в герцах. Уровень меняет долю громкости лаборатории. По нему нельзя определить звуковое давление.',
+    'Die Frequenzen sind direkt in Hertz angegeben. Der Pegel skaliert die Lautstärke des Labors. Er misst keinen Schalldruck.',
+  ),
+  generated: text(
+    'These sounds are generated on this device. Use a low, comfortable volume. The level control cannot measure sound pressure at your ears.',
+    'Звуки создаются на этом устройстве. Слушайте на небольшой комфортной громкости. Регулятор не измеряет звуковое давление у ушей.',
+    'Diese Klänge entstehen auf deinem Gerät. Höre bei angenehm niedriger Lautstärke. Der Regler misst keinen Schalldruck am Ohr.',
+  ),
   equal: text(
     'These examples sound in equal temperament at A4 = 440 Hz, at the laboratory’s volume.',
     'Примеры звучат в равномерной темперации при [[ля]] первой октавы = 440 Гц, на громкости лаборатории.',
@@ -55,81 +64,56 @@ export const START_ALLOWANCE = 2;
  */
 export function LessonListen({
   topic,
+  sequence,
   lang,
   play,
   stop,
 }: {
   topic: TopicId;
+  /** One locally authored practice pattern. Key this player by pattern. */
+  sequence?: { label: LocalText; midis: readonly number[] };
   lang: Lang;
   /** Resolves once the tones are scheduled; rejects when audio is unavailable. */
   play: (plan: ListenPlan) => Promise<void>;
   stop: () => void;
 }) {
-  const steps = lessonListening[topic];
-  // Which example is sounding and for how long. The clock is an effect of this
-  // state, so replacing or clearing the state is all it takes to stop it.
-  const [sounding, setSounding] = useState<{
-    index: number;
-    seconds: number;
-  } | null>(null);
-  const [failed, setFailed] = useState(false);
-  // Only the latest request may change the state: an earlier example that
-  // resolves or fails late must not touch the one chosen after it.
-  const request = useRef(0);
-  useEffect(() => {
-    if (!sounding) return;
-    const timer = setTimeout(() => setSounding(null), sounding.seconds * 1000);
-    return () => clearTimeout(timer);
-  }, [sounding]);
-  useEffect(() => {
-    // The page silences every sound on Escape, when the tab is hidden and when
-    // the page is left. The caption follows it, so no button goes on claiming
-    // a sound the page has already stopped.
-    const silence = () => {
-      request.current++;
-      setSounding(null);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') silence();
-    };
-    const hidden = () => {
-      if (document.hidden) silence();
-    };
-    window.addEventListener('keydown', escape);
-    window.addEventListener('pagehide', silence);
-    document.addEventListener('visibilitychange', hidden);
-    return () => {
-      window.removeEventListener('keydown', escape);
-      window.removeEventListener('pagehide', silence);
-      document.removeEventListener('visibilitychange', hidden);
-    };
-  }, []);
-  async function toggle(index: number) {
-    const current = ++request.current;
-    setFailed(false);
-    if (sounding?.index === index) {
-      stop();
-      setSounding(null);
-      return;
-    }
+  return (
+    <LessonExamples
+      lang={lang}
+      steps={sequence ? [sequence] : lessonListening[topic]}
+      namedTuning={!sequence && namesOwnTuning(topic)}
+      play={play}
+      stop={stop}
+    />
+  );
+}
+
+/** Callers remount the player when they replace the musical example. */
+export function LessonExamples({
+  lang,
+  steps,
+  namedTuning,
+  onScheduled,
+  play,
+  stop,
+}: {
+  lang: Lang;
+  steps: readonly ListenStep[];
+  namedTuning: boolean;
+  onScheduled?: (plan: ListenPlan, index: number) => void;
+  play: (plan: ListenPlan) => Promise<void>;
+  stop: () => void;
+}) {
+  const { active, failed, toggle } = useLessonPlayback(stop);
+  function choose(index: number) {
     const plan = planListenStep(steps[index]);
-    // Named at once, so the caption does not wait for the audio to be ready.
-    setSounding({ index, seconds: plan.total + START_ALLOWANCE });
-    try {
-      await play(plan);
-    } catch {
-      // The button must not claim a sound that never began; say so here.
-      if (current === request.current) {
-        setSounding(null);
-        setFailed(true);
-      }
-      return;
-    }
-    // The tones are scheduled now: count their length from this moment.
-    if (current === request.current)
-      setSounding({ index, seconds: plan.total });
+    void toggle(
+      index,
+      plan.total,
+      () => play(plan),
+      () => onScheduled?.(plan, index),
+    );
   }
-  const active = sounding?.index ?? null;
   return (
     <div className="lesson-listen">
       <ul role="list" aria-label={labels.group[lang]}>
@@ -139,7 +123,7 @@ export function LessonListen({
               type="button"
               className="listen-button"
               aria-pressed={active === index}
-              onClick={() => void toggle(index)}
+              onClick={() => choose(index)}
             >
               {active === index ? (
                 <Square size={14} aria-hidden="true" />
@@ -153,10 +137,7 @@ export function LessonListen({
           </li>
         ))}
       </ul>
-      {/* The caption is for the eye and is not a live region: the pressed
-          button already tells a screen reader what is sounding, and speech
-          over a two-second tone would cover the tone. Only a sound that could
-          not start is announced, because then there is nothing to hear. */}
+      {/* Keep speech off the tones. Announce failed attempts only. */}
       <div className={failed ? 'listen-status failed' : 'listen-status'}>
         {active !== null && (
           <>
@@ -168,11 +149,141 @@ export function LessonListen({
       </div>
       <p className="listen-note">
         <NoteText
-          text={namesOwnTuning(topic) ? labels.named : labels.equal}
+          text={
+            steps.some(
+              (step) =>
+                'acoustic' in step ||
+                'masking' in step ||
+                'spatial' in step ||
+                'synth' in step,
+            )
+              ? labels.generated
+              : steps.some((step) => 'sineHertz' in step)
+                ? labels.hertz
+                : namedTuning
+                  ? labels.named
+                  : labels.equal
+          }
           lang={lang}
         />{' '}
         {labels.stop[lang]}
       </p>
     </div>
   );
+}
+
+/** Lesson cards and dictation share one engine and one playback indicator. */
+export function useLessonPlayback(stop?: () => void) {
+  // Which example is sounding and for how long. The clock is an effect of this
+  // state, so replacing or clearing the state is all it takes to stop it.
+  const [sounding, setSounding] = useState<{
+    index: number;
+    seconds: number;
+    pending: boolean;
+  } | null>(null);
+  const [failed, setFailed] = useState(false);
+  // Only the latest request may change the state: an earlier example that
+  // resolves or fails late must not touch the one chosen after it.
+  const playback = useRef<{ request: number; cancel?: () => void }>({
+    request: 0,
+  });
+  useEffect(() => {
+    if (!sounding) return;
+    const owner = playback.current;
+    const timer = setTimeout(() => {
+      // Do not let a resume that took too long sound under a new question.
+      if (sounding.pending) {
+        owner.request++;
+        owner.cancel?.();
+        setFailed(true);
+      }
+      owner.cancel = undefined;
+      setSounding(null);
+    }, sounding.seconds * 1000);
+    return () => clearTimeout(timer);
+  }, [sounding]);
+  useEffect(() => {
+    const owner = playback.current;
+    // The page silences every sound on Escape, when the tab is hidden and when
+    // the page is left. The caption follows it, so no button goes on claiming
+    // a sound the page has already stopped.
+    const silence = () => {
+      owner.request++;
+      owner.cancel = undefined;
+      setSounding(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') silence();
+    };
+    const hidden = () => {
+      if (document.hidden) silence();
+    };
+    window.addEventListener('keydown', escape);
+    window.addEventListener('pagehide', silence);
+    // The page has a single engine. Starting a practice pattern stops the
+    // example in the sidebar (and vice versa), so drop its caption too.
+    window.addEventListener('oml:lesson-sound', silence);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      owner.request++;
+      owner.cancel?.();
+      window.removeEventListener('keydown', escape);
+      window.removeEventListener('pagehide', silence);
+      window.removeEventListener('oml:lesson-sound', silence);
+      document.removeEventListener('visibilitychange', hidden);
+    };
+  }, []);
+  function cancel() {
+    const owner = playback.current;
+    owner.request++;
+    owner.cancel?.();
+    owner.cancel = undefined;
+    setSounding(null);
+    setFailed(false);
+  }
+  async function toggle(
+    index: number,
+    seconds: number,
+    start: () => Promise<void | boolean>,
+    scheduled?: () => void,
+  ) {
+    window.dispatchEvent(new Event('oml:lesson-sound'));
+    const owner = playback.current;
+    const current = ++owner.request;
+    setFailed(false);
+    if (sounding?.index === index) {
+      stop?.();
+      setSounding(null);
+      return;
+    }
+    // Named at once, so the caption does not wait for the audio to be ready.
+    owner.cancel = stop;
+    setSounding({
+      index,
+      seconds: seconds + START_ALLOWANCE,
+      pending: true,
+    });
+    try {
+      if ((await start()) === false && current === owner.request) {
+        owner.cancel = undefined;
+        setSounding(null);
+        return;
+      }
+    } catch {
+      // The button must not claim a sound that never began; say so here.
+      if (current === owner.request) {
+        owner.cancel = undefined;
+        setSounding(null);
+        setFailed(true);
+      }
+      return;
+    }
+    // The tones are scheduled now: count their length from this moment.
+    if (current === owner.request) {
+      setSounding({ index, seconds, pending: false });
+      scheduled?.();
+    }
+  }
+  const active = sounding?.index ?? null;
+  return { active, failed, toggle, cancel };
 }

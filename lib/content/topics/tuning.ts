@@ -3,21 +3,26 @@ import type { TopicBundle } from '../schema';
 const content: TopicBundle = {
   topic: {
     id: 'tuning',
-    version: 1,
+    version: 3,
     scopeId: 'western-notation',
     prerequisites: ['sound', 'enharmonics', 'tempo'],
     locales: ['en', 'ru', 'de'],
     kind: 'tone',
-    module: null,
-    roadmapIds: [],
+    module: 'F02',
+    roadmapIds: ['007', '008', '009', '010', '011', '084'],
     lessonIds: ['tuning'],
     experimentIds: ['tuning'],
-    exerciseIds: [],
-    conceptIds: ['Reference pitch', 'Equal temperament', 'Just intonation'],
+    exerciseIds: ['study-tuning'],
+    conceptIds: [
+      'Reference pitch',
+      'Equal temperament',
+      'Just intonation',
+      'Beats',
+    ],
   },
   lesson: {
     id: 'tuning',
-    version: 2,
+    version: 3,
     scopeId: 'western-notation',
     prerequisites: [],
     locales: ['en', 'ru', 'de'],
@@ -57,6 +62,21 @@ const content: TopicBundle = {
         de: 'Das Stimmungssystem wählst du unabhängig vom Bezugston. Die zwölfstufige gleichstufige Stimmung teilt die Oktave in zwölf Schritte mit jeweils gleichem Frequenzverhältnis. In der Formel ist n die MIDI-Notennummer; a′ hat die Nummer 69. Die Formel gilt für diese Stimmung. Das Labor bietet außerdem feste, auf A bezogene Verhältnistabellen für reine und pythagoreische Stimmung. Diese Modelle bilden nicht jede historische Praxis oder Tonart ab.',
         ruMarkup:
           'Музыкальный строй выбирают отдельно. Двенадцатиступенная равномерная темперация делит октаву на 12 шагов с одинаковым отношением частот. В формуле n — номер ноты MIDI; для [[ля]] первой октавы он равен 69. Формула относится именно к этому строю. В лаборатории есть также фиксированные таблицы отношений чистого и пифагорова строя с опорой на [[ля]]. Они не воспроизводят все исторические практики и тональности.',
+      },
+      {
+        en: 'Try to tune two pure tones to a unison, the same pitch. With a steady 440 Hz reference and a second tone at 442 Hz, the sound swells and fades twice a second. These pulses are called beats. Count the swells for one second. Their rate is the absolute difference between the frequencies, |442 − 440| = 2 Hz.',
+        ru: 'Попробуйте настроить два чистых тона в унисон, то есть на одну высоту. Если опорный тон звучит на частоте 440 Гц, а второй на частоте 442 Гц, звук усиливается и ослабевает дважды в секунду. Эти пульсации называют биениями. Сосчитайте усиления за секунду. Частота биений равна модулю разности частот, |442 − 440| = 2 Гц.',
+        de: 'Stimme zwei Sinustöne auf denselben Ton. Erklingt zum Bezugston mit 440 Hz ein zweiter Ton mit 442 Hz, wird der Klang zweimal pro Sekunde lauter und leiser. Das sind Schwebungen. Zähle die Lautstärkemaxima innerhalb einer Sekunde. Die Schwebungsfrequenz ist der Betrag der Frequenzdifferenz, |442 − 440| = 2 Hz.',
+      },
+      {
+        en: 'A second tone at 438 Hz gives the same two beats per second. How can you tell which way to turn? Raise it slightly. If the beats slow down, continue until they disappear. If they speed up, reverse direction. Use small steps near the target. On a real instrument, other partials may also beat.',
+        ru: 'При частоте второго тона 438 Гц получится столько же биений. В какую сторону двигаться? Немного повысьте второй тон. Если биения замедлились, продолжайте, пока они не исчезнут. Если участились, смените направление. Вблизи цели уменьшите шаг. У реального инструмента биения могут возникать и между другими составляющими звука.',
+        de: 'Auch bei 438 Hz hörst du zwei Schwebungen pro Sekunde. In welche Richtung musst du stimmen? Erhöhe den zweiten Ton ein wenig. Werden die Schwebungen langsamer, gehe in dieser Richtung weiter, bis sie verschwinden. Werden sie schneller, kehre die Richtung um. Nimm nahe am Ziel kleinere Schritte. Bei Instrumenten können auch andere Teiltöne Schwebungen erzeugen.',
+      },
+      {
+        en: 'Cents measure the interval as a frequency ratio. One equal-tempered semitone is 100 cents. To express a deviation, divide the second frequency by the reference and calculate 1200 × log₂ of that ratio. A positive result means sharp and a negative result means flat. For 442 Hz against 440 Hz the deviation is about +7.85 cents. Doubling both frequencies keeps this deviation but doubles the beat rate.',
+        ru: 'В центах измеряют интервал по отношению частот. В равномерно темперированном полутоне 100 центов. Чтобы получить отклонение, разделите частоту второго тона на опорную и умножьте двоичный логарифм результата на 1200. Плюс означает, что тон выше опоры, минус — ниже. Для 442 Гц относительно 440 Гц получится примерно +7,85 цента. Удвойте обе частоты. Отклонение в центах сохранится, а биения участятся вдвое.',
+        de: 'Ein Intervall in Cent beruht auf dem Frequenzverhältnis. Ein gleichstufiger Halbton entspricht 100 Cent. Teile die zweite Frequenz durch die Bezugsfrequenz und multipliziere den Logarithmus zur Basis 2 dieses Verhältnisses mit 1200. Ein positiver Wert bedeutet zu hoch, ein negativer zu tief. Für 442 Hz gegenüber 440 Hz ergibt sich etwa +7,85 Cent. Verdopple beide Frequenzen. Die Abweichung in Cent bleibt gleich, die Schwebungen werden doppelt so schnell.',
       },
     ],
     guide: {
@@ -168,7 +188,23 @@ const content: TopicBundle = {
       wave: 'sine',
     },
   },
-  exercises: [],
+  exercises: [
+    {
+      id: 'study-tuning',
+      version: 2,
+      scopeId: 'western-notation',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'tuning',
+      kind: 'study',
+      label: {
+        en: 'Change the reference pitch',
+        ru: 'Смените опорную частоту',
+        de: 'Ändere den Kammerton',
+      },
+      sourceIds: ['source-040', 'source-044', 'source-073', 'source-074'],
+    },
+  ],
   concepts: [
     {
       id: 'Reference pitch',
@@ -179,6 +215,7 @@ const content: TopicBundle = {
       topicId: 'tuning',
       order: 46,
       reference: false,
+      sourceId: 'source-040',
       title: {
         en: 'Reference pitch',
         ru: 'Опорная частота',
@@ -206,6 +243,7 @@ const content: TopicBundle = {
       topicId: 'tuning',
       order: 49,
       reference: false,
+      sourceId: 'source-040',
       title: {
         en: 'Equal temperament',
         ru: 'Равномерная темперация',
@@ -231,6 +269,7 @@ const content: TopicBundle = {
       topicId: 'tuning',
       order: 50,
       reference: false,
+      sourceId: 'source-069',
       title: {
         en: 'Just intonation',
         ru: 'Чистый строй',
@@ -241,6 +280,30 @@ const content: TopicBundle = {
         ru: 'Строй, в котором интервалы настроены по отношениям небольших целых чисел, например 3:2 для чистой квинты и 5:4 для большой терции. Фиксированная таблица таких отношений зависит от ноты, от которой она рассчитана.',
         de: 'Eine Stimmung, in der Intervalle auf Verhältnisse kleiner ganzer Zahlen gestimmt sind, etwa 3:2 für die reine Quinte und 5:4 für die große Terz. Eine feste Tabelle solcher Verhältnisse hängt von dem Ton ab, von dem aus sie berechnet ist.',
       },
+    },
+    {
+      id: 'Beats',
+      version: 1,
+      scopeId: 'reference-context',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'tuning',
+      order: 149,
+      reference: false,
+      title: { en: 'Beats', ru: 'Биения', de: 'Schwebungen' },
+      aliases: {
+        en: 'acoustic beats; beat frequency',
+        ru: 'частота биений',
+        de: 'Schwebung; Schwebungsfrequenz',
+      },
+      body: {
+        en: 'A pulse in amplitude when two nearby frequencies sound together. At 440 and 443 Hz, the waves alternately reinforce and cancel each other three times per second. The same rate occurs at 440 and 437 Hz. Move the second frequency a little and check whether the pulses slow down as you approach unison.',
+        ru: 'Периодические изменения амплитуды при сложении колебаний с близкими частотами. При 440 и 443 Гц волны попеременно усиливают и ослабляют друг друга три раза в секунду. Пара 440 и 437 Гц даёт тот же результат. Слегка измените вторую частоту и проверьте, как замедляются биения при приближении к унисону.',
+        de: 'Regelmäßiges An- und Abschwellen der Amplitude, wenn zwei nahe Frequenzen zusammen erklingen. Bei 440 und 443 Hz verstärken und schwächen sich die Wellen dreimal pro Sekunde. Bei 440 und 437 Hz ist es ebenso. Ändere die zweite Frequenz ein wenig. Zum Einklang hin werden die Schwebungen langsamer.',
+      },
+      sourceId: 'source-073',
+      furtherSourceIds: ['source-074', 'source-040'],
+      relatedTopics: ['sound', 'intervals'],
     },
   ],
 };

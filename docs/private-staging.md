@@ -11,33 +11,40 @@ Keep the existing Sites development workflow (`npm run dev`) and Worker target
 
 ```sh
 npm ci
+npx playwright install
 npm run build:static
 npm run test:static
+npm run test:journey
 ```
 
-Vinext's static mode prerenders `/` and a 404 document into `dist/client`.
-The four existing sections are hash links on `/`; they do not require an SPA
-fallback. Future lesson paths need their own export and refresh tests. This
-target skips Sites and Cloudflare plugins and needs no hosting credentials.
-Build modes share `dist`; run them sequentially, never concurrently.
+Vinext's static mode writes `index.html`, `en.html`, `ru.html`, `de.html`,
+their navigation payloads and a 404 document into `dist/client`. Caddy's
+[file server](https://caddyserver.com/docs/caddyfile/directives/file_server)
+uses the requested path. Three exact
+[internal rewrites](https://caddyserver.com/docs/caddyfile/directives/rewrite)
+let `/en`, `/ru` and `/de` load their respective HTML files. Unknown paths
+must still return 404. The browser handles the lesson fragment in a URL such
+as `/ru#/ru/t/staff/read`. The [local browser checks](local-browser-checks.md)
+exercise links, refresh and sound before any private staging.
+This target skips Sites and Cloudflare plugins and needs no hosting credentials.
+Build modes share `dist`. Run them sequentially.
 
 The Linux build, Worker HTTP checks and static artifact checks passed in
 [CI run 33995456612](https://github.com/alex-michels/one-music-lab/actions/runs/33995456612)
 for commit `d285548`. This validates portability for the present single-page
 prototype, not future routes or full browser/audio behavior.
 
-On Windows with Node 24.18.0 / Vinext 1.0.0-beta.5, static prerender currently
-finishes writing files but the CLI crashes during native process shutdown
-(`UV_HANDLE_CLOSING`), both inside and outside the sandbox. That is a failed
-build. Do not ignore its exit code or deploy those files. Use the successful
-Linux GitHub Actions artifact for staging. Windows development and the separate
-Worker build remain available; resolving the Windows static build is P04 work.
+Earlier Windows runs with Node 24.18.0 / Vinext 1.0.0-beta.5 sometimes
+finished writing files before a native shutdown crash (`UV_HANDLE_CLOSING`).
+Check the process exit code before running artifact tests. Discard a failed
+build even when all files appear present. Use the successful Linux GitHub
+Actions artifact for staging.
 
 The CI workflow tests both targets and packages **only** these paths:
 
 ```sh
 mkdir -p outputs
-tar -czf outputs/one-music-lab-static.tgz -C dist/client index.html index.rsc 404.html favicon.svg _next -C ../.. LICENSE NOTICE CONTENT-LICENSE.md THIRD-PARTY-NOTICES.md LICENSES
+tar -czf outputs/one-music-lab-static.tgz -C dist/client index.html index.rsc 404.html favicon.svg met-96-32-8.jpg _next en.html en.rsc ru.html ru.rsc de.html de.rsc -C ../.. LICENSE NOTICE CONTENT-LICENSE.md THIRD-PARTY-NOTICES.md LICENSES
 cd outputs
 sha256sum one-music-lab-static.tgz > one-music-lab-static.tgz.sha256
 ```
@@ -93,7 +100,7 @@ OML_TEST_BASE_URL=http://127.0.0.1:8098 npm run test:private
 ```
 
 PowerShell: `$env:OML_TEST_BASE_URL = 'http://127.0.0.1:8098'`, then run both npm
-commands. Checks cover identity, assets, privacy headers, missing/private paths,
+commands. Checks cover identity, three language paths, assets, privacy headers, missing/private paths,
 rejected uploads and unrelated Host headers. Also verify with `ss -ltn` that the
 only added listener is loopback; inspect public interfaces separately. HTTP
 tests cannot prove network isolation. Compare existing service states before

@@ -1,0 +1,41 @@
+.lattice {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-1);
+}
+.lattice button {
+  display: grid;
+  align-content: center;
+  color: var(--c-ink);
+  border: 1px solid var(--c-ink-3);
+  background: var(--c-surface);
+  border-radius: var(--r-4);
+  font: inherit;
+  font-size: var(--t-meta);
+  padding: var(--sp-1) 0;
+  cursor: pointer;
+}
+.lattice button[aria-pressed='true'] {
+  background: var(--c-link);
+  color: var(--c-surface);
+  font-weight: var(--w-medium);
+}
+.lattice button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--c-ink);
+}
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.series span {
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 2px solid var(--c-rule-strong);
+}
+.series span[aria-current='step'] {
+  border-color: currentColor;
+  font-weight: bold;
+}

@@ -2,6 +2,32 @@ import type { Asset } from './schema';
 
 const content: Asset[] = [
   {
+    id: 'met-96-32-8',
+    version: 1,
+    scopeId: 'western-notation',
+    prerequisites: [],
+    locales: [],
+    kind: 'facsimile',
+    path: 'public/met-96-32-8.jpg',
+    description: {
+      en: 'Florentine antiphonary leaf, The Met 96.32.8. Four red lines per staff. The first seven notes of the upper staff are compared in the workshop.',
+      ru: 'Лист флорентийского антифонария, Метрополитен-музей 96.32.8. В каждом стане четыре красные линии. В лаборатории сравниваются первые семь звуков верхней строки.',
+      de: 'Blatt eines Florentiner Antiphonars, The Met 96.32.8. Vier rote Linien pro System. Das Labor vergleicht die ersten sieben Töne der obersten Zeile.',
+    },
+    rights: [
+      {
+        part: 'Fifteenth-century manuscript leaf, text and chant',
+        license: 'Public domain',
+        evidence: 'THIRD-PARTY-NOTICES.md',
+      },
+      {
+        part: 'The Metropolitan Museum of Art · Open Access photograph',
+        license: 'CC0-1.0',
+        evidence: 'docs/neumes.md',
+      },
+    ],
+  },
+  {
     id: 'figure-note-1',
     version: 1,
     scopeId: 'western-notation',
@@ -2201,7 +2227,7 @@ const content: Asset[] = [
   },
   {
     id: 'leipzig-glyphs',
-    version: 1,
+    version: 2,
     scopeId: 'western-notation',
     prerequisites: [],
     locales: [],

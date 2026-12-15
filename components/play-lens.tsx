@@ -1,6 +1,12 @@
 'use client';
 import type { ExperimentSnapshot } from './experiments';
-import { useEffect, useEffectEvent, useRef, type RefObject } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 import {
   Activity,
   ArrowDown,
@@ -28,12 +34,21 @@ import {
 import { NumberField } from '@/components/number-field';
 import { NotesLab } from '@/components/notes-lab';
 import { Experiments } from '@/components/experiments';
-import { fixedNumber, localNumber, type Translate } from '@/lib/i18n';
+import {
+  fixedNumber,
+  localNumber,
+  localizedText as nt,
+  type Translate,
+} from '@/lib/i18n';
 import { keyboardPitch, octaveName } from '@/lib/notation';
 import { frequencyForMidi, type Tuning, type Wave } from '@/lib/music';
-
-/** What the analyser hands back: one byte per sample, 128 being silence. */
-type WaveSamples = Uint8Array<ArrayBuffer>;
+import {
+  bytePeak,
+  harmonicSpectrum,
+  idealSample,
+  previewCycles,
+  type ScopeSignal,
+} from '@/lib/signal-display';
 import type { Lang, Page } from '@/lib/client-store';
 import type {
   NotationExampleId,
@@ -85,39 +100,27 @@ function WaveIcon({ wave }: { wave: Wave }) {
   );
 }
 
-/**
- * The oscilloscope, which is the one thing on the site that draws sixty times a
- * second and the one place a CSS custom property has to be read by hand: a
- * canvas 2D context inherits nothing, so the three score tokens are read off
- * the element itself, once per resize rather than once per frame.
- *
- * `prefers-reduced-motion` has to be honoured **here** and not in the
- * stylesheet. The site's `@media (prefers-reduced-motion: reduce)` block turns
- * off animations and transitions, and a `requestAnimationFrame` loop is neither:
- * a reader who asks for less motion was still shown a waveform moving at 60 fps.
- * When the query matches, the scope draws one static cycle at mount and on every
- * parameter change, and never schedules a frame. The picture is still there; it
- * simply stops moving, and the live signal falls back to the ideal waveform,
- * which is what the scope shows when nothing is sounding anyway.
- */
+const motionQuery = '(prefers-reduced-motion: reduce)';
+function subscribeMotion(change: () => void) {
+  const query = window.matchMedia(motionQuery);
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
+}
+
+/** The label and the drawing always switch together, even during playback. */
 function useOscilloscope(
   canvas: RefObject<HTMLCanvasElement | null>,
   wave: Wave,
-  playing: boolean,
-  readSamples: () => WaveSamples | null,
+  signal: ScopeSignal | null,
 ) {
-  /**
-   * The reader for the live signal is an effect event rather than a
-   * dependency. It is a function declared in the page, so it is a new value on
-   * every render; as a dependency it tore the loop down and built it again
-   * each time, taking a `getComputedStyle` for the ink with it on every
-   * keystroke in the frequency field. What the loop needs is the latest
-   * reader, not a reason to restart.
-   */
-  const currentSamples = useEffectEvent(() => readSamples());
+  const still = useSyncExternalStore(
+    subscribeMotion,
+    () => window.matchMedia(motionQuery).matches,
+    () => false,
+  );
+  const live = still ? null : signal;
   useEffect(() => {
     let frame = 0;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     // A canvas cannot inherit a custom property, so the scope reads the three
     // score tokens off its own element. Once per resize, never per frame:
     // getComputedStyle in a draw loop is a layout read sixty times a second.
@@ -154,13 +157,15 @@ function useOscilloscope(
           ctx.clearRect(0, 0, width, height);
           ctx.strokeStyle = ink.grid;
           ctx.lineWidth = 1;
-          for (let x = 0; x < width; x += 42) {
+          for (let grid = 0; grid <= previewCycles; grid++) {
+            const x = (width * grid) / previewCycles;
             ctx.beginPath();
             ctx.moveTo(x, 0);
             ctx.lineTo(x, height);
             ctx.stroke();
           }
-          for (let y = 0; y <= height; y += 36) {
+          const unit = height * 0.4;
+          for (const y of [height / 2 - unit, height / 2 + unit]) {
             ctx.beginPath();
             ctx.moveTo(0, y);
             ctx.lineTo(width, y);
@@ -171,32 +176,22 @@ function useOscilloscope(
           ctx.moveTo(0, height / 2);
           ctx.lineTo(width, height / 2);
           ctx.stroke();
-          const samples = playing ? currentSamples() : null;
-          let peak = 1;
-          if (samples)
-            for (const sample of samples)
-              peak = Math.max(peak, Math.abs(sample - 128));
+          const samples = live?.read();
+          const peak = samples ? bytePeak(samples) : 1;
           ctx.strokeStyle = ink.live;
           ctx.lineWidth = 2.5;
           ctx.shadowColor = ink.live;
           ctx.shadowBlur = 8;
           ctx.beginPath();
-          for (let x = 0; x < width; x++) {
-            const phase = (x / width) * Math.PI * 8;
-            let v =
-              wave === 'sine'
-                ? Math.sin(phase)
-                : wave === 'triangle'
-                  ? (2 / Math.PI) * Math.asin(Math.sin(phase))
-                  : wave === 'square'
-                    ? Math.sign(Math.sin(phase))
-                    : 2 * ((phase / (Math.PI * 2)) % 1) - 1;
-            if (samples) {
-              v =
-                (samples[Math.floor((x / width) * samples.length)] - 128) /
-                peak;
-            }
-            const y = height / 2 - v * height * 0.29;
+          // Draw every sample. Taking one per pixel can hide peaks and
+          // even create the appearance of a lower frequency on narrow screens.
+          const points = samples?.length ?? width;
+          for (let i = 0; i < points; i++) {
+            const x = (i / points) * width;
+            const v = samples
+              ? (samples[i] - 128) / peak
+              : idealSample(wave, (i / points) * previewCycles);
+            const y = height / 2 - v * unit;
             if (!x) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
@@ -207,7 +202,7 @@ function useOscilloscope(
     };
     const tick = () => {
       paint();
-      frame = requestAnimationFrame(tick);
+      if (live) frame = requestAnimationFrame(tick);
     };
     /**
      * Painting and scheduling are separate because the two callers want
@@ -220,47 +215,127 @@ function useOscilloscope(
      * A resize also changes the canvas's backing store, and a still scope has
      * no next frame in which to notice that — so it repaints either way.
      */
-    const restart = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      if (still.matches) paint();
-      else tick();
-    };
-    still.addEventListener('change', restart);
-    window.addEventListener('resize', restart);
-    restart();
+    const resize = new ResizeObserver(paint);
+    if (canvas.current) resize.observe(canvas.current);
+    tick();
     return () => {
       cancelAnimationFrame(frame);
-      still.removeEventListener('change', restart);
-      window.removeEventListener('resize', restart);
+      resize.disconnect();
     };
-  }, [canvas, wave, playing]);
+  }, [canvas, wave, live]);
+  return live;
 }
 
-/**
- * The scope owns its own canvas so that unmounting the instrument cancels the
- * frame: the loop used to keep running against a `display: none` canvas of
- * zero size while the reader was on the notes tab.
- */
+function Harmonics({
+  lang,
+  wave,
+  frequency,
+}: {
+  lang: Lang;
+  wave: Wave;
+  frequency: number;
+}) {
+  const number = new Intl.NumberFormat(lang, {
+    maximumFractionDigits: 2,
+    useGrouping: false,
+  });
+  return (
+    <details className="scope-spectrum">
+      <summary>
+        {
+          nt(
+            'Ideal harmonic spectrum',
+            'Спектр идеальной волны',
+            'Ideales harmonisches Spektrum',
+          )[lang]
+        }
+      </summary>
+      <p>
+        {
+          nt(
+            'Switch waveforms and compare row 3. Each row gives the harmonic number k and its frequency k × the fundamental. A zero marks an absent harmonic.',
+            'Меняйте форму волны и сравните третью строку. Чтобы найти частоту гармоники, умножьте основную частоту на номер гармоники k. Ноль означает, что гармоники нет.',
+            'Wechsle die Wellenform und vergleiche Zeile 3. Jede Zeile zeigt die Nummer k und die k-fache Grundfrequenz. Eine Null bedeutet, dass die Harmonische fehlt.',
+          )[lang]
+        }
+      </p>
+      <table>
+        <caption>
+          {
+            nt(
+              'Linear amplitude scale, fundamental = 1',
+              'Линейная шкала амплитуд, основной тон = 1',
+              'Lineare Amplitudenskala, Grundton = 1',
+            )[lang]
+          }
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">k</th>
+            <th scope="col">{nt('Hz', 'Гц', 'Hz')[lang]}</th>
+            <th scope="col">
+              {nt('Amplitude', 'Амплитуда', 'Amplitude')[lang]}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {harmonicSpectrum(wave, frequency).map(
+            ({ k, hz, amplitude, fraction }) => (
+              <tr key={k}>
+                <th scope="row">{k}</th>
+                <td>{number.format(hz)}</td>
+                <td aria-label={fraction}>
+                  <div className="scope-level">
+                    <span>{fraction}</span>
+                    <span
+                      aria-hidden="true"
+                      style={{ width: `${amplitude * 100}%` }}
+                    />
+                  </div>
+                </td>
+              </tr>
+            ),
+          )}
+        </tbody>
+      </table>
+      <p>
+        {
+          nt(
+            'Calculated from the selected shape without sampling the output. The browser may filter out high harmonics during playback.',
+            'Расчёт по выбранной форме волны без анализа выходного сигнала. При воспроизведении браузер может отфильтровать высокие гармоники.',
+            'Aus der gewählten Wellenform berechnet, ohne das Ausgangssignal zu messen. Bei der Wiedergabe kann der Browser hohe Harmonische herausfiltern.',
+          )[lang]
+        }
+      </p>
+    </details>
+  );
+}
+
 function Oscilloscope({
   t,
   lang,
   wave,
   waveName,
   frequency,
-  playing,
-  samples,
+  signal,
 }: {
   t: Translate;
   lang: Lang;
   wave: Wave;
   waveName: string;
   frequency: number;
-  playing: boolean;
-  samples: () => WaveSamples | null;
+  signal: ScopeSignal | null;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  useOscilloscope(canvas, wave, playing, samples);
+  const description = useId();
+  const live = useOscilloscope(canvas, wave, signal);
+  const seconds = live
+    ? live.count / live.sampleRate
+    : previewCycles / frequency;
+  const duration = (1000 * seconds).toLocaleString(lang, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
   return (
     <div className="scope">
       <div className="scope-header">
@@ -269,22 +344,59 @@ function Oscilloscope({
           {t('OSCILLOSCOPE', 'ОСЦИЛЛОГРАММА')}
         </span>
         <span>
-          {playing
+          {live
             ? t('LIVE SIGNAL', 'ЖИВОЙ СИГНАЛ')
             : t('WAVEFORM PREVIEW', 'ФОРМА ВОЛНЫ')}
         </span>
       </div>
-      <canvas
-        ref={canvas}
-        aria-label={t(
-          'Audio waveform visualization',
-          'Визуализация звуковой волны',
-        )}
-      />
-      <div className="scope-footer">
-        <span>{waveName}</span>
-        <span>{fixedNumber(frequency, 2, lang)} Hz</span>
+      <div className="scope-trace">
+        <div aria-hidden="true">
+          <span>+1</span>
+          <span>0</span>
+          <span>−1</span>
+        </div>
+        <canvas
+          ref={canvas}
+          aria-describedby={description}
+          aria-label={t(
+            'Audio waveform visualization',
+            'Визуализация звуковой волны',
+          )}
+        />
       </div>
+      <div id={description}>
+        <div className="scope-footer">
+          <span>
+            {waveName} · {nt('Set to', 'Задано', 'Vorgabe')[lang]}{' '}
+            {fixedNumber(frequency, 2, lang)} Hz
+          </span>
+          <span>
+            {nt('Time', 'Время', 'Zeit')[lang]} 0–{duration}{' '}
+            {nt('ms', 'мс', 'ms')[lang]}
+          </span>
+        </div>
+        <p className="scope-scale">
+          {live
+            ? nt(
+                `Sample count ${live.count} at ${live.sampleRate} Hz. Each window scales to its own peak.`,
+                `Отсчётов в окне — ${live.count}, частота дискретизации — ${live.sampleRate} Гц. Масштаб подстраивается под пик каждого окна.`,
+                `Anzahl der Abtastwerte ${live.count} bei ${live.sampleRate} Hz. Jedes Fenster wird auf seinen Spitzenwert skaliert.`,
+              )[lang]
+            : nt(
+                'Each division shows one ideal cycle.',
+                'Одно деление по горизонтали соответствует одному периоду идеальной волны.',
+                'Jeder Abschnitt zeigt eine ideale Periode.',
+              )[lang]}{' '}
+          {
+            nt(
+              'Relative amplitude (−1 to +1) cannot tell you the sound pressure at your ear.',
+              'По относительной амплитуде (от −1 до +1) нельзя определить звуковое давление у уха.',
+              'Die relative Amplitude (−1 bis +1) zeigt dir nicht den Schalldruck am Ohr.',
+            )[lang]
+          }
+        </p>
+      </div>
+      <Harmonics lang={lang} wave={wave} frequency={frequency} />
     </div>
   );
 }
@@ -312,9 +424,8 @@ export function PlayLens({
   waveNames,
   volume,
   setVolume,
-  playing,
+  signal,
   toggle,
-  samples,
   reference,
   referenceLabel,
   changeReference,
@@ -350,10 +461,8 @@ export function PlayLens({
   waveNames: string[];
   volume: number;
   setVolume: (volume: number) => void;
-  playing: boolean;
+  signal: ScopeSignal | null;
   toggle: () => void;
-  /** The live signal while a tone sounds, so the scope can draw it. */
-  samples: () => WaveSamples | null;
   reference: number;
   referenceLabel: string;
   changeReference: (value: number) => void;
@@ -380,6 +489,7 @@ export function PlayLens({
   experimentSnapshot?: ExperimentSnapshot;
   onExperimentSnapshot?: (value: ExperimentSnapshot) => void;
 }) {
+  const playing = signal !== null;
   const playKeyboardNote = (midi: number) => {
     if (labTab === 'notes') {
       const { letter, accidental, octave } = keyboardPitch(midi);
@@ -560,8 +670,7 @@ export function PlayLens({
               wave={wave}
               waveName={waveNames[waveTypes.indexOf(wave)]}
               frequency={frequency}
-              playing={playing}
-              samples={samples}
+              signal={signal}
             />
             <div className="volume-row">
               <Volume2 size={17} />

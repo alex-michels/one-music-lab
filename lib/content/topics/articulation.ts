@@ -452,7 +452,7 @@ const content: TopicBundle = {
     },
     {
       id: 'Chant divisions',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -469,7 +469,7 @@ const content: TopicBundle = {
         ru: 'В григорианской нотации используются свои знаки разделения фраз. Обращайтесь к редакции хорала: это не обычные метрические тактовые черты.',
         de: 'Gregorianische Notation besitzt eigene Gliederungszeichen. Beachte die Choralausgabe; es sind keine gewöhnlichen metrischen Taktstriche.',
       },
-      forwardModules: ['N04'],
+      relatedTopics: ['neumes'],
       sourceId: 'source-004',
     },
     {

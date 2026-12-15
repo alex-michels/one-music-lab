@@ -21,7 +21,7 @@ jobs:
   baseline:
     name: Tests, types, lint, build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -30,13 +30,18 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install browser engines
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: |
+          npx playwright install --with-deps chromium firefox webkit
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
       - name: Unit tests and roadmap integrity
         run: npm test
       - name: Reproduce notation glyphs from pinned Verovio
         run: npm run glyphs:check
+      - name: Reproduce the notation examples
+        run: npm run notation:check
       - name: Browser, audio and accessibility tests (Chromium, Firefox, WebKit)
-        run: npm run test:browser
+        # Concurrent pages in Firefox can take keyboard focus from one another.
+        run: npm run test:browser -- --maxWorkers=1
       - name: Coverage over all authored code (no threshold gate yet)
         run: |
           mkdir -p outputs
@@ -73,12 +78,20 @@ jobs:
         run: |
           npm run build:static
           npm run test:static
+          # Firefox needs an output device to advance its live Web Audio clock.
+          # This sink discards the signal after the application's analyser.
+          pulseaudio --start --exit-idle-time=-1
+          export PULSE_SINK=oml_ci
+          sink_id=$(pactl load-module module-null-sink sink_name=oml_ci rate=48000)
+          trap 'pactl unload-module "$sink_id"' EXIT
+          pactl list short sinks | grep -w oml_ci
+          npm run test:journey
           # The three language roots are documents in their own right, not
           # variants of index.html: en/ru/de each carry their own lang, their
           # own description and their own canonical. Packing the list without
           # them would ship an English-only site under the name "portable".
           # Add a line here when LANGUAGES grows.
-          tar -czf outputs/one-music-lab-static.tgz -C dist/client index.html index.rsc 404.html favicon.svg _next en.html en.rsc ru.html ru.rsc de.html de.rsc -C ../.. LICENSE NOTICE CONTENT-LICENSE.md THIRD-PARTY-NOTICES.md LICENSES
+          tar -czf outputs/one-music-lab-static.tgz -C dist/client index.html index.rsc 404.html favicon.svg met-96-32-8.jpg _next en.html en.rsc ru.html ru.rsc de.html de.rsc -C ../.. LICENSE NOTICE CONTENT-LICENSE.md THIRD-PARTY-NOTICES.md LICENSES
           cd outputs
           sha256sum one-music-lab-static.tgz > one-music-lab-static.tgz.sha256
       - name: Attach portable artifact for private staging review
@@ -94,7 +107,7 @@ jobs:
         if: always()
         run: |
           printf '%s\n' '## Baseline only — not publication readiness' >> "$GITHUB_STEP_SUMMARY"
-          printf '%s\n' 'Coverage now measures every authored file, but the numbers are low and no threshold is enforced yet; browser and audio paths are not covered. ROADMAP P00 and gate G remain open.' >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' 'V8 measures the unit and Chromium suites, including audio. Firefox and WebKit run separately. See the attached report for gaps. There is no percentage threshold. Publication requires separate owner approval.' >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' 'Lint is a required step; the run fails on any lint error.' >> "$GITHUB_STEP_SUMMARY"
       - name: Attach audit reports
         if: always()

@@ -10,6 +10,10 @@ http://:8098 {
 	root * {$OML_STATIC_ROOT:/nonexistent/one-music-lab-private}
 	@foreign not host 127.0.0.1
 	respond @foreign 421
+	# Only the three prerendered language documents have shorter paths.
+	rewrite /en /en.html
+	rewrite /ru /ru.html
+	rewrite /de /de.html
 	header {
 		X-Robots-Tag "noindex, nofollow, noarchive"
 		Cache-Control "no-store"

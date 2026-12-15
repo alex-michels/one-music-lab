@@ -238,6 +238,17 @@ export function LocalData({
             )}
           </button>
         </div>
+        <p className="diary-notice">
+          {text(
+            'Profile backup and reset leave practice diary entries untouched. Export or erase those entries in the ',
+            'Копирование и сброс профиля не затрагивают записи дневника занятий. Экспорт и удаление этих записей доступны в ',
+            'Sicherung und Zurücksetzen des Profils lassen das Übetagebuch unberührt. Exportiere oder lösche deine Einträge im ',
+          )}
+          <a href={`#/${lang}/t/practice-plan/play`}>
+            {text('practice diary', 'дневнике занятий', 'Übetagebuch')}
+          </a>
+          .
+        </p>
         {busy && (
           <output aria-live="polite">
             {text(
@@ -252,9 +263,9 @@ export function LocalData({
             <legend>
               {pending === 'reset'
                 ? text(
-                    'Delete all saved progress and settings?',
-                    'Удалить весь сохранённый прогресс и настройки?',
-                    'Alle gespeicherten Fortschritte und Einstellungen löschen?',
+                    'Delete saved progress and settings from your profile?',
+                    'Удалить сохранённый прогресс и настройки профиля?',
+                    'Gespeicherte Fortschritte und Einstellungen im Profil löschen?',
                   )
                 : text(
                     'Replace your progress and settings with this backup?',

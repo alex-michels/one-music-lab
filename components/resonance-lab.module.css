@@ -1,0 +1,31 @@
+.chart {
+  display: block;
+  width: min(100%, 30rem);
+  margin: var(--sp-2) auto;
+  fill: currentColor;
+  font-size: 13px;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+.spectrum {
+  width: 100%;
+  table-layout: fixed;
+  margin-top: var(--sp-3);
+  font-size: var(--t-ui);
+}
+.spectrum :is(td, th, caption) {
+  text-align: start;
+  padding-block: var(--sp-1);
+}
+.spectrum th:first-child {
+  width: 2.6em;
+}
+.spectrum td > span {
+  display: block;
+  height: 0.4em;
+  background: var(--c-ink);
+}
