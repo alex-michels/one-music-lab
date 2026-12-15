@@ -38,6 +38,11 @@ export const TOPIC_IDS = [
   'synthesis',
   'effects',
   'midi',
+  'accents',
+  'ensemble',
+  'neumes',
+  'tablature',
+  'encoding',
 ] as const;
 export type TopicId = (typeof TOPIC_IDS)[number];
 export const NOTATION_TOPIC_IDS = [

@@ -29,6 +29,10 @@ async function build() {
   await mkdir(join(root, '_next/static/chunks'), { recursive: true });
   await mkdir(join(root, '_next/static/css'));
   await writeFile(join(root, 'favicon.svg'), '<svg/>');
+  await writeFile(
+    join(root, 'met-96-32-8.jpg'),
+    Buffer.from([255, 216, 255, 217]),
+  );
   for (const file of ['index', 'en', 'ru', 'de'])
     await writeFile(join(root, file + '.html'), page(file));
   await writeFile(join(root, script), 'import("./lazy-yk94I-xQ.js")');
@@ -85,6 +89,20 @@ test('The learning command prints a working Russian route and binds only to IPv4
   await expect(startPreview({ project, port })).rejects.toMatchObject({
     code: 'EADDRINUSE',
   });
+});
+
+test('Only the named facsimile is served, byte for byte, and a missing image prevents a broken course', async () => {
+  await build();
+  await writeFile(join(root, 'other.jpg'), 'private');
+  const origin = await open();
+  await rm(join(root, 'met-96-32-8.jpg'));
+  const response = await fetch(origin + '/met-96-32-8.jpg');
+  expect(response.headers.get('content-type')).toBe('image/jpeg');
+  expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+    Uint8Array.from([255, 216, 255, 217]),
+  );
+  expect((await fetch(origin + '/other.jpg')).status).toBe(404);
+  await expect(open()).rejects.toThrow('npm run build:static');
 });
 
 test('Only linked assets are reachable and unknown paths never receive the app', async () => {

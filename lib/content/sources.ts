@@ -21,6 +21,11 @@ import filtersSources from './filters-sources';
 import synthesisSources from './synthesis-sources';
 import effectsSources from './effects-sources';
 import midiSources from './midi-sources';
+import accentsSources from './accents-sources';
+import ensembleSources from './ensemble-sources';
+import neumesSources from './neumes-sources';
+import tablatureSources from './tablature-sources';
+import encodingSources from './encoding-sources';
 import timbreSources from './timbre-sources';
 
 const checked = {
@@ -62,6 +67,11 @@ const content: Source[] = [
   ...synthesisSources,
   ...effectsSources,
   ...midiSources,
+  ...accentsSources,
+  ...ensembleSources,
+  ...neumesSources,
+  ...tablatureSources,
+  ...encodingSources,
   ...timbreSources,
   {
     ...textbook,

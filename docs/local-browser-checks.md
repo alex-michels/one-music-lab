@@ -23,7 +23,7 @@ falls back to a public address or a different port. Keeping the same browser
 profile and origin lets the course find your previous local progress.
 
 The preview takes a snapshot of the four HTML documents in `dist/client`,
-the favicon and the generated JS and CSS bundles they reference, including
+the favicon, the single [museum facsimile](neumes.md) and the generated JS and CSS bundles they reference, including
 lazy imports. Changing a file on disk does not change a running session.
 Stop it and rerun `npm run learn` to pick up edits. The preview rejects
 links in the artifact paths, missing assets and unexpected bundler names.
@@ -67,14 +67,14 @@ microphone, tunnel, hosting credentials or external service is needed to run it.
   It reads the silent version, corrects the second beat, follows the practice
   link and changes the bar. No samples reach the speakers.
 
-- Chromium follows the 38 lesson links in the course index on a 360 px
+- Chromium follows the 43 lesson links in the course index on a 360 px
   viewport in each language. For every lesson it opens Read, Play, Drill
   and Define, checks the heading, language, selected route and horizontal
   fit, opens the local bibliography and checks for edition and section
   details, then submits an answer in each foundation study with the keyboard.
   The focused explanation must include the correct answer. Asking for a new
   example must clear the result and focus the new question.
-  These 456 view checks cover the present course inventory. They do not
+  These 516 view checks cover the present course inventory. They do not
   establish that all planned topics have been authored.
 
 - Each language path returns its own document before hydration. Tests

@@ -140,7 +140,9 @@ export const notationProgramme = Object.fromEntries(
 export const notationFigureDescriptions: Record<string, LocalText> =
   Object.fromEntries(
     contentCatalog.assets
-      .filter((asset) => asset.description !== undefined)
+      .filter(
+        (asset) => asset.entry !== undefined && asset.description !== undefined,
+      )
       .map((asset) => [asset.entry, asset.description as LocalText]),
   );
 export const notationLessonPresets = Object.fromEntries(

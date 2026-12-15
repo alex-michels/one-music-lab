@@ -51,6 +51,16 @@ test('Silent learner can find the cause of an incorrect patch, compare peaks and
   await click(0);
   expect(answer()).toContain('подходят');
   const bars = all('rect').map((r) => r.height.baseVal.value);
+  expect(Math.max(...bars)).toBeCloseTo(54);
+  // Compare the graph with the numeric readout. A compressed signal may
+  // still have a higher peak after the whole-clip level match.
+  const [a, b] = all('fieldset > output')[0]
+    .textContent.split('Пик · ')[1]
+    .match(/0,\d{3}/g)
+    .map((value) => Number(value.replace(',', '.')));
+  expect(
+    Math.max(...bars.slice(0, 70)) / Math.max(...bars.slice(70)),
+  ).toBeCloseTo(a / b, 2);
   expect(Math.max(...bars.slice(25, 70))).toBe(0);
   expect(Math.max(...bars.slice(95))).toBeGreaterThan(1);
   await click(1);

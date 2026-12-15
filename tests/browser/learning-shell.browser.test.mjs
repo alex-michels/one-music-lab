@@ -261,6 +261,11 @@ test('Writing and listening instruments open from their lessons, keep their rout
     'synthesis',
     'effects',
     'midi',
+    'accents',
+    'ensemble',
+    'neumes',
+    'tablature',
+    'encoding',
     'ear-copy',
   ]) {
     await visit('#/ru/t/' + topic + '/read');

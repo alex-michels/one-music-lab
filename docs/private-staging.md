@@ -44,7 +44,7 @@ The CI workflow tests both targets and packages **only** these paths:
 
 ```sh
 mkdir -p outputs
-tar -czf outputs/one-music-lab-static.tgz -C dist/client index.html index.rsc 404.html favicon.svg _next en.html en.rsc ru.html ru.rsc de.html de.rsc -C ../.. LICENSE NOTICE CONTENT-LICENSE.md THIRD-PARTY-NOTICES.md LICENSES
+tar -czf outputs/one-music-lab-static.tgz -C dist/client index.html index.rsc 404.html favicon.svg met-96-32-8.jpg _next en.html en.rsc ru.html ru.rsc de.html de.rsc -C ../.. LICENSE NOTICE CONTENT-LICENSE.md THIRD-PARTY-NOTICES.md LICENSES
 cd outputs
 sha256sum one-music-lab-static.tgz > one-music-lab-static.tgz.sha256
 ```

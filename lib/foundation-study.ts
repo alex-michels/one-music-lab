@@ -22,6 +22,11 @@ import { filtersQuestion } from './filters';
 import { synthesisQuestion } from './synthesis';
 import { effectsQuestion } from './effects';
 import { midiQuestion } from './midi';
+import { accentsQuestion } from './accents';
+import { ensembleQuestion } from './ensemble';
+import { neumesQuestion } from './neumes';
+import { tablatureQuestion } from './tablature';
+import { encodingQuestion } from './encoding';
 import { frequencyForMidi } from './music';
 import { pitchName, spellPattern, type SpelledPitch } from './notation';
 import { patterns } from './learning';
@@ -521,6 +526,11 @@ const generators = {
   synthesis: synthesisQuestion,
   effects: effectsQuestion,
   midi: midiQuestion,
+  accents: accentsQuestion,
+  ensemble: ensembleQuestion,
+  neumes: neumesQuestion,
+  tablature: tablatureQuestion,
+  encoding: encodingQuestion,
   timbre,
 };
 

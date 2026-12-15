@@ -282,7 +282,7 @@ const content: TopicBundle = {
     },
     {
       id: 'Historical multi-measure rests',
-      version: 2,
+      version: 3,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -299,7 +299,7 @@ const content: TopicBundle = {
         ru: 'В некоторых изданиях короткую последовательность пустых тактов показывают сочетанием знаков пауз лонги, бревиса и целой. Другой способ — современная многотактовая пауза с числом. Учитывайте количество тактов и правила издания; не принимайте сочетание знаков за одну обычную длительность паузы.',
         de: 'Manche Ausgaben kombinieren Longa-, Brevis- und Ganzpausenzeichen für wenige Pausentakte. Eine waagerechte Mehrtaktpause mit Zahl ist eine andere Darstellung. Lies die Taktzahl und die Konvention der Ausgabe; verwechsle die kombinierten Zeichen nicht mit einem einzelnen gewöhnlichen Pausenwert.',
       },
-      forwardModules: ['N04'],
+      relatedTopics: ['neumes'],
       sourceId: 'source-021',
     },
     {

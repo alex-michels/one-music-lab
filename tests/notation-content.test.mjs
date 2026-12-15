@@ -105,9 +105,13 @@ test('The glossary finds the tie and equal temperament by every name the lessons
 test('Chords reuse a real subject and deferred traditions link to existing curriculum homes', async () => {
   expect(reference('Chord symbols').lesson).toBe('chords');
   expect(lessons.some((lesson) => lesson.id === 'chords')).toBe(true);
-  expect(reference('Tablature').forwardModules).toContain('N05');
+  for (const id of ['Tablature', 'Graphic notation', 'Why extend notation?'])
+    expect(reference(id).relatedTopics).toContain('tablature');
+  for (const id of ['Instruments and clefs', 'Keyboard and organ staves'])
+    expect(reference(id).relatedTopics).toContain('ensemble');
   expect(reference('Figured bass').forwardModules).toContain('H04');
-  expect(reference('Chant divisions').forwardModules).toContain('N04');
+  for (const id of ['Chant divisions', 'Historical multi-measure rests'])
+    expect(reference(id).relatedTopics).toContain('neumes');
   for (const [module, href] of Object.entries(notationForwardLinks)) {
     const url = new URL(href);
     expect(url.hash).toBe(`#${module.toLowerCase()}`);
@@ -132,6 +136,8 @@ test('Chords reuse a real subject and deferred traditions link to existing curri
 
 test('New figures have localized teaching alternatives and distinguish repeat, duration and performance meanings', () => {
   expect(Object.keys(notationFigureDescriptions)).toHaveLength(30);
+  expect(notationFigureDescriptions).not.toHaveProperty('undefined');
+  expect(notationFigureDescriptions).not.toHaveProperty('met-96-32-8');
   for (const [id, description] of Object.entries(notationFigureDescriptions)) {
     expect(
       Object.values(notationProgramme).some((lesson) =>

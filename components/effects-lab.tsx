@@ -30,6 +30,8 @@ export function EffectsLab(props: WorkshopProps) {
   const [task, setTask] = useState(0);
   const [checked, check] = useState(false);
   const { dry, wet } = useMemo(() => compareEffects(settings), [settings]);
+  // Both rows share a scale. A quiet repeat must remain visible on a phone.
+  const scale = 54 / Math.max(...dry.peaks, ...wet.peaks);
   const recipe = recipes[task];
   const mistake = stages.find((key) => settings[key] !== recipe.target[key]);
   const decimal = (n: number) =>
@@ -106,9 +108,9 @@ export function EffectsLab(props: WorkshopProps) {
                   <rect
                     key={n}
                     x={n * 4}
-                    y={-84 * v}
+                    y={-scale * v}
                     width="3"
-                    height={84 * v}
+                    height={scale * v}
                   />
                 ))}
               </g>

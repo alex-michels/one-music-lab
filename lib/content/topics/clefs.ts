@@ -299,7 +299,7 @@ const content: TopicBundle = {
     },
     {
       id: 'Instruments and clefs',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -321,13 +321,13 @@ const content: TopicBundle = {
         ru: 'Читайте выставленный ключ, не подменяя его правилом об инструменте. Флейта обычно использует скрипичный; альт — альтовый, иногда скрипичный; виолончель — басовый, теноровый или скрипичный в зависимости от регистра. Теноровый встречается также у фагота и тромбона. Смена ключа меняет высотный ориентир, а не инструмент.',
         de: 'Lies den gedruckten Schlüssel statt einer vermeintlichen Instrumentenregel. Die Flöte verwendet meist den Violin-, die Bratsche den Alt- und gelegentlich den Violinschlüssel; das Violoncello je nach Lage Bass-, Tenor- oder Violinschlüssel. Der Tenorschlüssel kommt auch bei Fagott und Posaune vor. Ein Schlüsselwechsel ändert den Tonhöhenbezug, nicht das Instrument.',
       },
-      forwardModules: ['N03'],
+      relatedTopics: ['ensemble'],
       sourceId: 'source-029',
       furtherSourceIds: ['source-030', 'source-031'],
     },
     {
       id: 'Keyboard and organ staves',
-      version: 2,
+      version: 3,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -349,7 +349,7 @@ const content: TopicBundle = {
         ru: 'Фортепианная партия обычно объединяет два стана акколадой. В органной записи ниже двух мануальных станов часто расположен третий — для педали. Это способ размещения записи: рука или голос могут переходить между станами, и за станом не закреплён навсегда один ключ.',
         de: 'Eine Klavierstimme verbindet meist zwei Notensysteme mit einer geschweiften Klammer. Bei der Orgel steht unter den beiden Manualsystemen häufig ein drittes System für das Pedal. Das ist eine Anordnungskonvention: Hand oder Stimme können das System wechseln; kein System ist auf einen einzigen Schlüssel festgelegt.',
       },
-      forwardModules: ['N03'],
+      relatedTopics: ['ensemble'],
       sourceId: 'source-022',
     },
     {

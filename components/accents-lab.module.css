@@ -1,0 +1,23 @@
+.lab {
+  overflow-wrap: anywhere;
+}
+.lab figure svg {
+  display: block;
+  width: min(100%, 30rem);
+  margin: 0 auto var(--sp-2);
+}
+.lab figcaption,
+.lab details {
+  line-height: 1.55;
+}
+.lab summary {
+  cursor: pointer;
+  color: var(--c-link);
+  padding-block: var(--sp-2);
+  min-height: 44px;
+}
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: var(--sp-2);
+}

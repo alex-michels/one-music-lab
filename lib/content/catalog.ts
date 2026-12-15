@@ -39,6 +39,11 @@ import topic34 from './topics/filters';
 import topic35 from './topics/synthesis';
 import topic36 from './topics/effects';
 import topic37 from './topics/midi';
+import topic38 from './topics/accents';
+import topic39 from './topics/ensemble';
+import topic40 from './topics/neumes';
+import topic41 from './topics/tablature';
+import topic42 from './topics/encoding';
 
 export const bundles = [
   topic0,
@@ -79,10 +84,24 @@ export const bundles = [
   topic35,
   topic36,
   topic37,
+  topic38,
+  topic39,
+  topic40,
+  topic41,
+  topic42,
 ];
 export const contentCatalog: ContentCatalog = {
   schemaVersion: 1,
   scopes: [
+    {
+      id: 'notation-traditions',
+      tradition:
+        'Historical manuscripts, instrument-specific practices and score interchange',
+      style: 'Each example identifies its source, notation and assumptions',
+      period: 'From medieval sources to present-day digital formats',
+      limits:
+        'Signs take their meanings from a particular practice. A modern realization or a restricted interchange profile leaves performance choices open.',
+    },
     {
       id: 'digital-audio',
       tradition: 'Digital signal processing and electronic music',

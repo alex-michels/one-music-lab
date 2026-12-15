@@ -17,6 +17,11 @@ import { contextListening } from './listening-context';
 import { beatsListening } from './beats';
 import { temperamentListening } from './temperaments';
 import { scalaListening } from './scala-study';
+import { accentsListening } from './accents';
+import { ensembleListening } from './ensemble';
+import { neumesListening } from './neumes';
+import { tablatureListening } from './tablature';
+import { encodingListening } from './encoding';
 import { midiListening } from './midi';
 import { samplingListening } from './sampling';
 import { filtersListening } from './filters';
@@ -279,6 +284,11 @@ export const lessonListening: Record<TopicId, readonly ListenStep[]> = {
   synthesis: synthesisListening,
   effects: effectsListening,
   midi: midiListening,
+  accents: accentsListening,
+  ensemble: ensembleListening,
+  neumes: neumesListening,
+  tablature: tablatureListening,
+  encoding: encodingListening,
   cadences: [1, 0, 2].map((ending) => {
     const phrase = cadence('major', 7, ending);
     return { ...phrase.steps[0], label: phrase.result.label };

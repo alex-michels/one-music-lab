@@ -45,6 +45,11 @@ import { FiltersLab } from '@/components/filters-lab';
 import { SynthesisLab } from '@/components/synthesis-lab';
 import { EffectsLab } from '@/components/effects-lab';
 import { MidiLab } from '@/components/midi-lab';
+import { AccentsLab } from '@/components/accents-lab';
+import { EnsembleLab } from '@/components/ensemble-lab';
+import { NeumesLab } from '@/components/neumes-lab';
+import { TablatureLab } from '@/components/tablature-lab';
+import { EncodingLab } from '@/components/encoding-lab';
 import type { WorkshopProps } from '@/components/workshop-playback';
 import { CourseIndex, CourseNavigation } from '@/components/course-navigation';
 import { CourseMap } from '@/components/course-map';
@@ -166,6 +171,11 @@ const lessonInstruments = {
   synthesis: SynthesisLab,
   effects: EffectsLab,
   midi: MidiLab,
+  accents: AccentsLab,
+  ensemble: EnsembleLab,
+  neumes: NeumesLab,
+  tablature: TablatureLab,
+  encoding: EncodingLab,
 } satisfies Partial<Record<TopicId, ComponentType<WorkshopProps>>>;
 function LessonInstrument({
   topic,

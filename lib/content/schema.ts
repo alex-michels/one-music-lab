@@ -165,6 +165,11 @@ export const exerciseSchema = z.discriminatedUnion('kind', [
       'synthesis',
       'effects',
       'midi',
+      'accents',
+      'ensemble',
+      'neumes',
+      'tablature',
+      'encoding',
       'timbre',
     ]),
   }),
@@ -250,7 +255,7 @@ export const assetSchema = z.strictObject({
   locales: z.array(locale),
   path,
   entry: text.optional(),
-  kind: z.enum(['notation-figure', 'font-outlines']),
+  kind: z.enum(['notation-figure', 'font-outlines', 'facsimile']),
   description: localTextSchema.optional(),
   rights: z
     .array(z.strictObject({ part: text, license: text, evidence: path }))

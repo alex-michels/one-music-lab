@@ -1,0 +1,81 @@
+.lab {
+  overflow-wrap: anywhere;
+}
+.lab > div {
+  display: grid;
+  min-width: 0;
+  gap: var(--sp-4);
+}
+.lab summary,
+.lab button:not(:global(.listen-button)) {
+  color: var(--c-link);
+  min-height: 44px;
+  padding: var(--sp-2);
+  cursor: pointer;
+}
+.lab button:not(:global(.listen-button)) {
+  border: 1px solid currentColor;
+  border-radius: var(--sp-2);
+  background: transparent;
+}
+.lab summary:hover,
+.lab button:hover {
+  text-decoration: underline;
+}
+.lab img.leaf,
+.lab svg.detail {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto var(--sp-2);
+  max-width: 896px;
+}
+.lab figcaption,
+.lab output {
+  line-height: 1.55;
+}
+.blocks,
+.blocks > div,
+.scale {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+}
+.blocks svg {
+  width: 42px;
+  flex-shrink: 0;
+}
+.blocks > div {
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+.blocks span {
+  flex: 1;
+  height: 24px;
+  background: var(--c-link);
+}
+.scale {
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.scale li {
+  flex: 1 1 5rem;
+  text-align: center;
+  padding: var(--sp-2);
+  border-bottom: 2px solid currentColor;
+}
+.scale li:nth-child(3),
+.scale li:nth-child(4) {
+  color: var(--c-link);
+  border-bottom-style: double;
+  border-width: 5px;
+}
+.voice,
+.scale strong {
+  display: block;
+}

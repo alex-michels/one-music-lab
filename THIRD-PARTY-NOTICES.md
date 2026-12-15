@@ -1,5 +1,19 @@
 # Third-party notices
 
+## Antiphonary facsimile
+
+`met-96-32-8.jpg` reproduces the [Manuscript Leaf with the Celebration of
+a Mass in an Initial S, from an Antiphonary](https://www.metmuseum.org/art/collection/search/469055),
+Master of the Riccardiana Lactantius, Florence, second half of the 15th century.
+The Metropolitan Museum of Art, Gift of Louis L. Lorillard, 1896, transferred
+from the Library, accession 96.32.8. Public domain artwork, chant and text.
+The museum provides this image under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+through its [Open Access initiative](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access).
+The JPEG is unchanged. The lesson displays an enlarged detail with a separate
+highlight, a modern reading and two newly timed listening examples.
+The original chant and museum reproduction remain outside the project's CC BY
+grant. No historical performance or third-party sound recording is included.
+
 Zod 4.6.4 validates authored content and local learning-data backups (MIT,
 Colin McDonnell). Its upstream notice is retained in `LICENSES/zod-MIT.txt`.
 The browser application does not import Zod or the content validator.

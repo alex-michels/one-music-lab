@@ -1,0 +1,54 @@
+.lab {
+  overflow-wrap: anywhere;
+}
+.lab figure svg {
+  display: block;
+  width: min(100%, 36rem);
+  max-height: 13rem;
+  margin: 0 auto;
+}
+.lab table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.lab caption,
+.lab th,
+.lab td {
+  text-align: start;
+  padding: 0.4em 0.2em;
+  border-bottom: 1px solid currentColor;
+}
+.lab textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font: 0.94rem/1.5 monospace;
+  padding: 0.6rem;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.lab input[type='file'] {
+  width: 100%;
+  min-width: 0;
+  font-size: inherit;
+}
+.lab label,
+.lab select {
+  max-width: 100%;
+  min-width: 0;
+}
+.lab summary {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+.lab a,
+.lab summary {
+  color: var(--c-link);
+}
+.lab a {
+  padding-block: 0.5rem;
+}
+.lab input[type='checkbox'] {
+  margin-inline-end: 0.4rem;
+}

@@ -218,6 +218,51 @@ export const course: readonly CourseSection[] = [
       },
     ],
   },
+  {
+    id: 'score-reading',
+    title: text(
+      'Reading scores',
+      'Чтение партитур и нотаций',
+      'Partituren und Notationen lesen',
+    ),
+    introduction: text(
+      'Follow accents through a bar and voices through a score. Then investigate what each notation preserves and what a player or editor must decide.',
+      'Проследите за акцентами внутри такта и за голосами в партитуре. Выясните, какие сведения даёт каждая запись и что предстоит решить исполнителю или редактору.',
+      'Verfolge Akzente im Takt und Stimmen in einer Partitur. Untersuche, was die jeweilige Schrift festhält und was bei der Ausführung oder Herausgabe zu entscheiden bleibt.',
+    ),
+    chapters: [
+      {
+        id: 'score-parts',
+        title: text(
+          'Accent and ensemble',
+          'Акцент и ансамбль',
+          'Akzent und Zusammenspiel',
+        ),
+        goal: text(
+          'Keep a rhythm while changing the grouping, then preserve a chord while changing how its parts are written.',
+          'Сохраните ритм при смене группировки, затем сохраните звучание аккорда при смене способа записи партий.',
+          'Behalte den Rhythmus bei neuer Gruppierung und anschließend den Klang eines Akkords bei geänderter Notation der Stimmen.',
+        ),
+        prerequisites: ['beat-division', 'chords'],
+        lessons: ['accents', 'ensemble'],
+      },
+      {
+        id: 'score-systems',
+        title: text(
+          'From manuscript to file',
+          'От рукописи до файла',
+          'Von der Handschrift zur Datei',
+        ),
+        goal: text(
+          'Separate the evidence on a manuscript from an interpretation, follow a performer’s instructions and check which details survive a file exchange.',
+          'Отделите написанное в рукописи от трактовки, выполните указания для музыканта и проверьте, какие детали сохранились при обмене файлами.',
+          'Unterscheide Quellenbefund und Deutung, befolge Spielanweisungen und prüfe, welche Einzelheiten beim Dateiaustausch erhalten bleiben.',
+        ),
+        prerequisites: ['staff', 'listening-context'],
+        lessons: ['neumes', 'tablature', 'encoding'],
+      },
+    ],
+  },
 ];
 
 export const chapters = course.flatMap((section) => section.chapters);
@@ -229,6 +274,31 @@ export const courseAddresses = {
 
 /** Every lesson gets an explicit transition; new topics cannot silently fall outside the book. */
 export const lessonBridges: Record<TopicId, LocalText> = {
+  accents: text(
+    'The sequencer kept track of onsets. Now keep the onsets fixed and mark the beats in two different ways.',
+    'В секвенсоре вы следили за моментами вступления. Теперь сохраните их и разметьте доли двумя разными способами.',
+    'Im Sequenzer hast du die Einsätze verfolgt. Behalte sie jetzt bei und markiere den Takt auf zwei verschiedene Arten.',
+  ),
+  ensemble: text(
+    'You have followed a single rhythm across the bar. Now read several simultaneous parts and find the notes that sound together.',
+    'Вы проследили один ритмический рисунок через тактовую черту. Теперь прочитайте несколько партий и найдите звуки, которые должны прозвучать вместе.',
+    'Du hast einen Rhythmus über den Taktstrich verfolgt. Lies mehrere Stimmen und finde die Töne, die gleichzeitig erklingen.',
+  ),
+  neumes: text(
+    'A modern score lets you check the vertical alignment of parts. What can you recover from one handwritten line of chant?',
+    'В современной партитуре вы сверяли партии по вертикали. Что можно восстановить по одной рукописной строке хорала?',
+    'In der modernen Partitur hast du die Stimmen senkrecht verglichen. Was lässt sich aus einer handgeschriebenen Choralzeile erschließen?',
+  ),
+  tablature: text(
+    'A chant clef gives a pitch reference. Try another starting point, the position of a finger or a sign explained by the performer’s instructions.',
+    'В хорале ориентиром для высоты был ключ. Попробуйте начать с положения пальца или со знака, который объясняет инструкция к пьесе.',
+    'Im Choral war der Schlüssel dein Bezugspunkt. Beginne jetzt mit einer Fingerposition oder einem Zeichen aus der Spielanweisung.',
+  ),
+  encoding: text(
+    'Turn an instruction for a player into explicit data. Save a bar and read it back to check the pitches, lengths and spellings.',
+    'Представьте указания исполнителю как данные. Сохраните такт и прочитайте его снова. Сопоставьте высоты, длительности и написание нот.',
+    'Formuliere eine Spielanweisung als Daten. Speichere einen Takt und lies ihn wieder ein. Vergleiche Tonhöhen, Dauern und Schreibweisen.',
+  ),
   midi: text(
     'You have shaped the sound. Now move one note or bend its pitch without moving its neighbour. Follow the messages that tell an instrument what to play.',
     'Звучание выбрано. Как сдвинуть одну ноту или изменить её высоту, оставив соседнюю на месте? Проследите за сообщениями, которые поступают инструменту.',

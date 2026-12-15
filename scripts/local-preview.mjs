@@ -19,7 +19,7 @@ const policy = [
   "form-action 'none'",
 ].join('; ');
 
-// Keep only the four generated documents, their icon and the hashed bundles
+// Keep only the four documents, their icon, the named facsimile and hashed bundles
 // reachable from them. Never resolve a request path against the filesystem.
 async function snapshot(project) {
   const files = new Map();
@@ -47,6 +47,7 @@ async function snapshot(project) {
     return body.toString('utf8');
   }
   await include('/favicon.svg', 'favicon.svg', 'image/svg+xml');
+  await include('/met-96-32-8.jpg', 'met-96-32-8.jpg', 'image/jpeg');
   const assets = new Set();
   for (const lang of ['', ...languages]) {
     const html = await include(
