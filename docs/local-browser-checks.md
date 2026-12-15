@@ -61,6 +61,14 @@ microphone, tunnel, hosting credentials or external service is needed to run it.
 
 ## What the tests establish
 
+The component suite runs in CI with `npm run test:browser -- --maxWorkers=1`.
+This keeps concurrent pages from competing for keyboard input. The cadence,
+modal centre and rhythm dictation checks send Enter once and wait for the
+resulting change of view, answer or exercise before checking the new state.
+The chords suite runs progression changes separately from accompaniment
+timing and timbre. Both exercise the same authentic cadence.
+The independent site journey below still tests the built assets.
+
 - Each engine opens [rhythmic dictation](rhythm-dictation.md) in Russian.
   The test checks a gesture, the bar frequency after the count-in and
   cancellation where Web Audio is available, or the failure message otherwise.

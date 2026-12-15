@@ -69,7 +69,9 @@ test('The keyboard checks one bass key per chord, announces the first mismatch a
   expect(find('.lesson-listen')).toBeNull();
   const begin = '.cadence-lab > .primary-button';
   find(begin).focus();
+  expect(document.activeElement).toBe(find(begin));
   await enter();
+  await expect.poll(() => find('fieldset > p')).not.toBeNull();
   expect(document.activeElement).toBe(find('fieldset > p'));
   expect(find('.workshop-score')).toBeNull();
   expect(find('fieldset .primary-button').disabled).toBe(true);

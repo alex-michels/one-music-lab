@@ -36,7 +36,8 @@ jobs:
       - name: Reproduce notation glyphs from pinned Verovio
         run: npm run glyphs:check
       - name: Browser, audio and accessibility tests (Chromium, Firefox, WebKit)
-        run: npm run test:browser
+        # Concurrent pages in Firefox can take keyboard focus from one another.
+        run: npm run test:browser -- --maxWorkers=1
       - name: Coverage over all authored code (no threshold gate yet)
         run: |
           mkdir -p outputs

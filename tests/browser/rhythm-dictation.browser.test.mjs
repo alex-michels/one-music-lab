@@ -77,8 +77,8 @@ test('An unaided attempt is blind. An incorrect duration can be repaired, checke
   await act(async () => userEvent.tab());
   expect(document.activeElement.textContent).toContain('Next bar');
   await act(async () => userEvent.keyboard('{Enter}'));
+  await expect.poll(() => find('h2').textContent).toContain('2/16');
   expect(document.activeElement).toBe(find('h2'));
-  expect(find('h2').textContent).toContain('2/16');
   expect(answer()).toBe('');
   await click('Play the example');
   expect(playRhythm).toHaveBeenLastCalledWith(

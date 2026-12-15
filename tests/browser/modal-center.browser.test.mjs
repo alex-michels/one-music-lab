@@ -54,12 +54,13 @@ test('The silent route fits a small screen, shows proportional durations and acc
   expect(feedback()).toContain('long notes');
   await choose('Centre', 'G');
   expect(feedback()).toBe('');
-  page
+  const checkPhrase = page
     .getByRole('button', { name: 'Check phrase', exact: true })
-    .element()
-    .focus();
+    .element();
+  checkPhrase.focus();
+  expect(document.activeElement).toBe(checkPhrase);
   await act(async () => userEvent.keyboard('{Enter}'));
-  expect(feedback()).toContain('G · Mixolydian');
+  await expect.poll(feedback).toContain('G · Mixolydian');
   await choose('Upper layer', 'D major');
   expect(host.querySelectorAll('fieldset')[2].textContent).toContain('bitonal');
 });
