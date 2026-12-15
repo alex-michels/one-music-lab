@@ -69,6 +69,12 @@ The chords suite runs progression changes separately from accompaniment
 timing and timbre. Both exercise the same authentic cadence.
 The independent site journey below still tests the built assets.
 
+The 360 px component tour navigates to 50 lessons in each language through
+real fragment changes. It waits for the browser's `hashchange` event and
+checks the address and lesson before measuring the layout. Rapidly calling
+`replaceState` for the whole tour had exhausted WebKit's history update
+budget and interrupted the cleanup of later tests.
+
 - Each engine opens [rhythmic dictation](rhythm-dictation.md) in Russian.
   The test checks a gesture, the bar frequency after the count-in and
   cancellation where Web Audio is available, or the failure message otherwise.

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contentCatalog } from '../lib/content/catalog.ts';
+import { readingOrder } from '../lib/course.ts';
 
 const roadmap = readFileSync(
   new URL('../ROADMAP.md', import.meta.url),
@@ -94,6 +96,28 @@ test('Every original topic is represented exactly once by a completion checkbox'
   assert.deepEqual(detailedIds.sort(), [...expectedIds].sort());
   assert.equal(topicAliases.find((a) => a.old === '2.3').id, '003');
   assert.equal(topicAliases.find((a) => a.old === '2.1').id, '012');
+});
+
+test('Every checked teaching task has a reachable lesson with an experiment, practice and definitions', () => {
+  // The number describes an outcome. Several lessons may work on it.
+  // An entry diagnostic alone is not practice for that outcome.
+  const { topics, lessons, experiments, exercises, concepts } = contentCatalog;
+  const supported = new Set();
+  for (const topic of topics) {
+    const belongs = (record) => record.topicId === topic.id;
+    if (
+      readingOrder.includes(topic.id) &&
+      lessons.some(belongs) &&
+      experiments.some(belongs) &&
+      exercises.some((e) => belongs(e) && e.kind !== 'diagnostic') &&
+      concepts.some(belongs)
+    )
+      for (const number of topic.roadmapIds) supported.add(number);
+  }
+  const missing = aliases
+    .filter(({ old }) => /^(\d+\.\d+|[A-D]\d+)$/.test(old))
+    .filter(({ id }) => byId.get(id).state === 'x' && !supported.has(id));
+  assert.deepEqual(missing, [], 'Checked outcomes without all four layers');
 });
 
 test('Each curriculum module has four delivery layers and separate ready/published gates', () => {
@@ -231,6 +255,9 @@ test('Requirements and audit are not competing completion registers; all sources
 });
 
 test('Local documentation links and section anchors resolve', () => {
+  // Hundreds of task links share the same subject document. Read and
+  // normalize its headings once, but check every incoming link.
+  const headingsByFile = new Map();
   for (const file of ['ROADMAP.md', ...supportingFiles]) {
     for (const [, link] of read(file).matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
       if (/^(https?:|mailto:)/.test(link)) continue;
@@ -238,19 +265,25 @@ test('Local documentation links and section anchors resolve', () => {
       const target = path
         ? resolve(root, dirname(file), path)
         : resolve(root, file);
-      assert.ok(existsSync(target), `${file}: missing ${link}`);
+      if (!headingsByFile.has(target)) {
+        assert.ok(existsSync(target), `${file}: missing ${link}`);
+        if (!anchor) continue;
+        const headings = new Set();
+        const body = readFileSync(target, 'utf8');
+        for (const [, heading] of body.matchAll(/^#{1,6} (.+)$/gm)) {
+          headings.add(
+            heading
+              .trim()
+              .toLowerCase()
+              .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+              .replace(/\s/g, '-'),
+          );
+        }
+        headingsByFile.set(target, headings);
+      }
       if (!anchor) continue;
-      const headings = [
-        ...readFileSync(target, 'utf8').matchAll(/^#{1,6} (.+)$/gm),
-      ].map((m) =>
-        m[1]
-          .trim()
-          .toLowerCase()
-          .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-          .replace(/\s/g, '-'),
-      );
       assert.ok(
-        headings.includes(decodeURIComponent(anchor)),
+        headingsByFile.get(target).has(decodeURIComponent(anchor)),
         `${file}: missing #${anchor} in ${path}`,
       );
     }

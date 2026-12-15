@@ -25,6 +25,19 @@ async function visit(hash) {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
 }
+// A rapid tour of 150 lesson pages exceeds WebKit's replaceState budget.
+// Follow real fragment navigations here, waiting for each native event.
+async function followLesson(hash) {
+  await act(async () => {
+    if (window.location.hash === hash) return;
+    await new Promise((resolve) => {
+      window.addEventListener('hashchange', resolve, { once: true });
+      window.location.hash = hash;
+    });
+  });
+  expect(window.location.hash).toBe(hash);
+  expect(container.querySelector('.lesson-article')).not.toBeNull();
+}
 const click = (element) =>
   act(async () => page.elementLocator(element).click());
 // Some engines in CI have no Web Audio. Tests that spy on the engine's methods
@@ -541,7 +554,7 @@ for (const lang of ['en', 'ru', 'de']) {
     await page.viewport(360, 740);
     await mount();
     for (const topic of readingOrder) {
-      await visit(`#/${lang}/t/${topic}/read`);
+      await followLesson(`#/${lang}/t/${topic}/read`);
       expect(document.documentElement.scrollWidth, topic).toBeLessThanOrEqual(
         window.innerWidth + 1,
       );
