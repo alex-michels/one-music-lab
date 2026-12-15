@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Play, Square } from 'lucide-react';
-import { localizedText as text } from '@/lib/i18n';
+import { localizedText as text, type LocalText } from '@/lib/i18n';
 import type { Lang } from '@/lib/client-store';
 import type { TopicId } from '@/lib/content/ids';
 import {
@@ -55,38 +55,56 @@ export const START_ALLOWANCE = 2;
  */
 export function LessonListen({
   topic,
+  sequence,
   lang,
   play,
   stop,
 }: {
   topic: TopicId;
+  /** One locally authored practice pattern. Key this player by pattern. */
+  sequence?: { label: LocalText; midis: readonly number[] };
   lang: Lang;
   /** Resolves once the tones are scheduled; rejects when audio is unavailable. */
   play: (plan: ListenPlan) => Promise<void>;
   stop: () => void;
 }) {
-  const steps = lessonListening[topic];
+  const steps = sequence ? [sequence] : lessonListening[topic];
   // Which example is sounding and for how long. The clock is an effect of this
   // state, so replacing or clearing the state is all it takes to stop it.
   const [sounding, setSounding] = useState<{
     index: number;
     seconds: number;
+    pending: boolean;
   } | null>(null);
   const [failed, setFailed] = useState(false);
   // Only the latest request may change the state: an earlier example that
   // resolves or fails late must not touch the one chosen after it.
-  const request = useRef(0);
+  const playback = useRef<{ request: number; cancel?: () => void }>({
+    request: 0,
+  });
   useEffect(() => {
     if (!sounding) return;
-    const timer = setTimeout(() => setSounding(null), sounding.seconds * 1000);
+    const owner = playback.current;
+    const timer = setTimeout(() => {
+      // Do not let a resume that took too long sound under a new question.
+      if (sounding.pending) {
+        owner.request++;
+        owner.cancel?.();
+        setFailed(true);
+      }
+      owner.cancel = undefined;
+      setSounding(null);
+    }, sounding.seconds * 1000);
     return () => clearTimeout(timer);
   }, [sounding]);
   useEffect(() => {
+    const owner = playback.current;
     // The page silences every sound on Escape, when the tab is hidden and when
     // the page is left. The caption follows it, so no button goes on claiming
     // a sound the page has already stopped.
     const silence = () => {
-      request.current++;
+      owner.request++;
+      owner.cancel = undefined;
       setSounding(null);
     };
     const escape = (event: KeyboardEvent) => {
@@ -97,15 +115,23 @@ export function LessonListen({
     };
     window.addEventListener('keydown', escape);
     window.addEventListener('pagehide', silence);
+    // The page has a single engine. Starting a practice pattern stops the
+    // example in the sidebar (and vice versa), so drop its caption too.
+    window.addEventListener('oml:lesson-sound', silence);
     document.addEventListener('visibilitychange', hidden);
     return () => {
+      owner.request++;
+      owner.cancel?.();
       window.removeEventListener('keydown', escape);
       window.removeEventListener('pagehide', silence);
+      window.removeEventListener('oml:lesson-sound', silence);
       document.removeEventListener('visibilitychange', hidden);
     };
   }, []);
   async function toggle(index: number) {
-    const current = ++request.current;
+    window.dispatchEvent(new Event('oml:lesson-sound'));
+    const owner = playback.current;
+    const current = ++owner.request;
     setFailed(false);
     if (sounding?.index === index) {
       stop();
@@ -114,20 +140,26 @@ export function LessonListen({
     }
     const plan = planListenStep(steps[index]);
     // Named at once, so the caption does not wait for the audio to be ready.
-    setSounding({ index, seconds: plan.total + START_ALLOWANCE });
+    owner.cancel = stop;
+    setSounding({
+      index,
+      seconds: plan.total + START_ALLOWANCE,
+      pending: true,
+    });
     try {
       await play(plan);
     } catch {
       // The button must not claim a sound that never began; say so here.
-      if (current === request.current) {
+      if (current === owner.request) {
+        owner.cancel = undefined;
         setSounding(null);
         setFailed(true);
       }
       return;
     }
     // The tones are scheduled now: count their length from this moment.
-    if (current === request.current)
-      setSounding({ index, seconds: plan.total });
+    if (current === owner.request)
+      setSounding({ index, seconds: plan.total, pending: false });
   }
   const active = sounding?.index ?? null;
   return (
@@ -168,7 +200,9 @@ export function LessonListen({
       </div>
       <p className="listen-note">
         <NoteText
-          text={namesOwnTuning(topic) ? labels.named : labels.equal}
+          text={
+            !sequence && namesOwnTuning(topic) ? labels.named : labels.equal
+          }
           lang={lang}
         />{' '}
         {labels.stop[lang]}

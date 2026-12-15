@@ -26,7 +26,7 @@ const content: TopicBundle = {
   },
   lesson: {
     id: 'beat-division',
-    version: 2,
+    version: 3,
     scopeId: 'western-notation',
     prerequisites: [],
     locales: ['en', 'ru', 'de'],
@@ -58,9 +58,9 @@ const content: TopicBundle = {
         de: 'Reguläre Werte werden fortlaufend halbiert. Eine unregelmäßige Teilung verändert dieses Verhältnis: 3:2 bedeutet drei notierte Werte in der Zeit von zwei gleichen Werten. Das Verhältnis, nicht die Notenzahl allein, bestimmt die Dauer. Sowohl 7:4 als auch 7:8 kommen vor; lies das angegebene Verhältnis im Taktzusammenhang.',
       },
       {
-        en: 'A beam replaces the flags on notes shorter than a quarter: one beam for each flag the note would carry. Beams group notes so that the beat can be seen at a glance, which is why grouping follows the metre rather than the melody. Modern vocal music is beamed by beat, like instrumental music; beaming by syllable is an older practice.',
-        ru: 'Ребро заменяет флажки у нот короче четверти: одно ребро на каждый флажок. Группировка под ребром показывает доли, поэтому она следует метру, а не рисунку мелодии. Современная вокальная музыка группируется по долям так же, как инструментальная; группировка по слогам — более старая практика.',
-        de: 'Ein Balken ersetzt die Fähnchen bei Noten unter dem Viertelwert: ein Balken für jedes Fähnchen. Die Balkengruppen machen die Zählzeiten auf einen Blick sichtbar, deshalb richtet sich die Gruppierung nach dem Metrum und nicht nach der Melodie. Moderne Vokalmusik wird wie Instrumentalmusik nach Zählzeiten gebalkt; die Balkung nach Silben ist ältere Praxis.',
+        en: 'When short notes are grouped, each beam replaces one flag. The groups often show the beats. You will see this in many modern vocal scores too. Some editions group notes by syllable. Check whether a group follows the beat or shows several notes sung to one syllable.',
+        ru: 'Когда короткие ноты объединены в группу, каждое ребро заменяет один флажок. По группам часто видны доли такта. Так устроены и многие современные вокальные партии. В некоторых изданиях ноты объединяют по слогам. Проверьте, совпадает ли группа с долей или показывает распев одного слога.',
+        de: 'Bei gruppierten kurzen Noten ersetzt jeder Balken ein Fähnchen. Oft zeigen die Gruppen die Zählzeiten an, auch in vielen modernen Gesangsstimmen. Manche Ausgaben gruppieren nach Silben. Prüfe, ob eine Gruppe der Zählzeit folgt oder mehrere Töne auf einer Silbe zeigt.',
       },
     ],
     guide: {
@@ -198,7 +198,7 @@ const content: TopicBundle = {
     },
     {
       id: 'compare-beaming',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -209,7 +209,7 @@ const content: TopicBundle = {
         de: 'Rhythmische Gruppierungen vergleichen',
       },
       generator: 'beaming-review',
-      sourceIds: ['source-052'],
+      sourceIds: ['source-014', 'source-070'],
       kind: 'generated',
     },
   ],

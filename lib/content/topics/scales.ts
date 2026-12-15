@@ -3,21 +3,21 @@ import type { TopicBundle } from '../schema';
 const content: TopicBundle = {
   topic: {
     id: 'scales',
-    version: 1,
+    version: 2,
     scopeId: 'western-notation',
     prerequisites: ['sound', 'enharmonics', 'tempo'],
     locales: ['en', 'ru', 'de'],
     kind: 'concept',
-    module: null,
-    roadmapIds: [],
+    module: 'F07',
+    roadmapIds: ['033'],
     lessonIds: ['scales'],
     experimentIds: ['scales'],
-    exerciseIds: [],
+    exerciseIds: ['study-scales'],
     conceptIds: ['Scale'],
   },
   lesson: {
     id: 'scales',
-    version: 2,
+    version: 3,
     scopeId: 'western-notation',
     prerequisites: [],
     locales: ['en', 'ru', 'de'],
@@ -52,6 +52,13 @@ const content: TopicBundle = {
         en: 'Try major, natural minor, Dorian and pentatonic collections in the lab. The blues example is a six-note equal-tempered simplification. Expressive blue notes are not restricted to fixed piano-key pitches.',
         ru: 'Сравните мажор, натуральный минор, дорийский лад и пентатонику. Блюзовый пример — упрощённый шестиступенный звукоряд в равномерной темперации. Выразительные блюзовые ноты не ограничены фиксированными высотами клавиш.',
         de: 'Probiere Dur, natürliches Moll, Dorisch und pentatonische Tonleitern im Labor aus. Das Bluesbeispiel ist eine gleichstufige Vereinfachung mit sechs Tönen. Ausdrucksvolle Blue Notes sind nicht auf feste Klaviertonhöhen beschränkt.',
+      },
+      {
+        en: 'Use each letter once before repeating the tonic. In D major the first two whole steps lead from D through E to F♯. G♭ would sound the same in equal temperament, but it would skip F and repeat G when the fourth degree arrives.',
+        ru: 'До повторения тоники используйте каждую ступень один раз. В ре мажоре первые два тона ведут от ре через ми к фа-диез. На равномерно темперированном фортепиано соль-бемоль прозвучит так же, но тогда вы пропустите фа и дважды напишете соль.',
+        ruMarkup:
+          'До повторения тоники используйте каждую ступень один раз. В [[ре]] мажоре первые два тона ведут от [[ре]] через [[ми]] к [[фа-диез]]. На равномерно темперированном фортепиано [[соль-бемоль]] прозвучит так же, но тогда вы пропустите [[фа]] и дважды напишете [[соль]].',
+        de: 'Verwende jeden Stammton einmal, bevor sich der Grundton wiederholt. In D-Dur führen zwei Ganztonschritte von D über E zu Fis. Ges klingt in gleichstufiger Stimmung genauso, doch dann fehlt der Stammton F und G tritt zweimal auf.',
       },
     ],
     guide: {
@@ -161,7 +168,23 @@ const content: TopicBundle = {
       wave: 'triangle',
     },
   },
-  exercises: [],
+  exercises: [
+    {
+      id: 'study-scales',
+      version: 1,
+      scopeId: 'western-notation',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'scales',
+      kind: 'study',
+      label: {
+        en: 'Complete a major scale',
+        ru: 'Дополните мажорную гамму',
+        de: 'Ergänze die Durtonleiter',
+      },
+      sourceIds: ['source-046'],
+    },
+  ],
   concepts: [
     {
       id: 'Scale',
@@ -172,6 +195,7 @@ const content: TopicBundle = {
       topicId: 'scales',
       order: 53,
       reference: false,
+      sourceId: 'source-046',
       title: {
         en: 'Scale',
         ru: 'Звукоряд',

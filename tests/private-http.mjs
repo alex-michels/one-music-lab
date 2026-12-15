@@ -57,9 +57,21 @@ await test('Private staging serves the app with no cookies and privacy headers',
   }
 });
 
+await test('Language addresses serve the matching document directly, including on reload', async () => {
+  for (const lang of ['en', 'ru', 'de']) {
+    const response = await request(`/${lang}`);
+    assert.equal(response.status, 200, lang);
+    assert.match(response.headers.get('content-type'), /^text\/html/);
+    assert.match(await response.text(), new RegExp(`<html lang="${lang}"`));
+  }
+});
+
 await test('Unknown paths and unshipped internal files return 404 instead of app HTML', async () => {
   for (const path of [
     '/not-a-route',
+    '/fr',
+    '/ru/subpage',
+    '/enough',
     '/.git/config',
     '/.env',
     '/.vite/manifest.json',

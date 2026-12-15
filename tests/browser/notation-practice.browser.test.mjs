@@ -209,16 +209,19 @@ test('A topic scopes the drill to the rules that topic teaches', async () => {
   expect(asked.length).toBeGreaterThan(0);
   expect(asked.length).toBeLessThanOrEqual(scoped.length);
 
-  // An unscored topic explains the gap and points to its own lab and lesson.
+  // Sound has its own study and must never draw or record a notation rule.
   await unmount();
   await render('en', 'sound');
   expect(rows()).toHaveLength(0);
-  expect(container.querySelector('.practice-unavailable')).not.toBeNull();
+  expect(container.querySelector('.foundation-study')).not.toBeNull();
+  await act(() =>
+    container.querySelector('.foundation-study .answer-grid button').click(),
+  );
+  expect(container.querySelector('.answer-feedback')).not.toBeNull();
+  expect(rows()).toHaveLength(0);
   expect(
-    [...container.querySelectorAll('.practice-unavailable a')].map(
-      (link) => link.hash,
-    ),
-  ).toEqual(['#/en/t/sound/play', '#/en/t/sound/read']);
+    [...container.querySelectorAll('.study-links a')].map((link) => link.hash),
+  ).toEqual(['#/en/t/sound/read', '#/en/t/sound/play', '#/en/t/sound/define']);
 });
 
 test('Every rule produces an answerable question in all three languages', async () => {

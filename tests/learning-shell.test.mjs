@@ -245,7 +245,7 @@ test('Chapter cards number the chapters of the book, count markers and keep them
     route: { lang: 'en', lens: 'drill', topic: null, anchor: null },
   });
   const sound = container.querySelector('.chapter-lessons > li');
-  expect(sound.querySelector('.course-unavailable')).not.toBeNull();
+  expect(sound.querySelector('a').hash).toBe('#/en/t/sound/drill');
   expect(sound.querySelector('.lesson-done')).not.toBeNull();
 });
 

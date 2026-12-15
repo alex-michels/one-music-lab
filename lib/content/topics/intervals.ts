@@ -3,17 +3,17 @@ import type { TopicBundle } from '../schema';
 const content: TopicBundle = {
   topic: {
     id: 'intervals',
-    version: 1,
+    version: 3,
     scopeId: 'western-notation',
     prerequisites: ['sound', 'enharmonics', 'tempo'],
     locales: ['en', 'ru', 'de'],
     kind: 'concept',
-    module: null,
-    roadmapIds: [],
+    module: 'F06',
+    roadmapIds: ['009', '027'],
     lessonIds: ['intervals'],
     experimentIds: ['intervals'],
-    exerciseIds: [],
-    conceptIds: ['Cent', 'Octave'],
+    exerciseIds: ['study-intervals'],
+    conceptIds: ['Cent', 'Octave', 'Unison'],
   },
   lesson: {
     id: 'intervals',
@@ -159,7 +159,23 @@ const content: TopicBundle = {
       wave: 'sine',
     },
   },
-  exercises: [],
+  exercises: [
+    {
+      id: 'study-intervals',
+      version: 1,
+      scopeId: 'western-notation',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'intervals',
+      kind: 'study',
+      label: {
+        en: 'Identify the written interval',
+        ru: 'Определите записанный интервал',
+        de: 'Bestimme das notierte Intervall',
+      },
+      sourceIds: ['source-045', 'source-065'],
+    },
+  ],
   concepts: [
     {
       id: 'Cent',
@@ -170,6 +186,7 @@ const content: TopicBundle = {
       topicId: 'intervals',
       order: 47,
       reference: false,
+      sourceId: 'source-040',
       title: {
         en: 'Cent',
         ru: 'Цент',
@@ -183,13 +200,14 @@ const content: TopicBundle = {
     },
     {
       id: 'Octave',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
       topicId: 'intervals',
       order: 48,
       reference: false,
+      sourceId: 'source-040',
       title: {
         en: 'Octave',
         ru: 'Октава',
@@ -199,6 +217,36 @@ const content: TopicBundle = {
         en: 'An interval with a 2:1 frequency ratio in the tuning systems used here.',
         ru: 'Интервал с отношением частот 2:1 в используемых здесь системах настройки.',
         de: 'Ein Intervall mit dem Frequenzverhältnis 2:1 in den hier verwendeten Stimmungssystemen.',
+      },
+    },
+    {
+      id: 'Unison',
+      version: 1,
+      scopeId: 'western-notation',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'intervals',
+      order: 148,
+      reference: false,
+      sourceId: 'source-072',
+      furtherSourceIds: ['source-045', 'source-040', 'source-064'],
+      relatedTopics: ['note-names', 'enharmonics'],
+      title: {
+        en: 'Unison',
+        ru: 'Унисон',
+        de: 'Reine Prime',
+      },
+      aliases: {
+        en: 'perfect unison; perfect prime; P1',
+        ru: 'чистая прима; ч. 1',
+        de: 'Prime; Unisono; Einklang',
+      },
+      body: {
+        en: 'Two voices singing D4 together are in unison. The interval between two identically spelled notes at the same pitch is a perfect unison, zero semitones with a frequency ratio of 1:1. Try the first pattern in “Count the sounds”. You hear D4 twice in succession. Count two starts and no change of pitch between them. Compare D4 with D5, a perfect octave of twelve semitones and a frequency ratio of 2:1 here. When reading an interval, check the spelling too. In twelve-tone equal temperament C♯4 and D♭4 share a piano key. The two letter names span a second, and at zero semitones it is a diminished second.',
+        ru: 'Два голоса, которые вместе поют ре первой октавы, звучат в унисон. Интервал между двумя одинаково записанными нотами одной высоты — чистая прима. В ней ноль полутонов, отношение частот 1:1. В первом примере упражнения «Сосчитайте звуки» ре первой октавы звучит дважды подряд. Отметьте два начала звука и ни одной смены высоты между ними. Сравните ре первой и ре второй октавы. Между ними чистая октава, здесь это двенадцать полутонов с отношением частот 2:1. При чтении интервала учитывайте и запись. В двенадцатиступенной равномерной темперации до-диез и ре-бемоль первой октавы звучат на одной клавише. По записи они охватывают две ступени, а при расстоянии в ноль полутонов это уменьшённая секунда.',
+        de: 'Zwei Stimmen, die gleichzeitig d′ singen, erklingen im Einklang. Zwei gleich geschriebene Töne gleicher Höhe bilden eine reine Prime mit null Halbtönen und dem Frequenzverhältnis 1:1. In der ersten Folge von „Zähle die Töne“ erklingt d′ zweimal hintereinander. Zähle zwei Einsätze und keinen Tonhöhenwechsel dazwischen. Vergleiche d′ mit d″. Diese reine Oktave umfasst hier zwölf Halbtöne, das Frequenzverhältnis beträgt 2:1. Achte beim Lesen auch auf die Schreibweise. In der gleichstufigen Stimmung mit zwölf Halbtönen pro Oktave liegen cis′ und des′ auf derselben Klaviertaste. Die beiden Stammtöne umfassen eine Sekunde. Bei null Halbtönen ist sie vermindert.',
+        ruMarkup:
+          'Два голоса, которые вместе поют [[ре]] первой октавы, звучат в унисон. Интервал между двумя одинаково записанными нотами одной высоты — чистая прима. В ней ноль полутонов, отношение частот 1:1. В первом примере упражнения «Сосчитайте звуки» [[ре]] первой октавы звучит дважды подряд. Отметьте два начала звука и ни одной смены высоты между ними. Сравните [[ре]] первой и [[ре]] второй октавы. Между ними чистая октава, здесь это двенадцать полутонов с отношением частот 2:1. При чтении интервала учитывайте и запись. В двенадцатиступенной равномерной темперации [[до-диез]] и [[ре-бемоль]] первой октавы звучат на одной клавише. По записи они охватывают две ступени, а при расстоянии в ноль полутонов это уменьшённая секунда.',
       },
     },
   ],

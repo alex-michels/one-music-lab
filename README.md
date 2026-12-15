@@ -18,8 +18,7 @@ whole course as a map — sections, chapters, lessons, the lesson you are in and
 your own *worked through* markers — and the Read index opens with the lesson to
 continue. Every lesson leads through its topic: the question it answers, the
 explanation, one example step by step, the rule at a glance, a card to try and
-hear it, a common mix-up, a question where the topic has one (13 of the 19
-lessons) and what to keep. The buttons on that
+hear it, a common mix-up, an exercise and what to keep. The buttons on that
 **Try it in the lab** card play the sounds the lesson describes without leaving
 the page, beside the text on a wide screen; a lesson's Play view repeats its
 task above the instrument. The top bar stays in view with the language and the
@@ -60,6 +59,24 @@ pass [gate G](docs/release-criteria.md); publication has a separate checklist it
 and still requires the owner's authorization.
 
 ## Included
+
+**Start here for self-study.** Open `/#/ru/t/sound/read` locally. Compare wave
+height and spacing without playing audio, try the [listening precautions](docs/first-sound.md),
+then follow the next lesson to find keys and count repeated sounds on the
+[interactive keyboard](docs/keyboard-foundations.md). Replace `ru` with `en`
+or `de` for the other editions. All 19 lessons have dedicated practice.
+The [six foundation studies and teaching review](docs/foundation-practice.md)
+explain what you can check yourself. These self-checks are separate from the
+saved notation, ear training and creative work records.
+Use [the metre comparison](docs/metre-lab.md) to group the same six notes
+in different ways. In the tuning lesson, [match two pure tones](docs/beat-tuning.md)
+by listening for beats or following the amplitude envelope without audio.
+The [scope and spectrum guide](docs/signal-display.md)
+explains the units and normalization in the sound lab. The
+[encyclopedia search](docs/term-search.md) accepts all three languages.
+Expand **Further reading** at the end of a lesson to find the editions and
+sections behind its examples and exercises. The labels are available offline.
+Opening the original publications requires internet access.
 
 - **Notation prototype (№553):** the Notes lab draws four clefs, ledger lines and accidentals locally. Practice → Reading notation → Read a note supports choices, typed EN/RU/DE note names and pointer/keyboard placement. See the [user guide, engine evidence and limits](docs/notation-engine.md).
 
@@ -112,6 +129,13 @@ octave labels such as a′. The language preference stays in this browser. See t
 [German guide and verified sources](docs/german-localization.md).
 
 ## Development
+
+For local study in this checkout, install Node.js 24 and run `npm ci`
+once. Then use `npm run learn` to build the portable site and start it on
+loopback. Open [the Russian course](http://127.0.0.1:4173/ru#/ru/read).
+Stop with Ctrl+C. Use `npm run preview:static` to reopen that build.
+If you have since run the Workers build, run `npm run learn` again.
+See the [local checks and limitations](docs/local-browser-checks.md).
 
 Install **Node.js 24** (including npm) and Git. These commands work in PowerShell,
 macOS Terminal, and Linux shells:
@@ -209,7 +233,9 @@ Open the URL Wrangler prints. **This runs a local Wrangler development emulator;
 it is not a production command for a Linux VPS.** The generated stack uses
 Vinext, React, Vite, Sites/Cloudflare plugins, Base UI/Shadcn, and Web Audio.
 For the separate portable target, see [private staging](docs/private-staging.md):
-`npm run build:static` and `npm run test:static`. GitHub Actions builds a static
+`npm run build:static` and `npm run test:static`. Run `npm run test:journey`
+against that same build for [browser, navigation and audio checks](docs/local-browser-checks.md).
+GitHub Actions builds a static
 artifact for private review; it does not deploy or receive VPS credentials.
 The documented Windows static-build shutdown failure must not be treated as a
 successful build. Use a successful Linux CI artifact for the private Caddy setup.

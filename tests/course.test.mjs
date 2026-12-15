@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import {
   course,
@@ -23,6 +24,31 @@ const context = {
   topics: lessons.map((lesson) => lesson.id),
   ...courseAddresses,
 };
+
+test('Self-study questions link directly to the complete local reading path in chapter order', () => {
+  const guide = readFileSync(
+    new URL('../docs/foundation-practice.md', import.meta.url),
+    'utf8',
+  );
+  const links = Array.from(
+    guide.matchAll(/^\| \[[^\]]+\]\((http[^)]+)\)/gm),
+    (match) => new URL(match[1]),
+  );
+  expect(links.map((url) => url.hash)).toEqual(
+    readingOrder.map((topic) =>
+      hashOf({
+        lang: 'ru',
+        lens: 'read',
+        topic,
+        anchor: null,
+      }),
+    ),
+  );
+  for (const link of links) {
+    expect(link.origin).toBe('http://127.0.0.1:4173');
+    expect(link.pathname).toBe('/ru');
+  }
+});
 
 test('All existing lessons join one book, with sound before notation and pitch spelling before harmony', () => {
   expect(courseProblems(course)).toEqual([]);
@@ -184,8 +210,8 @@ test('Malformed/stale collection links recover to a usable index', () => {
 test('Practice links never substitute a different topic for an unwritten exercise', () => {
   for (const lens of ['read', 'play', 'define'])
     expect(lessonAvailable('sound', lens)).toBe(true);
-  expect(lessonAvailable('sound', 'drill')).toBe(false);
-  expect(lessonAvailable('chords', 'drill')).toBe(false);
+  expect(lessonAvailable('sound', 'drill')).toBe(true);
+  expect(lessonAvailable('chords', 'drill')).toBe(true);
   expect(lessonAvailable('staff', 'drill')).toBe(true);
 });
 

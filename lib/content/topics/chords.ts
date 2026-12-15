@@ -3,21 +3,21 @@ import type { TopicBundle } from '../schema';
 const content: TopicBundle = {
   topic: {
     id: 'chords',
-    version: 1,
+    version: 2,
     scopeId: 'western-notation',
     prerequisites: ['sound', 'enharmonics', 'tempo'],
     locales: ['en', 'ru', 'de'],
     kind: 'concept',
-    module: null,
-    roadmapIds: [],
+    module: 'F08',
+    roadmapIds: ['039', '040', '041'],
     lessonIds: ['chords'],
     experimentIds: ['chords'],
-    exerciseIds: ['entry-chords'],
+    exerciseIds: ['entry-chords', 'study-chords'],
     conceptIds: ['Chord symbols', 'Triad', 'Voice leading'],
   },
   lesson: {
     id: 'chords',
-    version: 2,
+    version: 3,
     scopeId: 'western-notation',
     prerequisites: [],
     locales: ['en', 'ru', 'de'],
@@ -56,6 +56,13 @@ const content: TopicBundle = {
         de: 'Schichtest du über der Quinte eine weitere Terz, entsteht ein Vierklang, der Septakkord. Der Dominantseptakkord ist ein Durdreiklang mit kleiner Septime: Seine Töne liegen in zwölfstufiger gleichstufiger Stimmung 0, 4, 7 und 10 Halbtöne über dem Grundton (C–E–G–B). Die Bedeutung eines Akkords hängt auch von Kontext, Lage, Rhythmus und Stimmführung ab. Ein einzelner Akkord erklärt noch keinen harmonischen Stil.',
         ruMarkup:
           'Добавьте к трезвучию ещё одну терцию над квинтовым тоном — получится аккорд из четырёх звуков, септаккорд. Малый мажорный септаккорд (такое строение имеет доминантсептаккорд) — это мажорное трезвучие с малой септимой: его звуки отстоят от основного тона на 0, 4, 7 и 10 полутонов в двенадцатиступенной равномерной темперации ([[до]] — [[ми]] — [[соль]] — [[си-бемоль]]). Значение аккорда зависит и от контекста, расположения голосов, ритма и голосоведения. Отдельный аккорд не объясняет гармонический стиль целиком.',
+      },
+      {
+        en: 'The lowest sounding note is the bass. Move C above the other two notes of C–E–G. In E–G–C the bass is E, the third, so this is the first inversion. In G–C–E the fifth is in the bass, giving the second inversion. Stack the notes in thirds again to recover the same root, C.',
+        ru: 'Самый низкий звук — бас. Перенесите до из трезвучия до — ми — соль на октаву вверх. В созвучии ми — соль — до в басу терцовый тон ми. Это первое обращение. В созвучии соль — до — ми в басу квинтовый тон соль. Это второе обращение. Снова расположите звуки по терциям и получите тот же основной тон до.',
+        ruMarkup:
+          'Самый низкий звук — бас. Перенесите [[до]] из трезвучия [[до]] — [[ми]] — [[соль]] на октаву вверх. В созвучии [[ми]] — [[соль]] — [[до]] в басу терцовый тон [[ми]]. Это первое обращение. В созвучии [[соль]] — [[до]] — [[ми]] в басу квинтовый тон [[соль]]. Это второе обращение. Снова расположите звуки по терциям и получите тот же основной тон [[до]].',
+        de: 'Der tiefste klingende Ton ist der Basston. Versetze das C in C–E–G um eine Oktave nach oben. In E–G–C liegt die Terz E im Bass. Das ist die erste Umkehrung. Bei G–C–E liegt die Quinte im Bass, also die zweite Umkehrung. Schichte die Töne wieder in Terzen, um denselben Grundton C zu finden.',
       },
     ],
     guide: {
@@ -161,6 +168,22 @@ const content: TopicBundle = {
   },
   exercises: [
     {
+      id: 'study-chords',
+      version: 1,
+      scopeId: 'western-notation',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'chords',
+      kind: 'study',
+      label: {
+        en: 'Find the root and bass',
+        ru: 'Найдите основной тон и бас',
+        de: 'Finde Grundton und Basston',
+      },
+      sourceIds: ['source-047', 'source-066'],
+    },
+
+    {
       id: 'entry-chords',
       version: 1,
       scopeId: 'western-notation',
@@ -251,6 +274,7 @@ const content: TopicBundle = {
       topicId: 'chords',
       order: 54,
       reference: false,
+      sourceId: 'source-047',
       title: {
         en: 'Triad',
         ru: 'Трезвучие',
@@ -264,13 +288,14 @@ const content: TopicBundle = {
     },
     {
       id: 'Voice leading',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
       topicId: 'chords',
       order: 55,
       reference: false,
+      sourceId: 'source-067',
       title: {
         en: 'Voice leading',
         ru: 'Голосоведение',

@@ -25,6 +25,20 @@ const citation = (id: string) => ({
   url: sources[id].url,
 });
 
+/** Keep the bibliography at the end of each lesson local and usable offline.
+ * Cite sections by record ID. A single book can support several distinct claims. */
+export const lessonSources = Object.fromEntries(
+  contentCatalog.lessons.map((lesson) => {
+    const ids = new Set([lesson.sourceId]);
+    if (lesson.reading) ids.add(lesson.reading.sourceId);
+    for (const exercise of contentCatalog.exercises) {
+      if (exercise.topicId === lesson.topicId)
+        for (const id of exercise.sourceIds) ids.add(id);
+    }
+    return [lesson.id, Array.from(ids, (id) => sources[id])];
+  }),
+);
+
 /** Existing public view models keep their routes, property presence and text. */
 export const lessons = contentCatalog.lessons.map((lesson) => ({
   id: lesson.id,
@@ -69,6 +83,14 @@ export function termView(concept: Concept) {
   };
 }
 export const terms = contentCatalog.concepts.map(termView);
+export const studies = contentCatalog.exercises
+  .filter((exercise) => exercise.kind === 'study')
+  .map(({ topicId, label, sourceIds }) => ({
+    topicId,
+    label,
+    sources: sourceIds.map(citation),
+  }));
+export type StudyTopic = (typeof studies)[number]['topicId'];
 export const notationReferences = contentCatalog.concepts
   .filter((concept) => concept.reference)
   .map(termView);

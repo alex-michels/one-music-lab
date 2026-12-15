@@ -44,11 +44,12 @@ practice without wrapping to an unrelated lesson or claiming mastery.
 
 The same hierarchy appears in **Play**, **Drill** and **Define** through **All
 chapters**. A chapter index opens the selected view of a lesson; a lesson's chapter
-contents marks its current position. Six introductory lessons have no scored
-generator. Their Drill chapter entries explain this and link to their explanation
-and lab. Direct Drill links to those lessons also explain the gap instead of
-silently substituting unrelated notation questions. Mixed practice and the
-unfiltered encyclopedia remain available at their main indexes.
+contents marks its current position. Each lesson opens its own Drill view.
+The [six foundation studies](foundation-practice.md) provide practice on
+sound, tuning, intervals, scales, chords and timbre. The other thirteen lessons
+use the notation rules. The mixed notation session and unfiltered encyclopedia
+remain available at their main indexes. Use the [multilingual search](term-search.md)
+to look up a headword or alias while reading in another language.
 
 Opening a topic's laboratory directly loads its authored tone/notation preset.
 Returning from another view to the same laboratory topic preserves the current

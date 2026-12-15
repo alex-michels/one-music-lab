@@ -37,7 +37,11 @@ test('The topic list is exactly the lessons, in their reading order', () => {
   for (const topic of topics) {
     assert.equal(topicById[topic.id], topic);
     if (topic.order >= 6) assert.match(topic.module, /^(F01|F03|F04|F05|N02)$/);
-    else assert.equal(topic.module, null);
+    else
+      assert.equal(
+        topic.module,
+        ['F01', 'F02', 'F06', 'F15', 'F07', 'F08'][topic.order],
+      );
   }
 });
 
@@ -78,7 +82,7 @@ test('The kind census accounts for every term exactly once', () => {
   const census = { sign: 0, concept: 0, measure: 0, tone: 0 };
   for (const topic of topics)
     census[topic.kind] += termsByTopic[topic.id].length;
-  assert.deepEqual(census, { sign: 45, concept: 52, measure: 37, tone: 7 });
+  assert.deepEqual(census, { sign: 47, concept: 53, measure: 39, tone: 11 });
   assert.equal(
     Object.values(census).reduce((a, b) => a + b, 0),
     terms.length,
@@ -128,14 +132,11 @@ test('The paragraph anchors are the rules of that topic, and nothing else', () =
   );
   for (const rule of RULES)
     assert.ok(paragraphAnchors[ruleTopic[rule]].includes(rule), rule);
-  // Eight of nineteen, and the site says so in words rather than as a ratio.
-  assert.equal(drilledTopics.length, 13);
-  for (const id of TOPIC_IDS)
-    assert.equal(
-      drilledTopics.includes(id),
-      paragraphAnchors[id].length > 0,
-      id,
-    );
+  assert.deepEqual(drilledTopics, TOPIC_IDS);
+  assert.deepEqual(
+    TOPIC_IDS.filter((id) => !paragraphAnchors[id].length),
+    toneBedTopics,
+  );
 });
 
 test('Each topic plays on exactly one bench, and the two sets cover all of them', () => {

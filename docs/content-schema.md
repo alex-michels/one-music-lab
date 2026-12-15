@@ -3,7 +3,7 @@
 The personal learning site remains file-based. No database, account, upload
 flow or deployment is introduced. Canonical learning records live in
 `lib/content/topics/<permanent-topic-id>.ts`: 19 topics, 19 lessons, 19 experiment
-presets, 22 generated exercise rules, five entry diagnostic questions and 141
+presets, 22 generated exercise rules, six topic studies, five entry diagnostic questions and 150
 encyclopedia concepts. `sources.ts` and `assets.ts` in the same directory hold
 shared citations and asset provenance.
 
@@ -19,8 +19,8 @@ executing files supplied by learners. There is no MDX or user-content evaluator.
 | Topic | Kind, permanent module/task assignments, prerequisites | Lessons, experiments, exercises, concepts |
 | Lesson | Localized title, goal/summary, paragraphs, formula, guided walk-through, optional notation reading | Topic, primary source, experiment, reading sources/assets |
 | Experiment | Localized instructions and bounded sound/notation presets | Topic; existing laboratory engine |
-| Exercise | Generated rule label/engine, or diagnostic prompt, choices, answer and feedback | Topic, sources |
-| Concept | Stable identity, localized heading/definition/aliases, display order | Topic, optional primary/further sources, related topics, forward modules |
+| Exercise | Notation rule, topic study or diagnostic prompt with feedback | Topic, sources |
+| Concept | Stable identity, localized heading/definition/aliases, display order | Topic, required primary citation in the graph, optional further sources, related topics, forward modules |
 | Source | Original title/URL, inherited edition/locator, verification limitation, evidence paths | Source-specific context |
 | Asset | Repository path/JSON entry, optional existing description, licenses by constituent part | Context, provenance documents |
 
@@ -115,7 +115,7 @@ The baseline is Git revision
 `7048228e64a88a7eeedbc957b9fa5d9ac815adf8` (merged tasks 537/542).
 `tests/fixtures/content-v1.json` stores SHA-256 fingerprints of resolved public
 views at that revision, with object keys sorted and concept IDs made explicit.
-The regression test compares all 19 lessons, 141 definitions, 44 standalone
+The regression test compares all 19 lessons, 150 definitions, 44 standalone
 references, notation readings/descriptions, source aliases, rules, presets,
 diagnostics and course text. It catches text/markup loss, altered sources,
 reordering and changed presets. For an intentional later educational edit,
@@ -125,22 +125,30 @@ behavioral evidence.
 
 Fingerprints updated since the migration are listed in the fixture's `reviewed`
 array with the date, the fingerprints concerned and the record of the review.
-The first entry is 2026-11-14: lessons, terms, programme, figures, references,
+The earliest recorded review took place on 2026-11-14. Lessons, terms, programme, figures, references,
 rules and diagnostic changed with the corrections in
 [content-review-2026-11.md](content-review-2026-11.md), which gives the count
-of changed, added and removed values per view; source aliases, presets and the
-course are still the fingerprints of the baseline revision.
+of changed, added and removed values per view. The [foundation review](foundation-practice.md)
+records the subsequent changes to lessons, definitions, the programme,
+references and source aliases. Presets and course order remain unchanged.
 
-This migration does not reverify sources or complete gate G. All imported
-Source records explicitly say `inherited-unverified`. Edition/locator values
-come from existing citation titles, with null for missing information. A
-locator inherited from a title still needs claim-level review, particularly
-broad/alphabetical references. Twelve introductory definitions still lack
-individual sources. Some lesson references contain only a URL; the scales
-lesson still points to a table of contents. The schema preserves these visible
-shortcomings without certifying them. Task 531 owns readiness states and
-claim-level gate validation; subject work must resolve evidence gaps before
-completion.
+Imported sources retain `inherited-unverified` until a check is recorded.
+A `checked` source requires a nonblank edition, locator, reviewer,
+ISO calendar date in `checkedOn` and an evidence document. This records the
+claims specified in the document only. All 19 lessons, supplemental readings,
+exercises (including the diagnostic) and the primary citations of 150 concepts
+must point to checked records. The version 1 parser still reads an older
+concept without a citation so the graph validator can identify it by name
+and report the missing primary source. The build rejects this case.
+An inherited source may provide additional context. The historical Wolf
+reference 042 has an edition and page but was not rechecked against a copy.
+The [source review](foundation-practice.md) explains the limits of these checks.
+Full gate validation and publication states belong to task 531.
+
+The `study` exercise uses `study-<topicId>` and checked sources. Register it
+in the topic and `lib/foundation-study.ts`. Keep the notation ledger and the
+diagnostic separate. Validate unique choices and feedback in all three languages
+and test the learning path in the lesson and its direct practice route.
 
 Original educational text retains CC BY 4.0 and original code Apache-2.0.
 Notation SVGs combine original compositions with Leipzig font outlines: asset

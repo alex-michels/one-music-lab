@@ -216,7 +216,7 @@ const content: TopicBundle = {
     },
     {
       id: 'Fortepiano (fp)',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -233,7 +233,7 @@ const content: TopicBundle = {
         ru: 'Сильное начало звука с немедленным тихим продолжением; здесь это исполнительское указание, а не название инструмента.',
         de: 'Kräftiger Beginn mit unmittelbar leiser Fortsetzung; hier eine Vortragsangabe, nicht der Instrumentenname.',
       },
-      sourceId: 'source-012',
+      sourceId: 'source-032',
     },
     {
       id: 'Character: line and expression',

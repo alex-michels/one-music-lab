@@ -71,8 +71,18 @@ export function contentProblems(input: unknown): string[] {
         );
     }
   }
+  // A legacy citation may be kept as additional context. Do not rely on it
+  // to teach the primary lesson, define a term or judge an answer.
+  const primarySource = (id: string, at: string) => {
+    ref('sources', id, at);
+    if (
+      catalog.sources.find((source) => source.id === id)?.verification ===
+      'inherited-unverified'
+    )
+      problems.push(`${at}: unchecked source ${id}`);
+  };
   for (const lesson of catalog.lessons) {
-    ref('sources', lesson.sourceId, `lessons.${lesson.id}.sourceId`);
+    primarySource(lesson.sourceId, `lessons.${lesson.id}.sourceId`);
     ref(
       'experiments',
       lesson.experimentId,
@@ -86,8 +96,7 @@ export function contentProblems(input: unknown): string[] {
         `lessons.${lesson.id}: experiment belongs to another topic`,
       );
     if (lesson.reading) {
-      ref(
-        'sources',
+      primarySource(
         lesson.reading.sourceId,
         `lessons.${lesson.id}.reading.sourceId`,
       );
@@ -98,7 +107,13 @@ export function contentProblems(input: unknown): string[] {
   const diagnosticOrders = new Set<number>();
   for (const exercise of catalog.exercises) {
     for (const id of exercise.sourceIds)
-      ref('sources', id, `exercises.${exercise.id}.sourceIds`);
+      primarySource(id, `exercises.${exercise.id}.sourceIds`);
+    if (exercise.kind === 'study') {
+      if (exercise.id !== `study-${exercise.topicId}`)
+        problems.push(
+          `exercises.${exercise.id}: expected study-${exercise.topicId}`,
+        );
+    }
     if (exercise.kind === 'diagnostic') {
       if (diagnosticOrders.has(exercise.order))
         problems.push(`exercises.${exercise.id}: duplicate diagnostic order`);
@@ -117,8 +132,9 @@ export function contentProblems(input: unknown): string[] {
     if (orders.has(concept.order))
       problems.push(`concepts.${concept.id}: duplicate order ${concept.order}`);
     orders.add(concept.order);
-    if (concept.sourceId !== undefined)
-      ref('sources', concept.sourceId, `concepts.${concept.id}.sourceId`);
+    if (concept.sourceId === undefined)
+      problems.push(`concepts.${concept.id}: missing primary source`);
+    else primarySource(concept.sourceId, `concepts.${concept.id}.sourceId`);
     for (const id of concept.furtherSourceIds ?? [])
       ref('sources', id, `concepts.${concept.id}.furtherSourceIds`);
     for (const id of concept.relatedTopics ?? [])

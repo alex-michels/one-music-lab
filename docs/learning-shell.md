@@ -58,10 +58,15 @@ four views (sidebar nouns and rail verbs); confirmation and feedback wording of
 import and reset; the glossary's kind labels, topic chips and keyboard path;
 the drill's lost question on a language change, its repeated seeds and the
 correction shown after a wrong staff placement; touch-target sizes and phone
-padding in the Sound lab; the oscilloscope's time scale; nested figures and
+padding in the Sound lab; nested figures and
 empty captions in notation readings; forced-colors support; the breakpoint set
 of the two laboratories; and the order and length of the tuning, intervals,
 scales and chords chapter.
+
+The [signal display guide](signal-display.md) documents the subsequent timing
+and scale changes. The [foundation studies](foundation-practice.md) now give
+each of the six formerly unscored lessons a practice route. The
+[search guide](term-search.md) explains lookup across languages.
 
 ## Using it
 
@@ -274,5 +279,12 @@ phone navigation sheet, the pending shell and the oscilloscope canvas.
 What these do not show: print output and the oscilloscope's cost per frame were
 checked by reading the rules and the canvas size, not by a printed page or a
 performance trace; no screen reader or physical phone was used.
+
+The **Further reading** disclosure at the end of each lesson lists its own
+edition and section and the sections used for its supplementary reading and
+questions. Citations stay in their original language and have an explicit
+language attribute. Expanding the list is local. Only following an external
+link opens a publication. The [learner journey](local-browser-checks.md)
+exercises the disclosure with a keyboard on narrow screens.
 
 Results of the local run are recorded in the pull request.

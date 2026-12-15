@@ -41,10 +41,8 @@ test('Content retains the thirteen lessons and assigns dotted/tied rhythm to per
     expect(lessons.filter((lesson) => lesson.id === id)).toHaveLength(1);
 });
 
-test('Standalone notation references expose sources for their own subject without changing legacy sound entries', () => {
-  for (const term of terms.filter((entry) =>
-    Object.hasOwn(notationProgramme, entry.lesson),
-  )) {
+test('Every notation and sound article exposes a source for its subject', () => {
+  for (const term of terms) {
     expect(term.source?.title, term.title.en).toBeTruthy();
     expect(new URL(term.source.url).protocol).toBe('https:');
   }
@@ -53,13 +51,10 @@ test('Standalone notation references expose sources for their own subject withou
   expect(reference('Stem').source.url).toContain('inside-the-staff#stems');
   expect(reference('Slur').source.url).toContain('expressive-marks-as-curves');
   expect(reference('Middle C').source.url).toContain('unsw.edu.au');
-  const legacy = terms.filter(
-    (term) =>
-      !Object.hasOwn(notationProgramme, term.lesson) &&
-      term.title.en !== 'Chord symbols',
-  );
-  expect(legacy).toHaveLength(12);
-  expect(legacy.every((term) => !('source' in term))).toBe(true);
+  expect(reference('Scale').source.url).toContain('TheMajorScale.html');
+  expect(reference('Cent').source.url).toContain('jw/notes.html');
+  expect(reference('Voice leading').source.url).toContain('VoiceLeading.html');
+  expect(reference('Just intonation').source.url).toContain('about5limit');
 });
 
 test('Aliases retain duration equivalence and culturally qualified ornament lookup without replacing term identities', () => {

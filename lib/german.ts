@@ -441,7 +441,7 @@ export const german = {
   'That is what the same place would mean in another clef. The clef at the start decides which pitch each line and space carries.':
     'So läse sich dieselbe Stelle in einem anderen Schlüssel. Der Schlüssel am Anfang bestimmt, welcher Ton auf jeder Linie und in jedem Zwischenraum steht.',
   'The note to name': 'Der zu benennende Ton',
-  'Search a term…': 'Begriff suchen …',
+  'Term in EN, RU or DE': 'Begriff auf DE, EN oder RU',
   'Compare the clef, position and accidental with the correct note.':
     'Vergleiche Schlüssel, Position und Versetzungszeichen mit dem richtigen Ton.',
   // The four lenses and the shell around them (roadmap step 7).

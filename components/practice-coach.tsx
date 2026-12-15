@@ -42,7 +42,9 @@ export function PracticeHints({
       )}
       <ol aria-live="polite">
         {hints.slice(0, shown).map((hint, index) => (
-          <li key={index}>{hint[lang]}</li>
+          <li key={index}>
+            <NoteText text={hint} lang={lang} />
+          </li>
         ))}
       </ol>
     </div>

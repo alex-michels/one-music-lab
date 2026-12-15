@@ -147,7 +147,7 @@ test('German persists, updates metadata and all navigation, uses H on the keyboa
 test('All six German lessons include translated prose, experiments and formulas, and the glossary searches German', async () => {
   await page.viewport(1280, 900);
   const lessonCases = [
-    ['sound', 'Schall & Frequenz', 'Druckänderungen'],
+    ['sound', 'Schall & Frequenz', 'Luftdruckänderungen'],
     ['tuning', 'Ein Bezugston für ein ganzes System', 'eingestrichene a'],
     ['intervals', 'Der Abstand zwischen Tönen', 'Stammtonstufen'],
     ['timbre', 'Eine Tonhöhe, viele Klangfarben', 'harmonische Teiltöne'],

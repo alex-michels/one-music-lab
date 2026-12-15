@@ -17,7 +17,8 @@ import {
   LessonNavigation,
 } from './course-navigation';
 import { notationForwardLinks } from '@/lib/notation-programme';
-import { termAnchor, termSearchText } from '@/lib/topics';
+import { termAnchor } from '@/lib/topics';
+import { termSearch } from '@/lib/term-search';
 import { translator, type Translate } from '@/lib/i18n';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -34,7 +35,12 @@ import {
   X,
 } from 'lucide-react';
 import { exerciseExplanations, lessons, terms } from '@/lib/learning';
-import { lessonGuides } from '@/lib/content/adapters';
+import { lessonGuides, lessonSources, studies } from '@/lib/content/adapters';
+import { FoundationStudy } from './foundation-study';
+import { FirstSound } from './first-sound';
+import { MetreLab } from './metre-lab';
+import { KeyboardFoundations } from './keyboard-foundations';
+import { lessonAvailable } from '@/lib/course';
 import {
   TOPIC_IDS,
   TOPIC_KINDS,
@@ -67,6 +73,7 @@ import { NotationReading } from './notation-reading';
 import { NoteText } from './note-text';
 import { AnswerMark } from './answer-mark';
 import { LessonListen } from './lesson-listen';
+import { BeatTuning } from './beat-tuning';
 import type { ListenPlan } from '@/lib/lesson-listening';
 import type { Wave } from '@/lib/music';
 type Lang = import('@/lib/client-store').Lang;
@@ -314,6 +321,7 @@ export function Theory({
   if (lesson) {
     // Every lesson has a walk-through: the content schema requires one.
     const guide = lessonGuides[lesson.id as TopicId];
+    const study = studies.find((entry) => entry.topicId === lesson.id);
     return (
       <article className="lens-read lesson-article">
         <LessonConnections topic={lesson.id as TopicId} lang={lang} />
@@ -368,6 +376,8 @@ export function Theory({
           <NoteText text={lesson.formula} lang={lang} />
         </div>
         <NotationReading topic={lesson.id} lang={lang} />
+        {lesson.id === 'sound' && <FirstSound lang={lang} />}
+        {lesson.id === 'durations' && <MetreLab lang={lang} />}
         {/* Hearing comes before the question: the reader meets the sound the
             text describes, then is asked about it. On a wide page this card
             stays beside the text for the whole lesson. */}
@@ -421,12 +431,26 @@ export function Theory({
           </p>
         </aside>
         {/* Explain, show and sound the musical example before asking the reader to apply it. */}
-        <InlineExercise
-          key={`${lesson.id}-${anchor ?? ''}-${lang}`}
-          lang={lang}
-          topic={lesson.id}
-          anchor={anchor}
-        />
+        {lesson.id === 'note-names' && (
+          <KeyboardFoundations
+            lang={lang}
+            listen={listen}
+            stopSound={stopSound}
+          />
+        )}
+        {lesson.id === 'tuning' && (
+          <BeatTuning lang={lang} listen={listen} stopSound={stopSound} />
+        )}
+        {study ? (
+          <FoundationStudy key={lesson.id} study={study} lang={lang} inline />
+        ) : (
+          <InlineExercise
+            key={`${lesson.id}-${anchor ?? ''}-${lang}`}
+            lang={lang}
+            topic={lesson.id}
+            anchor={anchor}
+          />
+        )}
         {/* What to carry into the next lesson, in the lesson's own words. */}
         <section className="lesson-takeaways">
           <h2>{guideLabels.takeaways[lang]}</h2>
@@ -438,15 +462,27 @@ export function Theory({
             ))}
           </ul>
         </section>
-        <a
-          className="source-link"
-          href={lesson.source}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t('Further reading', 'Для дальнейшего чтения')}
-          <ArrowUpRight size={15} />
-        </a>
+        <details className="lesson-sources">
+          <summary>{t('Further reading', 'Для дальнейшего чтения')}</summary>
+          <ul>
+            {lessonSources[lesson.id].map((source) => (
+              <li key={source.id} lang={source.locales[0]}>
+                <a
+                  className="source-link"
+                  href={source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {source.title}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                <p>
+                  {source.edition} · {source.locator}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
         {/* The reader's own marker belongs at the end of the lesson it marks. */}
         <LessonProgress topic={lesson.id as TopicId} lang={lang} />
         <LessonNavigation topic={lesson.id as TopicId} lang={lang} />
@@ -509,7 +545,7 @@ export function Encyclopedia({
       : null,
   );
   const [opened, setOpened] = useState<string | null>(
-    () => terms.find((term) => termAnchor(term) === anchor)?.title.en ?? null,
+    () => terms.find((term) => termAnchor(term) === anchor)?.id ?? null,
   );
   const entryRef = useRef<HTMLElement>(null);
   // The index opens alphabetically, which is what a reference is for.
@@ -542,11 +578,12 @@ export function Encyclopedia({
   const offeredTopics = TOPIC_IDS.filter(
     (id) => kind === null || topicById[id].kind === kind,
   );
+  const search = termSearch(query, lang);
   const matching = terms.filter(
     (term) =>
       (kind === null || kindOf(term) === kind) &&
       (topic === null || term.lesson === topic) &&
-      termSearchText(term, lang).includes(query.toLowerCase()),
+      search.matches(term),
   );
   /*
    * Alphabetical in the reader's own alphabet: a collator for the language
@@ -568,7 +605,9 @@ export function Encyclopedia({
     return ascending ? value : -value;
   });
   const entry =
-    filtered.find((term) => term.title.en === opened) ?? filtered[0];
+    filtered.find((term) => term.id === opened) ??
+    filtered.find(search.exact) ??
+    filtered[0];
   const filtering = kind !== null || topic !== null;
 
   const sortColumn = (key: SortBy, label: string) => {
@@ -654,9 +693,12 @@ export function Encyclopedia({
             <Search size={17} />
             <input
               aria-label={t('Search musical terms', 'Найти музыкальный термин')}
-              placeholder={t('Search a term…', 'Найти термин…')}
+              placeholder={t('Term in EN, RU or DE', 'Термин на RU, EN или DE')}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setOpened(null);
+                setQuery(event.target.value);
+              }}
             />
             {/* A count of what this view matches, not a count of what the site
                 has: the one place that names the site's scope is elsewhere. */}
@@ -673,13 +715,13 @@ export function Encyclopedia({
           </fieldset>
           <ul role="list">
             {filtered.map((term) => (
-              <li key={term.title.en}>
+              <li key={term.id}>
                 <button
                   type="button"
                   className={term === entry ? 'term-row selected' : 'term-row'}
                   aria-pressed={term === entry}
                   onClick={() => {
-                    setOpened(term.title.en);
+                    setOpened(term.id);
                     // On a narrow page the entry is below the list. Bring it
                     // into view once it has rendered; beside the list it is
                     // already visible and nothing moves.
@@ -843,7 +885,7 @@ export function Encyclopedia({
                 )[lang]
               }
             </a>
-            {paragraphAnchors[entry.lesson as TopicId].length > 0 && (
+            {lessonAvailable(entry.lesson as TopicId, 'drill') && (
               <a
                 className="text-button"
                 href={hashOf({
@@ -940,6 +982,9 @@ export function Practice({
   lang: Lang;
   topic: string | null;
 }) {
+  const study = studies.find((entry) => entry.topicId === topic);
+  if (study)
+    return <FoundationStudy key={study.topicId} study={study} lang={lang} />;
   if (
     topic &&
     Object.hasOwn(paragraphAnchors, topic) &&

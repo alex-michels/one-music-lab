@@ -94,6 +94,24 @@ test('Stopping during AudioContext resume cancels pending start', async () => {
   assert.equal(audio.context.oscillators.length, 0);
   audio.dispose();
 });
+test('Unison tones share an onset, gain and phase even if the audio clock advances between voices', async () => {
+  const audio = new AudioEngine();
+  const context = audio.context;
+  const create = context.createOscillator.bind(context);
+  context.createOscillator = () => {
+    context.currentTime += 128 / context.sampleRate;
+    return create();
+  };
+  await audio.preview([440.5, 440.5], 'sine', 0.18, 4, 0);
+  const [first, second] = context.oscillators;
+  assert.equal(first.frequency.value, 440.5);
+  assert.equal(second.frequency.value, 440.5);
+  assert.deepEqual(first.started, [10.01]);
+  assert.deepEqual(second.started, first.started);
+  assert.deepEqual(second.stopped, first.stopped);
+  assert.deepEqual(context.gains[1].gain.events, context.gains[2].gain.events);
+  audio.dispose();
+});
 test('Sequential preview schedules notes with explicit spacing and silence stops all', async () => {
   const audio = new AudioEngine();
   await audio.preview([440, 550, 660], 'sine', 0.18, 0.6, 0.75);

@@ -87,16 +87,15 @@ export class AudioEngine {
     await this.context.resume();
     if (generation !== this.generation) return;
     this.stopVoices();
-    this.master.gain.setTargetAtTime(
-      volume * 0.35,
-      this.context.currentTime,
-      0.02,
-    );
+    // Sample the clock once. It may advance between two createOscillator calls,
+    // shifting the relative phase of a unison or the timing of a sequence.
+    const now = this.context.currentTime;
+    this.master.gain.setTargetAtTime(volume * 0.35, now, 0.02);
     frequencies.forEach((frequency, i) => {
       if (frequency < 20 || frequency >= this.context.sampleRate / 2) return;
       const osc = this.context.createOscillator(),
         gain = this.context.createGain(),
-        start = this.context.currentTime + 0.01 + i * spacing;
+        start = now + 0.01 + i * spacing;
       osc.type = wave;
       osc.frequency.value = frequency;
       const level = spacing ? 1 : 1 / frequencies.length;

@@ -19,7 +19,7 @@ import { TOPIC_IDS, type TopicId } from './content/ids';
 export { TOPIC_IDS };
 export type { TopicId };
 export { ruleTopic, ruleLabels, ruleKind } from './content/adapters';
-import { ruleTopic } from './content/adapters';
+import { ruleTopic, studies } from './content/adapters';
 import { lessons, terms } from './learning';
 import { RULES, type Rule } from './exercises';
 import { notationLessonPresets } from './notation-experiments';
@@ -101,7 +101,7 @@ export const termsByTopic: Record<TopicId, readonly Term[]> = byTopic((id) =>
  * The rules a topic's prose has to anchor, so the trainer can link to the
  * sentence that teaches a rule rather than to the top of a lesson. The read
  * lens renders each of these as an id on the paragraph that states it.
- * A topic with no rules simply has no drill.
+ * The separate foundation studies have no notation rule or ledger row.
  */
 export const paragraphAnchors: Record<TopicId, readonly Rule[]> = byTopic(
   (id) => RULES.filter((rule) => ruleTopic[rule] === id),
@@ -109,7 +109,9 @@ export const paragraphAnchors: Record<TopicId, readonly Rule[]> = byTopic(
 
 /** The topics a drill can be built for at all. */
 export const drilledTopics: readonly TopicId[] = TOPIC_IDS.filter(
-  (id) => paragraphAnchors[id].length > 0,
+  (id) =>
+    paragraphAnchors[id].length > 0 ||
+    studies.some((study) => study.topicId === id),
 );
 
 /**

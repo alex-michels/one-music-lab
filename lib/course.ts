@@ -1,5 +1,5 @@
 import { localizedText as text, type LocalText } from './i18n';
-import { TOPIC_IDS, paragraphAnchors, type TopicId } from './topics';
+import { TOPIC_IDS, drilledTopics, type TopicId } from './topics';
 import type { Lens, Route } from './client-store';
 
 export type Chapter = {
@@ -270,7 +270,7 @@ export function chaptersFor(
 }
 
 export function lessonAvailable(topic: TopicId, lens: Lens): boolean {
-  return lens !== 'drill' || paragraphAnchors[topic].length > 0;
+  return lens !== 'drill' || drilledTopics.includes(topic);
 }
 
 /** Used by authoring validation as well as unit tests, including unimported new lessons. */

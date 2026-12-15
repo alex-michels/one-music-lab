@@ -51,11 +51,14 @@ lesson, lab, practice and reference views retain their shared topic context.
   titles are retained so existing term slugs do not change.
 - The pre-expansion audit counted **118 reference rows: 12 legacy
   non-notation rows plus 106 notation rows** (85 in `learning.ts`, 21 in
-  `notationReferences`). The expanded content has **141 rows: the same 12
+  `notationReferences`). At acceptance the expanded content had **141 rows: the same 12
   legacy rows, the same 85 notation rows and 44 programme references**.
   One programme reference, “Chord symbols”, belongs to the existing
   `chords` topic. Counts are rows, not distinct concepts or evidence of
   readiness; “Natural note” and “Letter name”, for example, overlap.
+  The [subsequent introductory review](foundation-practice.md) added nine
+  entries and supplied citations for all twelve legacy definitions. There are
+  now 150 entries in the shared index.
 - All 85 previously source-less notation rows now receive a subject source;
   headword overrides distinguish rests, stems, beams, curves, keyboard
   systems and the conditional middle-C frequency. A source link is a

@@ -1,18 +1,29 @@
 {
   "base": "7048228e64a88a7eeedbc957b9fa5d9ac815adf8",
   "digests": {
-    "lessons": "e25db2c76bd648c4527e86516bd59367e029a585bc8290de2758cbe83224fee3",
-    "terms": "e0fe72e7ba669950c2dab2f6ae5b17c0f4e0a2c3f31f5f44444bae99d3cdad09",
-    "programme": "0d7659f8d2cc2292cd9b7b2d173dc0fffa1543dbad889564d50e6650fd8ccfab",
+    "lessons": "7b9644741c122eafd7b865a28b0b91e48936462af9bc756b7d7515855205c4e8",
+    "terms": "f5ae5b5233aa9c8f61cd0d3d2f79eab3ceb0790d10b2d838f56c81680ff4dd4d",
+    "programme": "5c712ace8cdc2f2d949afa3f307061ee0e416abcd0e109b59ec5261da915cedc",
     "figures": "b05324d7cd5e648347e05c4bb4adc9e7c3e89e5e5777d5ebe642fd1ff057cbfe",
-    "references": "17d605872aa1f692fcb75665614610b6fe54dd3a63a383cac40452b2e8eeb922",
-    "sourceAliases": "fe700764251b09b9f901b4859bcf57e2a5c4c7adecc86b5eaf0e3f0275b7057e",
+    "references": "88c04b8ed118c72a42380cfde90a097614a1d6d09d21e28ff6685976c30922e6",
+    "sourceAliases": "43f62459da8355ec3e7cfe1e90e5283ae1c7bc35b2eb0f3eb4bbfff8117a1f16",
     "rules": "dd89271646a81c71a799257ddead03470eca26af040c0d8446d3f22937f9ea27",
     "presets": "f1582da99779e4857255686a2ccabfd12199600d4ea406429a147d6e4d924053",
     "diagnostic": "b8697bcf95564a43ddb9c2b7d71844112109194917fe6d0dc0bbf5956fa5f6d0",
     "course": "ad83e35a3e179efdaa297d447f9aa0a224bf67c12b3dd570277f58c3a980b01a"
   },
   "reviewed": [
+    {
+      "date": "2026-12-15",
+      "record": "docs/foundation-practice.md",
+      "fingerprints": [
+        "lessons",
+        "terms",
+        "programme",
+        "references",
+        "sourceAliases"
+      ]
+    },
     {
       "date": "2026-11-14",
       "record": "docs/content-review-2026-11.md",

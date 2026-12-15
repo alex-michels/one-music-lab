@@ -34,6 +34,11 @@ export const unchangedCopies = importedCopies
 export const authoredProductionCode = [
   'app/**/*.{ts,tsx}',
   'components/learning.tsx',
+  'components/first-sound.tsx',
+  'components/beat-tuning.tsx',
+  'components/metre-lab.tsx',
+  'components/keyboard-foundations.tsx',
+  'components/foundation-study.tsx',
   'components/local-data.tsx',
   'components/practice-coach.tsx',
   'components/course-navigation.tsx',

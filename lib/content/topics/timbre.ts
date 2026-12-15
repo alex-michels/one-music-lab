@@ -3,16 +3,16 @@ import type { TopicBundle } from '../schema';
 const content: TopicBundle = {
   topic: {
     id: 'timbre',
-    version: 1,
+    version: 2,
     scopeId: 'acoustics',
     prerequisites: ['sound', 'tempo', 'chords'],
     locales: ['en', 'ru', 'de'],
     kind: 'tone',
-    module: null,
-    roadmapIds: [],
+    module: 'F15',
+    roadmapIds: ['080', '081'],
     lessonIds: ['timbre'],
     experimentIds: ['timbre'],
-    exerciseIds: ['entry-timbre'],
+    exerciseIds: ['entry-timbre', 'study-timbre'],
     conceptIds: ['Harmonic', 'Timbre'],
   },
   lesson: {
@@ -147,6 +147,22 @@ const content: TopicBundle = {
   },
   exercises: [
     {
+      id: 'study-timbre',
+      version: 1,
+      scopeId: 'acoustics',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'timbre',
+      kind: 'study',
+      label: {
+        en: 'Read a harmonic spectrum',
+        ru: 'Прочитайте гармонический спектр',
+        de: 'Lies ein harmonisches Spektrum',
+      },
+      sourceIds: ['source-068', 'source-043'],
+    },
+
+    {
       id: 'entry-timbre',
       version: 2,
       scopeId: 'acoustics',
@@ -208,13 +224,14 @@ const content: TopicBundle = {
   concepts: [
     {
       id: 'Harmonic',
-      version: 1,
+      version: 2,
       scopeId: 'acoustics',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
       topicId: 'timbre',
       order: 51,
       reference: false,
+      sourceId: 'source-068',
       title: {
         en: 'Harmonic',
         ru: 'Гармоника',
@@ -228,13 +245,14 @@ const content: TopicBundle = {
     },
     {
       id: 'Timbre',
-      version: 1,
+      version: 2,
       scopeId: 'acoustics',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
       topicId: 'timbre',
       order: 52,
       reference: false,
+      sourceId: 'source-043',
       title: {
         en: 'Timbre',
         ru: 'Тембр',

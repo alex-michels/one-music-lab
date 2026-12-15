@@ -70,9 +70,11 @@ test('All four indexes use the same complete teaching order, with honest practic
         );
       if (lens === 'drill') {
         expect(container.querySelectorAll('.course-unavailable')).toHaveLength(
-          6,
+          0,
         );
-        expect(links[0].hash).toBe(`#/${lang}/t/sound/read`);
+        expect(links.map((link) => link.hash)).toEqual(
+          readingOrder.map((id) => `#/${lang}/t/${id}/drill`),
+        );
       }
       expect(
         container.querySelectorAll('.chapter-prerequisites a').length,
@@ -147,7 +149,7 @@ test('Topic context and available chapter links follow the selected view', async
     ).toContain('1 / 2');
     expect(
       container.querySelector('.chapter-contents [aria-current="page"]').hash,
-    ).toBe(`#/de/t/sound/${lens === 'drill' ? 'read' : lens}`);
+    ).toBe(`#/de/t/sound/${lens}`);
     await mount(CourseNavigation, { route: route(lens) });
     expect(container.querySelector('.course-browse') !== null).toBe(
       lens !== 'read',
@@ -175,13 +177,21 @@ test('Topic context and available chapter links follow the selected view', async
   }
 });
 
-test('A direct drill URL for an unscored topic explains the gap and returns to its own experiment', async () => {
+test('A direct chord drill asks about the bass and returns to the same topic in all views', async () => {
   for (const lang of ['en', 'ru', 'de']) {
     await mount(Practice, { lang, topic: 'chords' });
-    expect(container.querySelector('.drill-question')).toBeNull();
     expect(
-      [...container.querySelectorAll('a')].map((link) => link.hash),
-    ).toEqual([`#/${lang}/t/chords/play`, `#/${lang}/t/chords/read`]);
+      container
+        .querySelector('.foundation-study .exercise-prompt')
+        .textContent.toLowerCase(),
+    ).toContain(lang === 'ru' ? 'бас' : 'bass');
+    expect(
+      [...container.querySelectorAll('.study-links a')].map(
+        (link) => link.hash,
+      ),
+    ).toEqual(
+      ['read', 'play', 'define'].map((lens) => `#/${lang}/t/chords/${lens}`),
+    );
   }
 });
 

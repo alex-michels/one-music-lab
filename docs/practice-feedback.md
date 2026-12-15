@@ -112,6 +112,7 @@ static build and HTTP/artifact checks. Full-denominator results and any remainin
 coverage gaps are recorded in the PR; no files or branches are excluded to obtain
 a percentage. This product task extends feedback around existing lessons and
 labs, not completion of additional curriculum topics. Reviewable build artifacts
-are for private use; merge does not authorize public deployment. Acceptance of
-539 remains in ROADMAP after owner review. Accepted task 538 is recorded there
-following merged PR 42.
+are for private use. The implementation was merged in
+[PR 43](https://github.com/alex-michels/one-music-lab/pull/43). See
+[task 539](engineering.md#task-539) for the revision and the boundary with
+the additional unrecorded foundation studies.

@@ -33,6 +33,7 @@ import type { ListenPlan } from '@/lib/lesson-listening';
 import { lessonReadAt } from '@/lib/course-progress';
 import { collectionTitle, courseAddresses } from '@/lib/course';
 import { PlayLens } from '@/components/play-lens';
+import type { ScopeSignal } from '@/lib/signal-display';
 import type { ExperimentSnapshot } from '@/components/experiments';
 import {
   initialNotesLabState,
@@ -248,10 +249,7 @@ function SubjectLine({
     drill: t('Drill', 'Упражнение'),
     define: t('Define', 'Определения'),
   };
-  // Every lens is scoped now except that a subject only has a drill if the
-  // generator can ask about it: thirteen of the nineteen topics have a rule, and
-  // for the other six the rail says so rather than opening a drill that
-  // would have to invent a question.
+  // Both generated notation rules and topic-specific studies support direct practice.
   const shows = (lens: Lens) =>
     route.topic === null ||
     lens === 'read' ||
@@ -483,7 +481,8 @@ function HomeSession({
   const [tuning, setTuning] = useState<Tuning>(initial.lab.tuning);
   const [wave, setWave] = useState<Wave>(initial.lab.wave);
   const [volume, setVolume] = useState(initial.lab.volume);
-  const [playing, setPlaying] = useState(false);
+  const [signal, setSignal] = useState<ScopeSignal | null>(null);
+  const playing = signal !== null;
   const [octave, setOctave] = useState(initial.lab.octave);
   const [error, setError] = useState<LocalText | null>(null);
   // Returning from theory/practice/reference keeps the current experiment.
@@ -594,7 +593,7 @@ function HomeSession({
   function go(next: Route) {
     moved.current = true;
     audio.current?.stopAll();
-    setPlaying(false);
+    setSignal(null);
     setError(null);
     routeStore.set(next);
     const hash = hashOf(next);
@@ -617,10 +616,19 @@ function HomeSession({
       setError(null);
       if (playing) {
         audio.current?.stopAll();
-        setPlaying(false);
+        setSignal(null);
       } else {
-        const started = await engine().start(frequency, wave, volume / 100);
-        if (started) setPlaying(true);
+        const source = engine();
+        // Establish the display window before starting a sustained tone.
+        // A failed analyser read must not leave an unreported tone running.
+        const count = source.samples().length;
+        const started = await source.start(frequency, wave, volume / 100);
+        if (started)
+          setSignal({
+            sampleRate: source.context.sampleRate,
+            count,
+            read: () => source.samples(),
+          });
       }
     } catch {
       setError(
@@ -637,7 +645,7 @@ function HomeSession({
     shape = wave,
   ) {
     audio.current?.stopAll();
-    setPlaying(false);
+    setSignal(null);
     setError(null);
     try {
       await engine().preview(
@@ -667,7 +675,7 @@ function HomeSession({
    */
   async function playLessonExample(plan: ListenPlan) {
     audio.current?.stopAll();
-    setPlaying(false);
+    setSignal(null);
     setError(null);
     await engine().preview(
       plan.frequencies,
@@ -692,17 +700,9 @@ function HomeSession({
       setExporting(false);
     }
   }
-  /**
-   * The live signal, handed to the scope as a function rather than as data: the
-   * analyser's buffer is written in place sixty times a second, so passing the
-   * array itself would hand the lens a value React sees as unchanged.
-   */
-  function readSamples() {
-    return audio.current?.samples() ?? null;
-  }
   function stopSound() {
     audio.current?.stopAll();
-    setPlaying(false);
+    setSignal(null);
   }
   function changeLabTab(tab: 'tone' | 'notes') {
     stopSound();
@@ -854,7 +854,7 @@ function HomeSession({
     const reread = () => {
       moved.current = true;
       audio.current?.stopAll();
-      setPlaying(false);
+      setSignal(null);
       setError(null);
       const next = routeFromHash(window.location.hash, {
         lang,
@@ -909,7 +909,7 @@ function HomeSession({
   useEffect(() => {
     const silence = () => {
       audio.current?.stopAll();
-      setPlaying(false);
+      setSignal(null);
     };
     const hidden = () => {
       if (document.hidden) silence();
@@ -926,7 +926,7 @@ function HomeSession({
   const onKeydown = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       audio.current?.stopAll();
-      setPlaying(false);
+      setSignal(null);
       return;
     }
     if (
@@ -1009,7 +1009,7 @@ function HomeSession({
     audio.current?.stopAll();
     const labRoute = routeForPage('lab', lang);
     flushSync(() => {
-      setPlaying(false);
+      setSignal(null);
       routeStore.set(labRoute);
       const ref = values.reference ?? reference;
       const tune = (values.tuning ?? tuning) as Tuning;
@@ -1032,7 +1032,7 @@ function HomeSession({
   });
   const stopLab = useEffectEvent(() => {
     audio.current?.stopAll();
-    flushSync(() => setPlaying(false));
+    flushSync(() => setSignal(null));
   });
   useEffect(
     () =>
@@ -1224,9 +1224,8 @@ function HomeSession({
                 waveNames={waveNames}
                 volume={volume}
                 setVolume={setVolume}
-                playing={playing}
+                signal={signal}
                 toggle={toggle}
-                samples={readSamples}
                 reference={reference}
                 referenceLabel={referenceLabel}
                 changeReference={changeReference}
