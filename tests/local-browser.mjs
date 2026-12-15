@@ -330,7 +330,7 @@ void test('All lessons open in each of the four views in all three languages', a
       .evaluateAll((links) =>
         links.map((link) => ({ hash: link.hash, title: link.textContent })),
       );
-    assert.equal(lessons.length, 46);
+    assert.equal(lessons.length, 50);
     assert.equal(new Set(lessons.map(({ hash }) => hash)).size, lessons.length);
     for (const { hash, title } of lessons) {
       assert.match(hash, new RegExp(`^#/${lang}/t/[a-z-]+/read$`));

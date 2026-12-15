@@ -64,6 +64,10 @@ test('The topic list is exactly the lessons, in their reading order', () => {
       'modal-center': 'V01',
       collections: 'V02',
       cycles: 'V03',
+      sevenths: 'H01',
+      altered: 'H02',
+      'chord-symbols': 'H03',
+      'figured-bass': 'H04',
     };
     if (Object.hasOwn(guided, topic.id))
       assert.equal(topic.module, guided[topic.id]);
@@ -114,7 +118,7 @@ test('The kind census accounts for every term exactly once', () => {
   const census = { sign: 0, concept: 0, measure: 0, tone: 0 };
   for (const topic of topics)
     census[topic.kind] += termsByTopic[topic.id].length;
-  assert.deepEqual(census, { sign: 59, concept: 280, measure: 41, tone: 115 });
+  assert.deepEqual(census, { sign: 68, concept: 296, measure: 41, tone: 152 });
   assert.equal(
     Object.values(census).reduce((a, b) => a + b, 0),
     terms.length,
@@ -185,8 +189,10 @@ test('Each topic plays on exactly one bench, and the two sets cover all of them'
   assert.deepEqual([...toneBedTopics].sort(alphabetical), [
     'accents',
     'acoustic-modes',
+    'altered',
     'beats',
     'cadences',
+    'chord-symbols',
     'chords',
     'collections',
     'cycles',
@@ -194,6 +200,7 @@ test('Each topic plays on exactly one bench, and the two sets cover all of them'
     'effects',
     'encoding',
     'ensemble',
+    'figured-bass',
     'filters',
     'hearing',
     'intervals',
@@ -207,6 +214,7 @@ test('Each topic plays on exactly one bench, and the two sets cover all of them'
     'sampling',
     'scala',
     'scales',
+    'sevenths',
     'song-form',
     'sound',
     'spatial',

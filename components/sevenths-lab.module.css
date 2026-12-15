@@ -1,0 +1,29 @@
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(6.7rem, 100%), 1fr));
+  gap: var(--sp-2);
+}
+.numbers > div {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  font-variant-numeric: tabular-nums;
+  border: 2px solid transparent;
+  border-radius: var(--r-4);
+  color: var(--c-ink);
+  background: var(--c-surface-sunk);
+}
+.numbers b {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.numbers [data-bass='true'],
+.numbers button[aria-pressed='true'] {
+  border-color: currentColor;
+  background: var(--k-tone-wash);
+  color: var(--c-ink);
+}
+.numbers button[aria-pressed='false'] {
+  text-decoration: line-through;
+}

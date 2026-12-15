@@ -47,6 +47,10 @@ import topic42 from './topics/encoding';
 import topic43 from './topics/modal-center';
 import topic44 from './topics/collections';
 import topic45 from './topics/cycles';
+import topic46 from './topics/sevenths';
+import topic47 from './topics/altered';
+import topic48 from './topics/chord-symbols';
+import topic49 from './topics/figured-bass';
 
 export const bundles = [
   topic0,
@@ -95,10 +99,25 @@ export const bundles = [
   topic43,
   topic44,
   topic45,
+  topic46,
+  topic47,
+  topic48,
+  topic49,
 ];
 export const contentCatalog: ContentCatalog = {
   schemaVersion: 1,
   scopes: [
+    {
+      id: 'chord-structure',
+      tradition:
+        'Tonal harmony and modern chord notation with explicit contrasts of analytical systems',
+      style:
+        'Tertian and other sonorities, figured bass realizations, functional and lead-sheet readings',
+      period:
+        'Historical and contemporary teaching contexts identified in each example',
+      limits:
+        'A chord label is tied to a notation system. It cannot determine a unique arrangement, a historical performance, or harmonic function in isolation.',
+    },
     {
       id: 'pitch-collections',
       tradition:

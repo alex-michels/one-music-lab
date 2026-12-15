@@ -45,6 +45,56 @@ const tick = (ms) =>
   });
 const clock = () =>
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+test('Keyboard auto-repeat cannot mark successive notes. Stopping a silent round preserves the last manual answer.', async () => {
+  await render();
+  clock();
+  await click(slot(3));
+  const hold = action(2, 0);
+  for (const repeat of [false, true]) {
+    const key = new KeyboardEvent('keydown', {
+      key: ' ',
+      code: 'Space',
+      repeat,
+      bubbles: true,
+      cancelable: true,
+    });
+    hold.dispatchEvent(key);
+    expect(key.defaultPrevented).toBe(repeat);
+  }
+  await click(hold);
+  await tick(2100);
+  await click(hold);
+  await click(action(2, 1));
+  await tick(4200);
+  expect(pressed()).toEqual([3]);
+  expect(status()).toBe('');
+  expect(hold.textContent).toBe('Hold one layer');
+});
+test('A rejected audio request after cancellation does not mark the replacement session as failed.', async () => {
+  let rejectOld;
+  const listen = vi
+    .fn()
+    .mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          rejectOld = reject;
+        }),
+    )
+    .mockResolvedValue();
+  await render('en', { listen, stopSound: vi.fn() });
+  clock();
+  await click(action(2, 0));
+  await click(action(2, 1));
+  await click(action(2, 0));
+  await act(async () => {
+    rejectOld(new Error('Interrupted'));
+  });
+  expect(container.textContent).not.toContain('Sound could not start');
+  await tick(2100);
+  expect(container.textContent).toContain('Now tap your layer');
+  await tick(2100);
+  expect(status()).toContain('Missing mark');
+});
 test('Silently build long-last and long-first groupings. Feedback locates the first disagreement, and the hint and answer remain optional.', async () => {
   await page.viewport(320, 840);
   await render('ru');

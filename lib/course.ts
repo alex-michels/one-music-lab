@@ -308,6 +308,51 @@ export const course: readonly CourseSection[] = [
       },
     ],
   },
+  {
+    id: 'harmony',
+    title: text(
+      'Harmony and voice leading',
+      'Гармония и голосоведение',
+      'Harmonie und Stimmführung',
+    ),
+    introduction: text(
+      'Listen to a chord, change its bass and track where the other voices go. Learn to choose a symbol that answers the question you are asking.',
+      'Послушайте аккорд, смените бас и проследите за движением остальных голосов. Научитесь выбирать обозначение в зависимости от вопроса к музыке.',
+      'Höre einen Akkord, ändere den Bass und verfolge die übrigen Stimmen. Wähle je nach Fragestellung eine passende Schreibweise.',
+    ),
+    chapters: [
+      {
+        id: 'chord-members',
+        title: text(
+          'Beyond the triad',
+          'От трезвучия к септаккорду и дальше',
+          'Über den Dreiklang hinaus',
+        ),
+        goal: text(
+          'Distinguish root and bass, find the seventh and test which chord members a player can leave out.',
+          'Различайте основной тон и бас. Найдите септиму и проверьте, какие звуки можно пропустить при исполнении.',
+          'Unterscheide Grundton und Bass, finde die Septime und prüfe, welche Töne du weglassen kannst.',
+        ),
+        prerequisites: ['chords', 'cadences'],
+        lessons: ['sevenths'],
+      },
+      {
+        id: 'harmony-in-context',
+        title: text(
+          'Voice leading and chord symbols',
+          'Движение голосов и запись гармонии',
+          'Stimmführung und Akkordsymbole',
+        ),
+        goal: text(
+          'Follow an altered note to its destination. Compare competing readings of a chord and supply upper voices for a bass.',
+          'Проследите, куда движется альтерированный звук. Сопоставьте разные объяснения одного аккорда и допишите верхние голоса к басу.',
+          'Verfolge einen alterierten Ton bis zum Ziel. Vergleiche verschiedene Deutungen eines Akkords und ergänze Oberstimmen zu einem Bass.',
+        ),
+        prerequisites: ['sevenths', 'cadences'],
+        lessons: ['altered', 'chord-symbols', 'figured-bass'],
+      },
+    ],
+  },
 ];
 
 export const chapters = course.flatMap((section) => section.chapters);
@@ -319,6 +364,26 @@ export const courseAddresses = {
 
 /** Every lesson gets an explicit transition; new topics cannot silently fall outside the book. */
 export const lessonBridges: Record<TopicId, LocalText> = {
+  sevenths: text(
+    'Several layers met at the same instant in the cycle. Return to the triads from your first cadence and add a fourth note. Where does it lead?',
+    'В цикле несколько партий вступали одновременно. Вернитесь к трезвучиям из первой каденции и добавьте четвёртый звук. Куда он поведёт мелодию?',
+    'Im Zyklus trafen mehrere Stimmen zusammen. Kehre zu den Dreiklängen der ersten Kadenz zurück und füge einen vierten Ton hinzu. Wohin führt er?',
+  ),
+  altered: text(
+    'You changed one member of a seventh chord. Now follow it into the next chord. What can its spelling tell you about the path?',
+    'Вы изменяли один из тонов септаккорда. Теперь проследите за ним до следующего аккорда. Какую подсказку даёт написание?',
+    'Du hast einen Ton des Septakkords verändert. Verfolge ihn jetzt bis zum nächsten Akkord. Was verrät die Schreibweise über seinen Weg?',
+  ),
+  'chord-symbols': text(
+    'Compare a chord with two possible destinations. Decide whether to describe its notes, its relation to the key or its function.',
+    'У одного созвучия оказалось два продолжения. Решите, что вы хотите обозначить — состав, отношение к тональности или функцию.',
+    'Ein Klang hatte zwei mögliche Fortsetzungen. Entscheide, ob du seinen Aufbau, seinen Bezug zur Tonart oder seine Funktion beschreiben willst.',
+  ),
+  'figured-bass': text(
+    'You compared several ways to label harmony. Work backwards from a bass and its figures to one playable version.',
+    'Вы сравнили несколько способов обозначить гармонию. Решите обратную задачу и разверните бас с цифрами в один из возможных вариантов для исполнения.',
+    'Du hast verschiedene Akkordbezeichnungen verglichen. Gehe den umgekehrten Weg von einer bezifferten Bassstimme zu einem spielbaren Satz.',
+  ),
   'modal-center': text(
     'You checked how a file preserves the notes. Listen for a different clue now. Which pitch does a phrase make you expect at its end?',
     'Вы проверили, как сохраняются ноты в файле. Теперь прислушайтесь к самой фразе. Какой звук вы ожидаете услышать в конце?',

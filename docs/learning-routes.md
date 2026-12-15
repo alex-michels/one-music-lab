@@ -8,7 +8,7 @@ component list in the historical notation design has been retired. The
 [import provenance](ui-provenance.md) classification still applies. The
 coverage boundary test checks all authored files and the paths of future labs.
 [ROADMAP](../ROADMAP.md) is the only completion register. The structure covers all
-46 existing lessons in EN/RU/DE and is the authoring contract for future lessons.
+50 existing lessons in EN/RU/DE and is the authoring contract for future lessons.
 It does not claim that the full F01–F15 curriculum has been written or close any
 of its separate educational topic IDs. Public launch remains a separate decision.
 
@@ -41,12 +41,14 @@ the contents and all lessons remain available without taking it.
 | Reading scores | From manuscript to file | neumes → tablature → encoding |
 | Modes and rhythmic cycles | A pitch collection and its center | modal-center → collections |
 | Modes and rhythmic cycles | Layers and returns | cycles |
+| Harmony and voice leading | Beyond the triad | sevenths |
+| Harmony and voice leading | Voice leading and chord symbols | altered → chord-symbols → figured-bass |
 
 This order is an editorial choice for the available introductory material: sound
 and note names precede staff reading, spelling precedes interval/scale/chord
 explanations, and basic durations precede their combinations and performance
 marks. It preserves the relative order of the 13 notation lessons while connecting
-the other 33 lessons to the same route. Each tradition needs its own context.
+the other 37 lessons to the same route. Each tradition needs its own context.
 The [teaching review](foundation-practice.md) includes one self-check per lesson.
 
 Each lesson introduces its connection to earlier material and links to its
@@ -59,10 +61,10 @@ practice without wrapping to an unrelated lesson or claiming mastery.
 The same hierarchy appears in **Play**, **Drill** and **Define** through **All
 chapters**. A chapter index opens the selected view of a lesson; a lesson's chapter
 contents marks its current position. Each lesson opens its own Drill view.
-The [33 topic studies](foundation-practice.md) provide practice on
+The [37 topic studies](foundation-practice.md) provide practice on
 sound, tuning, pitch relationships, composition, learning strategies, melodic
 transcription, timbre, context, acoustics, tuning, perception, synthesis, MIDI,
-ensemble reading, historical notations, music data, modes and cycles. The other thirteen lessons
+ensemble reading, historical notations, music data, modes, cycles and harmony. The other thirteen lessons
 use the notation rules. The mixed notation session and unfiltered encyclopedia
 remain available at their main indexes. Use the [multilingual search](term-search.md)
 to look up a headword or alias while reading in another language.
@@ -186,7 +188,7 @@ npm run test:static
 malformed collection routes, old addresses and diagnostic outcomes/errors.
 `tests/course-components.test.mjs` exercises all language/view combinations,
 current positions, definitions, unavailable practice, feedback, restart and
-language changes. Browser suites traverse all 46 lessons and test mobile wrapping,
+language changes. Browser suites traverse all 50 lessons and test mobile wrapping,
 keyboard contents, chapter/section links, history, hydration, language switching,
 experiment return context and non-playing chapter pages.
 

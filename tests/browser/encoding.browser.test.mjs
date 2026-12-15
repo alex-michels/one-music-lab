@@ -4,7 +4,10 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { EncodingLab } from '../../components/encoding-lab.tsx';
 import { glyphs } from '../../lib/glyphs.ts';
+import { exchange } from '../../lib/score-exchange.ts';
 import '../../app/globals.css';
+
+vi.mock('../../lib/score-exchange.ts', { spy: true });
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root, container;
@@ -60,6 +63,52 @@ async function upload(file) {
     if (reading) await reading;
   });
 }
+test('A failed round-trip report blocks both downloads while preserving the original bar for inspection.', async () => {
+  await render();
+  const source = input();
+  const table = result();
+  expect(all('a[download]')).toHaveLength(2);
+  // Simulate a converter reporting a changed pitch. A valid input alone
+  // cannot cause a mismatch in this lossless one-bar profile.
+  vi.mocked(exchange).mockReturnValueOnce({
+    text: source.replace('<step>G', '<step>A'),
+    matches: false,
+  });
+  await click('input[type=checkbox]');
+  expect(find('strong').textContent).toBe('Mismatch');
+  expect(all('a[download]')).toHaveLength(0);
+  expect(input()).toBe(source);
+  expect(result()).toBe(table);
+  await click('.primary-button');
+  expect(find('strong').textContent).toBe('Match');
+  expect(all('a[download]')).toHaveLength(2);
+});
+test('A sixteenth on the middle staff line carries two upward-facing flags at the lower end of its downward stem.', async () => {
+  await render();
+  await select(1);
+  await edit(
+    input()
+      .replace('<step>A</step>', '<step>B</step>')
+      .replace(
+        '<step>B</step><alter>-1</alter>',
+        '<step>A</step><alter>-1</alter>',
+      ),
+  );
+  await click('.primary-button');
+  expect(status()).toContain('Imported');
+  const group = all('figure g')[1];
+  const stem = group.querySelector('line');
+  expect(stem.y2.baseVal.value).toBe(35);
+  const flags = shapes(glyphs.flag8thUp);
+  expect(flags).toHaveLength(2);
+  expect(flags.every((flag) => flag.parentNode === group)).toBe(true);
+  expect(
+    flags.map((flag) => flag.transform.baseVal.getItem(0).matrix.f),
+  ).toEqual([35, 27]);
+  expect(
+    flags.every((flag) => flag.transform.baseVal.getItem(1).matrix.d > 0),
+  ).toBe(true);
+});
 test('A complete silent reading and spacing exercise fits Russian, German and English. Dots, flags and cancellations are visible and described.', async () => {
   await page.viewport(320, 840);
   await render('ru');

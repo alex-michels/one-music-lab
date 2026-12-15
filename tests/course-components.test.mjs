@@ -47,11 +47,11 @@ test('All four indexes use the same complete teaching order, with honest practic
   for (const lang of ['en', 'ru', 'de'])
     for (const lens of ['read', 'play', 'drill', 'define']) {
       await mount(CourseIndex, { route: route(lens, lang) });
-      expect(container.querySelectorAll('.course-chapter')).toHaveLength(14);
+      expect(container.querySelectorAll('.course-chapter')).toHaveLength(16);
       const links = [
         ...container.querySelectorAll('.chapter-lessons > li > a'),
       ];
-      expect(links).toHaveLength(46);
+      expect(links).toHaveLength(50);
       expect(
         links.map(
           (link) =>

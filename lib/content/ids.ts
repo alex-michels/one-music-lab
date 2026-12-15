@@ -46,6 +46,10 @@ export const TOPIC_IDS = [
   'modal-center',
   'collections',
   'cycles',
+  'sevenths',
+  'altered',
+  'chord-symbols',
+  'figured-bass',
 ] as const;
 export type TopicId = (typeof TOPIC_IDS)[number];
 export const NOTATION_TOPIC_IDS = [

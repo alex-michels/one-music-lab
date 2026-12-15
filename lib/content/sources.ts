@@ -29,6 +29,10 @@ import encodingSources from './encoding-sources';
 import modalCenterSources from './modal-center-sources';
 import collectionsSources from './collections-sources';
 import cyclesSources from './cycles-sources';
+import seventhsSources from './sevenths-sources';
+import alteredSources from './altered-sources';
+import chordSymbolsSources from './chord-symbols-sources';
+import figuredBassSources from './figured-bass-sources';
 import timbreSources from './timbre-sources';
 
 const checked = {
@@ -78,6 +82,10 @@ const content: Source[] = [
   ...modalCenterSources,
   ...collectionsSources,
   ...cyclesSources,
+  ...seventhsSources,
+  ...alteredSources,
+  ...chordSymbolsSources,
+  ...figuredBassSources,
   ...timbreSources,
   {
     ...textbook,

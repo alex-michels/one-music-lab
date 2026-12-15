@@ -30,6 +30,10 @@ import { encodingQuestion } from './encoding';
 import { modalCenterQuestion } from './modal-center';
 import { collectionsQuestion } from './collections';
 import { cyclesQuestion } from './cycles';
+import { seventhsQuestion } from './sevenths';
+import { alteredQuestion } from './altered';
+import { chordSymbolsQuestion } from './chord-symbols';
+import { figuredBassQuestion } from './figured-bass';
 import { frequencyForMidi } from './music';
 import { pitchName, spellPattern, type SpelledPitch } from './notation';
 import { patterns } from './learning';
@@ -537,6 +541,10 @@ const generators = {
   'modal-center': modalCenterQuestion,
   collections: collectionsQuestion,
   cycles: cyclesQuestion,
+  sevenths: seventhsQuestion,
+  altered: alteredQuestion,
+  'chord-symbols': chordSymbolsQuestion,
+  'figured-bass': figuredBassQuestion,
   timbre,
 };
 

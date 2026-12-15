@@ -143,6 +143,8 @@ test('The map counts the reader’s own markers and says each one in words as we
     '0/3',
     '0/2',
     '0/1',
+    '0/1',
+    '0/3',
   ]);
   const done = [...container.querySelectorAll('.course-map li a')].filter(
     (link) => link.querySelector('.course-map-mark[data-done]'),
@@ -236,6 +238,8 @@ test('Chapter cards number the chapters of the book, count markers and keep them
     'Chapter 12',
     'Chapter 13',
     'Chapter 14',
+    'Chapter 15',
+    'Chapter 16',
   ]);
   expect(
     [...container.querySelectorAll('.course-chapter-progress .num')].map(
@@ -256,6 +260,8 @@ test('Chapter cards number the chapters of the book, count markers and keep them
     '0 / 3',
     '0 / 2',
     '0 / 1',
+    '0 / 1',
+    '0 / 3',
   ]);
   const rows = [...container.querySelectorAll('.chapter-lessons > li')];
   expect(

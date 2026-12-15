@@ -67,6 +67,28 @@ test('Aligned notes stay on screen. Keyboard-only readers can enter a new line a
   }
 });
 
+test('Wrapping back to cello shows the bass clef and accepts a descending whole-tone transposition', async () => {
+  await mount({ lang: 'en' });
+  await click('Previous task');
+  const task = [...host.querySelectorAll('fieldset')].find((field) =>
+    field.querySelector('legend')?.textContent.includes('Cello'),
+  );
+  expect(task).toBeDefined();
+  const staff = task.querySelector('svg');
+  expect(
+    [...staff.querySelectorAll('path')].some(
+      (path) => path.getAttribute('d') === glyphs.fClef,
+    ),
+  ).toBe(true);
+  expect(staff.querySelector('title').textContent).toContain('G3, F3, E3');
+  for (const note of ['F3', 'E♭3', 'D3']) await click(note);
+  await choose('Sounding range check', 'Within the range');
+  await click('Check the part');
+  expect(task.querySelector('output').textContent).toContain('All three');
+  expect(task.textContent).toContain('Sounding pitches');
+  expect([...task.querySelectorAll('ol')].at(-1).textContent).toContain('E♭3');
+});
+
 const OfflineContext =
   globalThis.OfflineAudioContext ?? globalThis.webkitOfflineAudioContext;
 const audioTest = OfflineContext ? test : test.skip;

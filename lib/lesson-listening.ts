@@ -17,6 +17,10 @@ import { contextListening } from './listening-context';
 import { beatsListening } from './beats';
 import { temperamentListening } from './temperaments';
 import { scalaListening } from './scala-study';
+import { seventhsListening } from './sevenths';
+import { alteredListening } from './altered';
+import { chordSymbolsListening } from './chord-symbols';
+import { figuredBassListening } from './figured-bass';
 import { modalCenterListening } from './modal-center';
 import { collectionsListening } from './collections';
 import { cyclesListening } from './cycles';
@@ -295,6 +299,10 @@ export const lessonListening: Record<TopicId, readonly ListenStep[]> = {
   'modal-center': modalCenterListening,
   collections: collectionsListening,
   cycles: cyclesListening,
+  sevenths: seventhsListening,
+  altered: alteredListening,
+  'chord-symbols': chordSymbolsListening,
+  'figured-bass': figuredBassListening,
   cadences: [1, 0, 2].map((ending) => {
     const phrase = cadence('major', 7, ending);
     return { ...phrase.steps[0], label: phrase.result.label };

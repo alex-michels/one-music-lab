@@ -269,6 +269,10 @@ test('Writing and listening instruments open from their lessons, keep their rout
     'modal-center',
     'collections',
     'cycles',
+    'sevenths',
+    'altered',
+    'chord-symbols',
+    'figured-bass',
     'ear-copy',
   ]) {
     await visit('#/ru/t/' + topic + '/read');

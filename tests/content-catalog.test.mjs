@@ -40,11 +40,11 @@ test('The complete file catalog passes the seven-entity schema and graph checks 
   expect(contentProblems(catalog)).toEqual([]);
   expect(catalogSchema.parse(catalog)).toEqual(catalog);
   expect(catalog.topics.map((topic) => topic.id)).toEqual([...TOPIC_IDS]);
-  expect(catalog.lessons).toHaveLength(46);
-  expect(catalog.experiments).toHaveLength(46);
-  expect(catalog.concepts).toHaveLength(495);
-  expect(view.notationReferences).toHaveLength(370);
-  expect(catalog.sources).toHaveLength(358);
+  expect(catalog.lessons).toHaveLength(50);
+  expect(catalog.experiments).toHaveLength(50);
+  expect(catalog.concepts).toHaveLength(557);
+  expect(view.notationReferences).toHaveLength(432);
+  expect(catalog.sources).toHaveLength(400);
   expect(
     catalog.exercises
       .filter((exercise) => exercise.kind === 'generated')
