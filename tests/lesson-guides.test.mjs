@@ -217,22 +217,24 @@ test('The schema holds the walk-through to three to five steps and three or four
   ).toEqual([false, false, false, true, true, false]);
 });
 
-test('The lesson page leads through the walk-through in order, in the reader’s language', async () => {
-  const headings = {
-    en: ['The question', 'Step by step', 'A common mix-up', 'Keep in mind'],
-    ru: ['Вопрос урока', 'Разберём по шагам', 'Частая ошибка', 'Запомните'],
-    de: [
-      'Die Frage',
-      'Schritt für Schritt',
-      'Häufige Verwechslung',
-      'Merke dir',
-    ],
-  };
-  const after = (first, second) =>
-    Boolean(
-      first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-  for (const lang of LANGS)
+test.each(LANGS)(
+  'The %s lesson page leads through the walk-through in order',
+  async (lang) => {
+    const headings = {
+      en: ['The question', 'Step by step', 'A common mix-up', 'Keep in mind'],
+      ru: ['Вопрос урока', 'Разберём по шагам', 'Частая ошибка', 'Запомните'],
+      de: [
+        'Die Frage',
+        'Schritt für Schritt',
+        'Häufige Verwechslung',
+        'Merke dir',
+      ],
+    };
+    const after = (first, second) =>
+      Boolean(
+        first.compareDocumentPosition(second) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
     for (const lesson of lessons) {
       const guide = lessonGuides[lesson.id];
       await mount({
@@ -303,13 +305,14 @@ test('The lesson page leads through the walk-through in order, in the reader’s
       }
       expect(find('.lesson-experiment h2')).not.toBeNull();
     }
-  // At least one lesson really has several marked note names in one step, so
-  // the single-box check above is exercised and not vacuous.
-  expect(
-    Object.values(lessonGuides).some((guide) =>
-      guide.example.some(
-        (step) => (step.ruMarkup?.match(/\[\[/g) ?? []).length >= 2,
+    // At least one lesson really has several marked note names in one step, so
+    // the single-box check above is exercised and not vacuous.
+    expect(
+      Object.values(lessonGuides).some((guide) =>
+        guide.example.some(
+          (step) => (step.ruMarkup?.match(/\[\[/g) ?? []).length >= 2,
+        ),
       ),
-    ),
-  ).toBe(true);
-});
+    ).toBe(true);
+  },
+);

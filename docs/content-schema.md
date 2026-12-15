@@ -69,6 +69,15 @@ than inside it, so the lesson fingerprint below keeps meaning Â«the lesson textÂ
 
 ## Identities and revisions
 
+The H04 editorial review on 2026-12-15 disambiguated the German headword
+for accompaniment practice and alphabetized the English entry for a fourth
+moving to a third. The [figured bass guide](figured-bass.md) records both.
+Only the titles and aliases of `concept-821` and `concept-828` changed in
+this correction. Reinstating their previous display strings reproduced both
+previous fingerprints in memory. The term-search suite checks the retained
+queries. The lesson walk-through test renders all 50 lessons separately for
+each language so one language failure can be diagnosed on its own.
+
 IDs are unique within each collection. A topic and its first lesson/experiment
 may intentionally share a slug; edges identify the target collection. Existing
 topic slugs, exercise rule IDs, module assignments and roadmap task IDs remain
