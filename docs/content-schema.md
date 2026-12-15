@@ -2,9 +2,9 @@
 
 The personal learning site remains file-based. No database, account, upload
 flow or deployment is introduced. Canonical learning records live in
-`lib/content/topics/<permanent-topic-id>.ts`: 19 topics, 19 lessons, 19 experiment
+`lib/content/topics/<permanent-topic-id>.ts`: 28 topics, 28 lessons, 28 experiment
 presets, 22 generated exercise rules, one rhythmic dictation series,
-six topic studies, five entry diagnostic questions and 152
+fifteen topic studies, five entry diagnostic questions and 275
 encyclopedia concepts. `sources.ts` and `assets.ts` in the same directory hold
 shared citations and asset provenance.
 
@@ -116,7 +116,7 @@ The baseline is Git revision
 `7048228e64a88a7eeedbc957b9fa5d9ac815adf8` (merged tasks 537/542).
 `tests/fixtures/content-v1.json` stores SHA-256 fingerprints of resolved public
 views at that revision, with object keys sorted and concept IDs made explicit.
-The regression test compares all 19 lessons, 152 definitions, 44 standalone
+The regression test compares all 28 lessons, 275 definitions, 150 standalone
 references, notation readings/descriptions, source aliases, rules, presets,
 diagnostics and course text. It catches text/markup loss, altered sources,
 reordering and changed presets. For an intentional later educational edit,
@@ -136,8 +136,8 @@ references and source aliases. Presets and course order remain unchanged.
 Imported sources retain `inherited-unverified` until a check is recorded.
 A `checked` source requires a nonblank edition, locator, reviewer,
 ISO calendar date in `checkedOn` and an evidence document. This records the
-claims specified in the document only. All 19 lessons, supplemental readings,
-exercises (including the diagnostic) and the primary citations of 152 concepts
+claims specified in the document only. All 28 lessons, supplemental readings,
+exercises (including the diagnostic) and the primary citations of 275 concepts
 must point to checked records. The version 1 parser still reads an older
 concept without a citation so the graph validator can identify it by name
 and report the missing primary source. The build rejects this case.

@@ -100,10 +100,19 @@ test('The first inversion keeps C as root, while the bass of second inversion D 
 });
 test('Every exercise has distinct answers, hints and complete feedback across cycles and locales', () => {
   expect(studies.map((s) => s.topicId).sort()).toEqual([
+    'beats',
+    'cadences',
     'chords',
+    'ear-copy',
     'intervals',
+    'listening-context',
+    'motives',
+    'practice-plan',
+    'scala',
     'scales',
+    'song-form',
     'sound',
+    'temperaments',
     'timbre',
     'tuning',
   ]);
@@ -170,7 +179,7 @@ test('Each lesson offers a specific practice route with a changed example, hints
       const wrong = studyQuestion(topic, 1);
       const choice = (wrong.answer + 1) % wrong.options.length;
       const options = () => [
-        ...container.querySelectorAll('.answer-grid button'),
+        ...container.querySelectorAll('.foundation-study .answer-grid button'),
       ];
       await click(options()[choice]);
       expect(find('.answer-wrong')).toBe(options()[choice]);
@@ -246,11 +255,11 @@ test('A learner can locate the source section for both a worked example and a re
 
 test('A language change retains the answer, a new topic clears it', async () => {
   await show(Practice, { lang: 'en', topic: 'intervals' });
-  await click(container.querySelector('.answer-grid button'));
+  await click(container.querySelector('.foundation-study .answer-grid button'));
   await show(Practice, { lang: 'ru', topic: 'intervals' });
-  expect(container.querySelector('output').textContent).toContain(
-    'малую терцию',
-  );
+  expect(
+    container.querySelector('.foundation-study output').textContent,
+  ).toContain('малую терцию');
   await show(Practice, { lang: 'ru', topic: 'chords' });
-  expect(container.querySelector('output')).toBeNull();
+  expect(container.querySelector('.foundation-study output')).toBeNull();
 });

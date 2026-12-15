@@ -1,0 +1,41 @@
+.diagram {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.diagram svg {
+  width: 100%;
+  height: auto;
+  max-width: 32rem;
+  display: block;
+}
+.diagram figcaption {
+  line-height: 1.55;
+}
+.diagram svg line {
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.diagram svg .component {
+  stroke-width: 4;
+}
+.diagram polyline {
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+.diagram strong {
+  font-weight: var(--w-medium);
+}
+.diagram figure {
+  margin: 0;
+}
+.diagram h3 {
+  margin: 0;
+}
+.diagram .frame {
+  display: grid;
+  gap: var(--sp-1);
+  padding-block: var(--sp-2);
+  border-block-start: var(--bw) solid var(--c-rule);
+}

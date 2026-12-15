@@ -95,6 +95,15 @@ for (const [lang, mark, reset, cancel, confirm, title] of [
     await page.viewport(360, 800);
     await mount(lang);
     expect(container.querySelector('summary').textContent).toBe(title);
+    const diary = 'oml.practice-plan.v1';
+    const original = JSON.stringify([{ note: 'bar 2' }]);
+    localStorage.setItem(diary, original);
+    expect(container.querySelector('.diary-notice a').hash).toBe(
+      `#/${lang}/t/practice-plan/play`,
+    );
+    expect(container.querySelector('.diary-notice').textContent).toContain(
+      { en: 'diary', ru: 'дневника', de: 'Übetagebuch' }[lang],
+    );
     const checkbox = page.getByRole('checkbox', { name: mark });
     await act(async () => checkbox.click());
     expect(parseBackup(localStorage.getItem(PROFILE_KEY)).completed).toEqual([
@@ -111,6 +120,8 @@ for (const [lang, mark, reset, cancel, confirm, title] of [
     // outside Vitest's concurrent Firefox iframe focus handling.
     await click(confirm);
     expect(restored.mock.calls).toEqual([[emptyProfile()]]);
+    expect(localStorage.getItem(diary)).toBe(original);
+    localStorage.removeItem(diary);
     expect(profileStore.getSnapshot().profile.completed).toEqual([]);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
       window.innerWidth + 1,

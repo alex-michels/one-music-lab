@@ -42,7 +42,12 @@ import {
   studies,
 } from '@/lib/content/adapters';
 import { RhythmDictation, type RhythmPlayback } from './rhythm-dictation';
-import { FoundationStudy } from './foundation-study';
+import { FoundationStudy, ReadingList } from './foundation-study';
+import { IntervalWorkshop } from './interval-workshop';
+import { ScaleWorkshop } from './scale-workshop';
+import { TriadWorkshop } from './triad-workshop';
+import { TimbreWorkshop } from './timbre-workshop';
+import type { WorkshopProps } from './workshop-playback';
 import { FirstSound } from './first-sound';
 import { MetreLab } from './metre-lab';
 import { KeyboardFoundations } from './keyboard-foundations';
@@ -300,6 +305,24 @@ const guideLabels = {
   takeaways: nt('Keep in mind', 'Запомните', 'Merke dir'),
 };
 
+export function hasAudioPractice(topic: string) {
+  return (
+    ['intervals', 'scales', 'chords', 'timbre'].includes(topic) ||
+    dictations.some((entry) => entry.topicId === topic)
+  );
+}
+
+function LessonWorkshop({
+  topic,
+  ...props
+}: WorkshopProps & { topic: string }) {
+  if (topic === 'timbre') return <TimbreWorkshop {...props} />;
+  if (topic === 'intervals') return <IntervalWorkshop {...props} />;
+  if (topic === 'scales') return <ScaleWorkshop {...props} />;
+  if (topic === 'chords') return <TriadWorkshop {...props} />;
+  return null;
+}
+
 export function Theory({
   lang,
   lessonId,
@@ -456,6 +479,12 @@ export function Theory({
             stopSound={stopSound}
           />
         )}
+        <LessonWorkshop
+          topic={lesson.id}
+          lang={lang}
+          listen={listen}
+          stopSound={stopSound}
+        />
         {study ? (
           <FoundationStudy key={lesson.id} study={study} lang={lang} inline />
         ) : (
@@ -477,27 +506,7 @@ export function Theory({
             ))}
           </ul>
         </section>
-        <details className="lesson-sources">
-          <summary>{t('Further reading', 'Для дальнейшего чтения')}</summary>
-          <ul>
-            {lessonSources[lesson.id].map((source) => (
-              <li key={source.id} lang={source.locales[0]}>
-                <a
-                  className="source-link"
-                  href={source.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {source.title}
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-                <p>
-                  {source.edition} · {source.locator}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <ReadingList lang={lang} sources={lessonSources[lesson.id]} />
         {/* The reader's own marker belongs at the end of the lesson it marks. */}
         <LessonProgress topic={lesson.id as TopicId} lang={lang} />
         <LessonNavigation topic={lesson.id as TopicId} lang={lang} />
@@ -993,16 +1002,27 @@ function staffPrompt(kind: ExerciseKind, t: Translate): string {
 export function Practice({
   lang,
   topic,
+  listen,
   playRhythm,
   stopSound,
-}: RhythmPlayback & {
-  lang: Lang;
-  topic: string | null;
-}) {
+}: RhythmPlayback &
+  WorkshopProps & {
+    topic: string | null;
+  }) {
   const study = studies.find((entry) => entry.topicId === topic);
   const dictation = dictations.find((entry) => entry.topicId === topic);
   if (study)
-    return <FoundationStudy key={study.topicId} study={study} lang={lang} />;
+    return (
+      <>
+        <LessonWorkshop
+          topic={study.topicId}
+          lang={lang}
+          listen={listen}
+          stopSound={stopSound}
+        />
+        <FoundationStudy key={study.topicId} study={study} lang={lang} />
+      </>
+    );
   if (
     topic &&
     Object.hasOwn(paragraphAnchors, topic) &&

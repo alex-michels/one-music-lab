@@ -87,6 +87,166 @@ function frequency(channel, sampleRate, from, to) {
 
 const seconds = (t) => Math.round(t * RATE);
 
+audioTest(
+  'ADSR renders the chosen additive spectrum at the expected attack, decay, hold and release levels',
+  async () => {
+    const engine = offlineEngine(2.1);
+    const harmonics = [200, 400, 600, 800, 1000];
+    const env = {
+      attack: 0.4,
+      decay: 0.4,
+      sustain: 0.5,
+      hold: 0.6,
+      release: 0.4,
+      amplitudes: [0.75, 0.25, 0, 0, 0],
+    };
+    const length = env.attack + env.decay + env.hold + env.release;
+    for (const [frequencies, wave, duration, spacing, voices, pulses] of [
+      [harmonics, 'square', length, 0],
+      [harmonics, 'sine', length, 1],
+      [harmonics, 'sine', length, 0, 4],
+      [harmonics, 'sine', length, 0, undefined, [1, 1, 1, 1, 1]],
+      [[200], 'sine', length, 0],
+      [[NaN, 400, 600, 800, 1000], 'sine', length, 0],
+      [[10, 20, 30, 40, 50], 'sine', length, 0],
+      [[6000, 12000, 18000, 24000, 30000], 'sine', length, 0],
+      [[200, 400, 600, 800, 990], 'sine', length, 0],
+      [harmonics, 'sine', 2, 0],
+    ])
+      await expect(
+        engine.preview(
+          frequencies,
+          wave,
+          1,
+          duration,
+          spacing,
+          voices,
+          pulses,
+          env,
+        ),
+      ).rejects.toThrow(RangeError);
+    await engine.preview(
+      harmonics,
+      'sine',
+      1,
+      length,
+      0,
+      undefined,
+      undefined,
+      env,
+    );
+    const data = (await engine.context.render()).getChannelData(0);
+    const sample = (offset) =>
+      rms(data, seconds(offset), seconds(offset + 0.02));
+    // Whole cycles of both partials. The centre of each window is measured
+    // from the common attack at 10 ms. Silent harmonics contribute no energy.
+    const peakLevel = 0.35 * Math.sqrt((0.75 ** 2 + 0.25 ** 2) / 2);
+    for (const [offset, multiplier] of [
+      [0.2, 0.5],
+      [0.39, 0.975],
+      [0.6, 0.75],
+      [0.9, 0.5],
+      [1.3, 0.5],
+      [1.6, 0.25],
+    ]) {
+      expect(sample(offset) / peakLevel).toBeCloseTo(multiplier, 2);
+    }
+    expect(peak(data, seconds(1.9))).toBe(0);
+  },
+);
+
+audioTest(
+  'A held quarter lasts through the second eighth and the next attack stays on the third grid line',
+  async () => {
+    const engine = offlineEngine(1.7);
+    const line = [440, 330, 220],
+      pulses = [2, 1, 1];
+    const unit = 0.375,
+      duration = unit - 0.04;
+    for (const [d, s, voices] of [
+      [duration, unit, 4],
+      [duration, 0.5, undefined],
+      [0.2, unit, undefined],
+    ])
+      await expect(
+        engine.preview(line, 'sine', 1, d, s, voices, pulses),
+      ).rejects.toThrow(RangeError);
+    await engine.preview(line, 'sine', 1, duration, unit, undefined, pulses);
+    const data = (await engine.context.render()).getChannelData(0);
+    for (const [from, to, hz] of [
+      [0.08, 0.63, 440],
+      [0.82, 0.97, 330],
+      [1.2, 1.35, 220],
+    ]) {
+      expect(frequency(data, RATE, seconds(from), seconds(to))).toBeCloseTo(
+        hz,
+        0,
+      );
+    }
+    expect(peak(data, seconds(1.55))).toBe(0);
+  },
+);
+
+audioTest(
+  'A four-voice phrase schedules blocks together at a shared gain, then releases the final chord',
+  async () => {
+    const engine = offlineEngine(2.4);
+    const tones = [220, 330, 440, 550, 240, 360, 480, 600];
+    await engine.preview(tones, 'sine', 1, 0.95, 1.05, 4);
+    const data = (await engine.context.render()).getChannelData(0);
+    // Integrate over whole periods away from both ramps. A missing, delayed
+    // or unnormalised voice measurably changes the corresponding coefficient.
+    function amplitude(hz, start) {
+      let real = 0,
+        imaginary = 0;
+      for (let i = seconds(start); i < seconds(start) + RATE / 2; i++) {
+        real += data[i] * Math.cos((2 * Math.PI * hz * i) / RATE);
+        imaginary += data[i] * Math.sin((2 * Math.PI * hz * i) / RATE);
+      }
+      return (Math.hypot(real, imaginary) * 4) / RATE;
+    }
+    for (const [i, hz] of tones.entries()) {
+      expect(amplitude(hz, 0.2)).toBeCloseTo(i < 4 ? 0.35 / 4 : 0, 3);
+      expect(amplitude(hz, 1.25)).toBeCloseTo(i >= 4 ? 0.35 / 4 : 0, 3);
+    }
+    expect(peak(data, seconds(2.15))).toBe(0);
+  },
+);
+
+audioTest(
+  'A malformed chord block cannot start sound or cancel the current example',
+  async () => {
+    const engine = offlineEngine(0.7);
+    await engine.preview([440], 'sine', 1, 0.5);
+    for (const [count, duration, spacing, size] of [
+      [4, 0.5, 1, 3],
+      [0, 0.5, 1, 4],
+      [5, 0.5, 1, 4],
+      [20, 0.5, 1, 4],
+      [4, 0.5, Infinity, 4],
+      [4, NaN, 1, 4],
+      [4, 0.09, 1, 4],
+      [8, 0.9, 0.89, 4],
+      [16, 1, 3.01, 4],
+    ])
+      await expect(
+        engine.preview(
+          Array(count).fill(220),
+          'sine',
+          1,
+          duration,
+          spacing,
+          size,
+        ),
+      ).rejects.toThrow(RangeError);
+    const data = (await engine.context.render()).getChannelData(0);
+    expect(frequency(data, RATE, seconds(0.1), seconds(0.4))).toBeCloseTo(
+      440,
+      0,
+    );
+  },
+);
+
 audioTest('A started tone is audible at the requested frequency', async () => {
   const engine = offlineEngine(0.5);
   expect(await engine.start(440, 'sine', 1)).toBe(true);

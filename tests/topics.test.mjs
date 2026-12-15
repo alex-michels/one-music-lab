@@ -36,7 +36,21 @@ test('The topic list is exactly the lessons, in their reading order', () => {
   );
   for (const topic of topics) {
     assert.equal(topicById[topic.id], topic);
-    if (topic.order >= 6) assert.match(topic.module, /^(F01|F03|F04|F05|N02)$/);
+    const guided = {
+      cadences: 'F09',
+      motives: 'F10',
+      'song-form': 'F11',
+      'practice-plan': 'F12',
+      'ear-copy': 'F13',
+      'listening-context': 'F14',
+      beats: 'T01',
+      temperaments: 'T02',
+      scala: 'T03',
+    };
+    if (Object.hasOwn(guided, topic.id))
+      assert.equal(topic.module, guided[topic.id]);
+    else if (topic.order >= 6)
+      assert.match(topic.module, /^(F01|F03|F04|F05|N02)$/);
     else
       assert.equal(
         topic.module,
@@ -82,7 +96,7 @@ test('The kind census accounts for every term exactly once', () => {
   const census = { sign: 0, concept: 0, measure: 0, tone: 0 };
   for (const topic of topics)
     census[topic.kind] += termsByTopic[topic.id].length;
-  assert.deepEqual(census, { sign: 47, concept: 53, measure: 41, tone: 11 });
+  assert.deepEqual(census, { sign: 47, concept: 152, measure: 41, tone: 35 });
   assert.equal(
     Object.values(census).reduce((a, b) => a + b, 0),
     terms.length,
@@ -149,13 +163,21 @@ test('Each topic plays on exactly one bench, and the two sets cover all of them'
       engraved.includes(id) || toneBedTopics.includes(id),
       `${id} is on neither bench`,
     );
-  // The seven without an engraving are the ones whose play link has to read
-  // "hear this pitch" instead of "open in the notes lab".
+  // These have their own tone or harmony experiments, outside the notes lab.
   assert.deepEqual([...toneBedTopics].sort(alphabetical), [
+    'beats',
+    'cadences',
     'chords',
+    'ear-copy',
     'intervals',
+    'listening-context',
+    'motives',
+    'practice-plan',
+    'scala',
     'scales',
+    'song-form',
     'sound',
+    'temperaments',
     'timbre',
     'tuning',
   ]);

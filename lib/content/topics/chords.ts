@@ -1,23 +1,32 @@
+import { localizedText as text } from '../../i18n';
 import type { TopicBundle } from '../schema';
 
 const content: TopicBundle = {
   topic: {
     id: 'chords',
-    version: 2,
+    version: 3,
     scopeId: 'western-notation',
     prerequisites: ['sound', 'enharmonics', 'tempo'],
     locales: ['en', 'ru', 'de'],
     kind: 'concept',
     module: 'F08',
-    roadmapIds: ['039', '040', '041'],
+    roadmapIds: ['039', '040', '041', '042', '043'],
     lessonIds: ['chords'],
     experimentIds: ['chords'],
     exerciseIds: ['entry-chords', 'study-chords'],
-    conceptIds: ['Chord symbols', 'Triad', 'Voice leading'],
+    conceptIds: [
+      'Chord symbols',
+      'Triad',
+      'Voice leading',
+      'Triad quality',
+      'Chord members',
+      'Triad inversions',
+      'Triad voicing',
+    ],
   },
   lesson: {
     id: 'chords',
-    version: 3,
+    version: 4,
     scopeId: 'western-notation',
     prerequisites: [],
     locales: ['en', 'ru', 'de'],
@@ -32,16 +41,16 @@ const content: TopicBundle = {
       ru: 'Гармония',
       de: 'Harmonik',
     },
-    summary: {
-      en: 'Build major and minor triads and compare their thirds.',
-      ru: 'Постройте мажорное и минорное трезвучия и сравните их терции.',
-      de: 'Baue Dur- und Molldreiklänge und vergleiche ihre Terzen.',
-    },
-    formula: {
-      en: 'Semitones above the root: major triad 0 · 4 · 7 / minor triad 0 · 3 · 7',
-      ru: 'Полутоны от основного тона: мажорное трезвучие 0 · 4 · 7 / минорное 0 · 3 · 7',
-      de: 'Halbtöne über dem Grundton: Durdreiklang 0 · 4 · 7 / Molldreiklang 0 · 3 · 7',
-    },
+    summary: text(
+      'Build four types of triad from thirds. Read a chord symbol, then find the root and the bass in the score and by ear.',
+      'Постройте четыре вида трезвучий из терций. Прочитайте обозначение аккорда, найдите основной тон и бас по нотам и сравните их на слух.',
+      'Baue vier Dreiklangsarten aus Terzen. Lies ein Akkordsymbol, finde Grundton und Basston im Notenbild und vergleiche sie nach Gehör.',
+    ),
+    formula: text(
+      'Semitones from the root · major 0–4–7 · minor 0–3–7 · diminished 0–3–6 · augmented 0–4–8',
+      'Полутоны от основного тона · мажорное 0–4–7 · минорное 0–3–7 · уменьшённое 0–3–6 · увеличенное 0–4–8',
+      'Halbtöne über dem Grundton · Dur 0–4–7 · Moll 0–3–7 · vermindert 0–3–6 · übermäßig 0–4–8',
+    ),
     paragraphs: [
       {
         en: 'A triad has three different chord tones that can be arranged in thirds. A major triad has a major third and a perfect fifth above its root: C–E–G, for example. Lower the third by a semitone and you get C–E♭–G, a minor triad. Doubling a tone in another octave adds a voice, but no new chord member.',
@@ -50,13 +59,16 @@ const content: TopicBundle = {
         ruMarkup:
           'В трезвучии три разных звука, которые можно расположить по терциям. В мажорном трезвучии от основного тона строятся большая терция и чистая квинта: например, [[до]] — [[ми]] — [[соль]]. Понизьте терцовый тон на полутон — получится минорное трезвучие [[до]] — [[ми-бемоль]] — [[соль]]. Удвоение звука в другой октаве добавляет голос, но не новый звук в состав аккорда.',
       },
-      {
-        en: 'Add one more third above the fifth and you get a four-note chord, a seventh chord. The dominant seventh type is a major triad plus a minor seventh: its tones lie 0, 4, 7 and 10 semitones above the root in twelve-tone equal temperament (C–E–G–B♭). Chord meaning also depends on context, voicing, rhythm and voice leading. An isolated chord cannot explain a whole harmonic style.',
-        ru: 'Добавьте к трезвучию ещё одну терцию над квинтовым тоном — получится аккорд из четырёх звуков, септаккорд. Малый мажорный септаккорд (такое строение имеет доминантсептаккорд) — это мажорное трезвучие с малой септимой: его звуки отстоят от основного тона на 0, 4, 7 и 10 полутонов в двенадцатиступенной равномерной темперации (до — ми — соль — си-бемоль). Значение аккорда зависит и от контекста, расположения голосов, ритма и голосоведения. Отдельный аккорд не объясняет гармонический стиль целиком.',
-        de: 'Schichtest du über der Quinte eine weitere Terz, entsteht ein Vierklang, der Septakkord. Der Dominantseptakkord ist ein Durdreiklang mit kleiner Septime: Seine Töne liegen in zwölfstufiger gleichstufiger Stimmung 0, 4, 7 und 10 Halbtöne über dem Grundton (C–E–G–B). Die Bedeutung eines Akkords hängt auch von Kontext, Lage, Rhythmus und Stimmführung ab. Ein einzelner Akkord erklärt noch keinen harmonischen Stil.',
-        ruMarkup:
-          'Добавьте к трезвучию ещё одну терцию над квинтовым тоном — получится аккорд из четырёх звуков, септаккорд. Малый мажорный септаккорд (такое строение имеет доминантсептаккорд) — это мажорное трезвучие с малой септимой: его звуки отстоят от основного тона на 0, 4, 7 и 10 полутонов в двенадцатиступенной равномерной темперации ([[до]] — [[ми]] — [[соль]] — [[си-бемоль]]). Значение аккорда зависит и от контекста, расположения голосов, ритма и голосоведения. Отдельный аккорд не объясняет гармонический стиль целиком.',
-      },
+      text(
+        'Start with the note names. For a third, skip one letter each time. From D this gives D–F–A. Now count semitones. D to F is a minor third (3), F to A a major third (4). That order gives D minor. To make D major, raise F to F♯. The two gaps become 4 and 3. G♭ would sound the same here, but D to G♭ is written as a fourth.',
+        'Сначала подберите названия нот через одну ступень. От [[ре]] получаем [[ре]] — [[фа]] — [[ля]]. Теперь посчитайте полутоны. Между [[ре]] и [[фа]] малая терция (3), между [[фа]] и [[ля]] большая (4). Получилось минорное трезвучие. Чтобы получить мажорное, повысьте [[фа]] до [[фа-диез]]. Промежутки станут 4 и 3. На той же клавише можно сыграть [[соль-бемоль]], но от [[ре]] до [[соль-бемоль]] по записи будет кварта.',
+        'Lass für jede Terz einen Stammton aus. Von D aus erhältst du D–F–A. Zähle nun die Halbtöne. D bis F ist eine kleine Terz (3), F bis A eine große (4). Das ergibt d-Moll. Erhöhe F zu Fis für D-Dur. Die Abstände sind jetzt 4 und 3. Ges klingt hier gleich, doch D bis Ges schreibt man als Quarte.',
+      ),
+      text(
+        'Two minor thirds give a diminished triad with a diminished fifth, C–E♭–G♭ (3 + 3). Two major thirds give an augmented triad with an augmented fifth, C–E–G♯ (4 + 4). In this tuning G♯ to the next C is also 4 semitones. Sound alone cannot tell you which of the three equally spaced notes to call the root. The ear exercise supplies it.',
+        'Две малые терции дают уменьшённое трезвучие с уменьшённой квинтой, [[до]] — [[ми-бемоль]] — [[соль-бемоль]] (3 + 3). Две большие дают увеличенное трезвучие с увеличенной квинтой, [[до]] — [[ми]] — [[соль-диез]] (4 + 4). В равномерной темперации от [[соль-диез]] до следующего [[до]] тоже 4 полутона. По одному звучанию нельзя выбрать основной тон из трёх равноотстоящих звуков. В слуховом задании он дан.',
+        'Zwei kleine Terzen ergeben einen verminderten Dreiklang mit verminderter Quinte, C–Es–Ges (3 + 3). Zwei große Terzen ergeben einen übermäßigen Dreiklang mit übermäßiger Quinte, C–E–Gis (4 + 4). Von Gis zum nächsten C sind es in gleichstufiger Stimmung ebenfalls 4 Halbtöne. Der Klang allein verrät bei drei gleichen Abständen den Grundton nicht. In der Höraufgabe ist er vorgegeben.',
+      ),
       {
         en: 'The lowest sounding note is the bass. Move C above the other two notes of C–E–G. In E–G–C the bass is E, the third, so this is the first inversion. In G–C–E the fifth is in the bass, giving the second inversion. Stack the notes in thirds again to recover the same root, C.',
         ru: 'Самый низкий звук — бас. Перенесите до из трезвучия до — ми — соль на октаву вверх. В созвучии ми — соль — до в басу терцовый тон ми. Это первое обращение. В созвучии соль — до — ми в басу квинтовый тон соль. Это второе обращение. Снова расположите звуки по терциям и получите тот же основной тон до.',
@@ -64,6 +76,28 @@ const content: TopicBundle = {
           'Самый низкий звук — бас. Перенесите [[до]] из трезвучия [[до]] — [[ми]] — [[соль]] на октаву вверх. В созвучии [[ми]] — [[соль]] — [[до]] в басу терцовый тон [[ми]]. Это первое обращение. В созвучии [[соль]] — [[до]] — [[ми]] в басу квинтовый тон [[соль]]. Это второе обращение. Снова расположите звуки по терциям и получите тот же основной тон [[до]].',
         de: 'Der tiefste klingende Ton ist der Basston. Versetze das C in C–E–G um eine Oktave nach oben. In E–G–C liegt die Terz E im Bass. Das ist die erste Umkehrung. Bei G–C–E liegt die Quinte im Bass, also die zweite Umkehrung. Schichte die Töne wieder in Terzen, um denselben Grundton C zu finden.',
       },
+      text(
+        'Compare E–G–C with E–C–G, low to high. Lift only the middle G by an octave. The top changes from the root to the fifth and the voices spread out. Both chords still have E in the bass and are in first inversion. We use three voices here. Four-part writing has its own conventions for spacing the three upper voices.',
+        'Сравните [[ми]] — [[соль]] — [[до]] и [[ми]] — [[до]] — [[соль]] снизу вверх. Перенесите только средний звук [[соль]] на октаву выше. Звуки раздвинулись, изменилось мелодическое положение. Наверху вместо основного тона теперь квинтовый. Бас [[ми]] сохранился, оба раза это первое обращение. Здесь три голоса. В четырёхголосии тесное и широкое расположение определяют по трём верхним голосам.',
+        'Vergleiche E–G–C mit E–C–G von unten nach oben. Versetze nur das mittlere G eine Oktave nach oben. Die Stimmen rücken auseinander. Die Oberstimme wechselt vom Grundton zur Quinte. Der Basston E bleibt gleich, also auch die erste Umkehrung. Hier arbeiten wir mit drei Stimmen. Im vierstimmigen Satz betrachtet man für enge und weite Lage die drei Oberstimmen.',
+      ),
+      text(
+        'To identify a chord, note the bass first. Set aside octave duplicates and stack the written notes in thirds. Read the root at the bottom of that stack, measure the thirds and compare the original bass with the three members. In A–D–F–A the stack is D–F–A. Its 3 + 4 means minor. The bass A is the fifth, so this is D minor in second inversion.',
+        'При разборе сначала запомните бас. Отложите октавные удвоения и соберите звуки по терциям. В основании ряда найдите основной тон, измерьте терции и определите роль исходного баса. Из [[ля]] — [[ре]] — [[фа]] — [[ля]] получается [[ре]] — [[фа]] — [[ля]]. По строению 3 + 4 это минорное трезвучие от [[ре]]. В басу квинтовый тон [[ля]], значит, перед нами второе обращение.',
+        'Merke dir zuerst den Basston. Lass Oktavverdopplungen weg und schichte die Töne in Terzen. Lies unten im Terzenstapel den Grundton ab, miss die Terzen und ordne den ursprünglichen Basston zu. A–D–F–A ergibt D–F–A. Die Abstände 3 + 4 bedeuten Moll. Im Bass liegt die Quinte A, also ist es d-Moll in zweiter Umkehrung.',
+      ),
+      {
+        en: 'Add one more third above the fifth and you get a four-note chord, a seventh chord. The dominant seventh type is a major triad plus a minor seventh: its tones lie 0, 4, 7 and 10 semitones above the root in twelve-tone equal temperament (C–E–G–B♭). Chord meaning also depends on context, voicing, rhythm and voice leading. An isolated chord cannot explain a whole harmonic style.',
+        ru: 'Добавьте к трезвучию ещё одну терцию над квинтовым тоном — получится аккорд из четырёх звуков, септаккорд. Малый мажорный септаккорд (такое строение имеет доминантсептаккорд) — это мажорное трезвучие с малой септимой: его звуки отстоят от основного тона на 0, 4, 7 и 10 полутонов в двенадцатиступенной равномерной темперации (до — ми — соль — си-бемоль). Значение аккорда зависит и от контекста, расположения голосов, ритма и голосоведения. Отдельный аккорд не объясняет гармонический стиль целиком.',
+        de: 'Schichtest du über der Quinte eine weitere Terz, entsteht ein Vierklang, der Septakkord. Der Dominantseptakkord ist ein Durdreiklang mit kleiner Septime: Seine Töne liegen in zwölfstufiger gleichstufiger Stimmung 0, 4, 7 und 10 Halbtöne über dem Grundton (C–E–G–B). Die Bedeutung eines Akkords hängt auch von Kontext, Lage, Rhythmus und Stimmführung ab. Ein einzelner Akkord erklärt noch keinen harmonischen Stil.',
+        ruMarkup:
+          'Добавьте к трезвучию ещё одну терцию над квинтовым тоном — получится аккорд из четырёх звуков, септаккорд. Малый мажорный септаккорд (такое строение имеет доминантсептаккорд) — это мажорное трезвучие с малой септимой: его звуки отстоят от основного тона на 0, 4, 7 и 10 полутонов в двенадцатиступенной равномерной темперации ([[до]] — [[ми]] — [[соль]] — [[си-бемоль]]). Значение аккорда зависит и от контекста, расположения голосов, ритма и голосоведения. Отдельный аккорд не объясняет гармонический стиль целиком.',
+      },
+      text(
+        'In the chord symbols here, C means C major, Cm minor, Cdim or C° diminished and C+ or Caug augmented. C7 specifies the dominant seventh type. After a slash read the bass. Dm/A means D minor with A at the bottom. The symbol leaves the upper voices free. Without a slash the exercise uses the root in the bass.',
+        'Международные обозначения от [[до]] читаются так. C означает мажорное трезвучие, Cm — минорное, Cdim или C° — уменьшённое, C+ или Caug — увеличенное. C7 означает малый мажорный септаккорд. После косой черты указан бас. Dm/A — минорное трезвучие от [[ре]] с [[ля]] в басу. Порядок верхних голосов символ не задаёт. Без черты в упражнении берём основной тон в басу.',
+        'C steht hier für C-Dur, Cm für c-Moll, Cdim oder C° für den verminderten und C+ oder Caug für den übermäßigen Dreiklang. C7 bezeichnet den Dominantseptakkordtyp. Hinter dem Schrägstrich steht der Bass. Dm/A bedeutet d-Moll mit A im Bass. Die Oberstimmen bleiben frei. Ohne Schrägstrich nimmt die Übung den Grundton als Bass.',
+      ),
     ],
     guide: {
       question: {
@@ -133,16 +167,16 @@ const content: TopicBundle = {
           ru: 'Звуки мажорного трезвучия отстоят от основного тона на 0 · 4 · 7 полутонов, минорного — на 0 · 3 · 7: различается только терцовый тон.',
           de: 'Die Töne des Durdreiklangs liegen 0 · 4 · 7 Halbtöne über dem Grundton, die des Molldreiklangs 0 · 3 · 7: Nur der Terzton ist verschieden.',
         },
-        {
-          en: 'Doubling a tone in another octave adds a voice, but no new chord member.',
-          ru: 'Удвоение звука в другой октаве добавляет голос, но не новый звук в состав аккорда.',
-          de: 'Eine Oktavverdopplung fügt eine Stimme hinzu, aber keinen neuen Akkordton.',
-        },
-        {
-          en: 'What a chord means also depends on context, voicing, rhythm and voice leading.',
-          ru: 'Значение аккорда зависит также от контекста, расположения голосов, ритма и голосоведения.',
-          de: 'Die Bedeutung eines Akkords hängt auch von Kontext, Lage, Rhythmus und Stimmführung ab.',
-        },
+        text(
+          'Two minor thirds give a diminished triad. Two major thirds give an augmented triad.',
+          'Две малые терции образуют уменьшённое трезвучие. Две большие образуют увеличенное трезвучие.',
+          'Zwei kleine Terzen ergeben einen verminderten Dreiklang. Zwei große ergeben einen übermäßigen.',
+        ),
+        text(
+          'The bass determines the inversion. Dm/A keeps the fifth in the bass however you arrange the upper voices.',
+          'Обращение определяет бас. В Dm/A внизу остаётся квинтовый тон при любом порядке верхних голосов.',
+          'Der Bass bestimmt die Umkehrung. Bei Dm/A bleibt die Quinte im Bass, egal wie du die Oberstimmen anordnest.',
+        ),
       ],
     },
     sourceId: 'source-047',
@@ -169,7 +203,7 @@ const content: TopicBundle = {
   exercises: [
     {
       id: 'study-chords',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -180,7 +214,22 @@ const content: TopicBundle = {
         ru: 'Найдите основной тон и бас',
         de: 'Finde Grundton und Basston',
       },
-      sourceIds: ['source-047', 'source-066'],
+      sourceIds: [
+        'source-047',
+        'source-066',
+        'source-065',
+        'source-100',
+        'source-101',
+        'source-102',
+        'source-103',
+        'source-104',
+        'source-105',
+        'source-106',
+        'source-107',
+        'source-108',
+        'source-109',
+        'source-120',
+      ],
     },
 
     {
@@ -245,7 +294,7 @@ const content: TopicBundle = {
   concepts: [
     {
       id: 'Chord symbols',
-      version: 1,
+      version: 2,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -257,17 +306,29 @@ const content: TopicBundle = {
         ru: 'Буквенные обозначения аккордов',
         de: 'Akkordsymbole',
       },
-      body: {
-        en: 'A chord symbol names a root and a chord type; a slash can specify a different bass. It does not prescribe one voicing or rhythm. In the Chords topic compare a symbol with its spelled chord tones and bass. Figured bass instead specifies intervals above a given bass; the two systems cannot simply exchange labels.',
-        ru: 'Буквенное обозначение аккорда задаёт основной тон и тип; косая черта может уточнять другой бас. Оно не предписывает единственное расположение или ритм. В разделе «Аккорды» сопоставьте международное обозначение со звуками аккорда и басом. Цифрованный бас, напротив, задаёт интервалы над данным басом; обозначения этих систем нельзя просто заменять друг другом.',
-        de: 'Ein Akkordsymbol nennt Grundton und Akkordtyp; ein Schrägstrich kann einen anderen Basston bestimmen. Es schreibt weder eine einzige Lage noch einen Rhythmus vor. Vergleiche im Thema Akkorde das Symbol mit Akkordtönen und Bass. Generalbass bezeichnet dagegen Intervalle über einem gegebenen Bass; die Systeme können ihre Bezeichnungen nicht einfach austauschen.',
-      },
+      aliases: text(
+        'lead-sheet symbols, slash chord',
+        'буквенно-цифровые обозначения, аккорд с дробью',
+        'Akkordbezeichnung, Slash-Akkord',
+      ),
+      body: text(
+        'The letter names a root. C, Cm, Cdim (C°) and C+ (Caug) specify four triads. C7 adds a minor seventh to C major. A slash names the bass. C/E is an inversion, but in C/F♯ the bass lies outside the triad. Upper voices can vary. In Baroque figured bass the player read intervals above a written bass.',
+        'Буква задаёт основной тон. C, Cm, Cdim (C°) и C+ (Caug) обозначают четыре трезвучия. В C7 к мажорному добавлена малая септима. За чертой указывают бас. C/E — обращение, а в C/F♯ бас не входит в трезвучие. Верхние голоса можно располагать по-разному. В эпоху барокко исполнители читали по цифровке интервалы над выписанным басом.',
+        'Der Buchstabe gibt den Grundton an. C, Cm, Cdim (C°) und C+ (Caug) bezeichnen vier Dreiklänge. C7 ergänzt C-Dur um die kleine Septime. Hinter dem Schrägstrich steht der Bass. C/E ist eine Umkehrung, bei C/Fis gehört der Basston nicht zum Dreiklang. Die Oberstimmen sind frei. Beim barocken Generalbass las man Intervalle über einem notierten Bass.',
+      ),
       relatedTopics: ['repeats'],
-      sourceId: 'source-025',
+      sourceId: 'source-102',
+      furtherSourceIds: [
+        'source-103',
+        'source-104',
+        'source-108',
+        'source-109',
+        'source-025',
+      ],
     },
     {
       id: 'Triad',
-      version: 2,
+      version: 3,
       scopeId: 'western-notation',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -275,16 +336,17 @@ const content: TopicBundle = {
       order: 54,
       reference: false,
       sourceId: 'source-047',
+      furtherSourceIds: ['source-100', 'source-101'],
       title: {
         en: 'Triad',
         ru: 'Трезвучие',
         de: 'Dreiklang',
       },
-      body: {
-        en: 'A chord of three different notes that can be arranged as two stacked thirds. A note doubled in another octave does not count as a new one.',
-        ru: 'Аккорд из трёх разных звуков, которые расположены или могут быть расположены по терциям. Октавное удвоение не считается новым звуком.',
-        de: 'Ein Akkord aus drei verschiedenen Tönen, die sich als zwei übereinandergeschichtete Terzen anordnen lassen. Eine Oktavverdopplung zählt nicht als neuer Ton.',
-      },
+      body: text(
+        'In tertian harmony a chord of three different tones that can be stacked in thirds. G–C–E–G reduces to C–E–G. The extra G doubles the fifth. Compare C–D–G. Those three written notes cannot form a stack of thirds.',
+        'В терцовой гармонии это аккорд из трёх разных звуков, которые можно расположить по терциям. Из [[соль]] — [[до]] — [[ми]] — [[соль]] получаем [[до]] — [[ми]] — [[соль]]. Квинтовый тон был удвоен. Для сравнения, три звука [[до]] — [[ре]] — [[соль]] по терциям не складываются.',
+        'In der Terzharmonik ein Akkord aus drei verschiedenen Tönen, die sich in Terzen schichten lassen. G–C–E–G ergibt C–E–G. Das zusätzliche G verdoppelt die Quinte. Zum Vergleich lassen sich die drei Töne C–D–G nicht in Terzen schichten.',
+      ),
     },
     {
       id: 'Voice leading',
@@ -306,6 +368,115 @@ const content: TopicBundle = {
         ru: 'Движение отдельных мелодических голосов от одного созвучия к следующему.',
         de: 'Die Bewegung einzelner melodischer Stimmen von einem Zusammenklang zum nächsten.',
       },
+    },
+    {
+      id: 'Triad quality',
+      version: 1,
+      scopeId: 'western-notation',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'chords',
+      order: 170,
+      reference: true,
+      sourceId: 'source-100',
+      furtherSourceIds: ['source-065', 'source-105', 'source-106'],
+      relatedTopics: ['intervals'],
+      title: text('Triad quality', 'Вид трезвучия', 'Dreiklangsart'),
+      aliases: text(
+        'major, minor, diminished, augmented',
+        'мажорное, минорное, уменьшённое, увеличенное',
+        'Dur, Moll, vermindert, übermäßig',
+      ),
+      body: text(
+        'The size and order of the two stacked thirds give the quality. In semitones, major is 4 + 3, minor 3 + 4, diminished 3 + 3 and augmented 4 + 4. A perfect fifth alone leaves two possibilities. Check the third to choose between major and minor.',
+        'Вид определяют величина и порядок двух терций. В полутонах мажорное трезвучие строится как 4 + 3, минорное 3 + 4, уменьшённое 3 + 3, увеличенное 4 + 4. Чистая квинта встречается и в мажорном, и в минорном. Различить их помогает терция от основного тона.',
+        'Größe und Reihenfolge der beiden Terzen bestimmen die Art. In Halbtönen hat Dur 4 + 3, Moll 3 + 4, der verminderte Dreiklang 3 + 3 und der übermäßige 4 + 4. Eine reine Quinte kommt sowohl in Dur als auch in Moll vor. Die Terz über dem Grundton entscheidet.',
+      ),
+    },
+    {
+      id: 'Chord members',
+      version: 1,
+      scopeId: 'western-notation',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'chords',
+      order: 171,
+      reference: true,
+      sourceId: 'source-047',
+      furtherSourceIds: [
+        'source-101',
+        'source-105',
+        'source-107',
+        'source-120',
+      ],
+      relatedTopics: ['enharmonics'],
+      title: text('Chord members', 'Аккордовые тоны', 'Akkordtöne'),
+      aliases: text(
+        'root, third, fifth, bass',
+        'основной тон, терцовый тон, квинтовый тон, бас',
+        'Grundton, Terzton, Quintton, Basston',
+      ),
+      body: text(
+        'The root, third and fifth are named from their places in a stack of thirds. The bass is whichever voice sounds lowest. In E–G–C the root is at the top. In Rameau’s theory a succession of roots forms a theoretical line called the fundamental bass.',
+        'Основной, терцовый и квинтовый тоны названы по месту в ряду терций. Бас — самый низкий голос. В [[ми]] — [[соль]] — [[до]] основной тон наверху. У Рамо последовательность основных тонов образует мысленную линию, фундаментальный бас.',
+        'Grundton, Terzton und Quintton haben ihren Namen vom Platz im Terzenstapel. Der Basston ist der tiefste klingende Ton. Bei E–G–C liegt der Grundton oben. Bei Rameau bilden die aufeinanderfolgenden Grundtöne eine gedachte Linie, den Fundamentalbass.',
+      ),
+    },
+    {
+      id: 'Triad inversions',
+      version: 1,
+      scopeId: 'western-notation',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'chords',
+      order: 172,
+      reference: true,
+      sourceId: 'source-066',
+      furtherSourceIds: ['source-103', 'source-107', 'source-120'],
+      relatedTopics: ['intervals'],
+      title: text(
+        'Triad inversions',
+        'Обращения трезвучия',
+        'Dreiklangsumkehrungen',
+      ),
+      aliases: text(
+        'root position, first inversion, second inversion',
+        'основной вид, секстаккорд, квартсекстаккорд',
+        'Grundstellung, Sextakkord, Quartsextakkord',
+      ),
+      body: text(
+        'A triad with its root in the bass is in root position. The third in the bass gives first inversion (C/E), the fifth gives second inversion (C/G). Rameau’s 1722 treatise relates inverted chords to an underlying stack of thirds.',
+        'С основным тоном в басу трезвучие дано в основном виде. Терцовый тон в басу даёт первое обращение, секстаккорд (C/E), квинтовый — второе, квартсекстаккорд (C/G). В трактате 1722 года Рамо связывает обращения аккорда с лежащим в его основе рядом терций.',
+        'Mit dem Grundton im Bass steht ein Dreiklang in Grundstellung. Der Terzton im Bass ergibt die erste Umkehrung, den Sextakkord (C/E), der Quintton die zweite, den Quartsextakkord (C/G). Rameau bezieht Umkehrungen in seiner Abhandlung von 1722 auf einen zugrunde liegenden Terzenstapel.',
+      ),
+    },
+    {
+      id: 'Triad voicing',
+      version: 1,
+      scopeId: 'western-notation',
+      prerequisites: [],
+      locales: ['en', 'ru', 'de'],
+      topicId: 'chords',
+      order: 173,
+      reference: true,
+      sourceId: 'source-105',
+      furtherSourceIds: ['source-100', 'source-102', 'source-104'],
+      relatedTopics: ['note-names'],
+      title: text(
+        'Triad voicing',
+        'Расположение и мелодическое положение',
+        'Lage des Dreiklangs',
+      ),
+      aliases: text(
+        'spacing, top voice, doubling',
+        'тесное, широкое, верхний голос, удвоение',
+        'enge Lage, weite Lage, Oberstimme, Verdopplung',
+      ),
+      body: text(
+        'A voicing places chord tones in particular voices and octaves. In C–E–G the voices are as close as possible. Raise E an octave to make C–G–E. Now the top voice has the third and the spacing is open. The root stays in the bass.',
+        'Расположение показывает, как аккордовые тоны распределены между голосами по высоте. Мелодическое положение определяет верхний голос. В [[до]] — [[ми]] — [[соль]] звуки стоят как можно ближе. Перенос [[ми]] вверх на октаву даёт [[до]] — [[соль]] — [[ми]]. Теперь наверху терцовый тон, а в басу по-прежнему основной.',
+        'Die Lage beschreibt, wie die Akkordtöne auf Stimmen und Oktaven verteilt sind. In C–E–G liegen sie so dicht wie möglich. Setze E eine Oktave höher zu C–G–E. Jetzt liegt die Terz oben, die Abstände sind größer und der Grundton bleibt im Bass.',
+      ),
     },
   ],
 };

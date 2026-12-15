@@ -40,9 +40,11 @@ test('The complete file catalog passes the seven-entity schema and graph checks 
   expect(contentProblems(catalog)).toEqual([]);
   expect(catalogSchema.parse(catalog)).toEqual(catalog);
   expect(catalog.topics.map((topic) => topic.id)).toEqual([...TOPIC_IDS]);
-  expect(catalog.lessons).toHaveLength(19);
-  expect(catalog.experiments).toHaveLength(19);
-  expect(catalog.concepts).toHaveLength(152);
+  expect(catalog.lessons).toHaveLength(28);
+  expect(catalog.experiments).toHaveLength(28);
+  expect(catalog.concepts).toHaveLength(275);
+  expect(view.notationReferences).toHaveLength(150);
+  expect(catalog.sources).toHaveLength(190);
   expect(
     catalog.exercises
       .filter((exercise) => exercise.kind === 'generated')
@@ -131,6 +133,11 @@ test('Prerequisites, forward modules and notation presets resolve to the existin
   for (const topic of catalog.topics) {
     const chapter = chapters.find((entry) => entry.lessons.includes(topic.id));
     expect(topic.prerequisites, topic.id).toEqual(chapter.prerequisites);
+    const sequence = chapters.flatMap((entry) => entry.lessons);
+    for (const id of view.lessonPrerequisites[topic.id])
+      expect(sequence.slice(0, sequence.indexOf(topic.id)), topic.id).toContain(
+        id,
+      );
   }
   expect(
     catalog.lessons

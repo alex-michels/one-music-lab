@@ -12,8 +12,25 @@ function results(query, lang = 'en') {
   };
 }
 
+test('Acoustics and musical form have separate searchable periods and permanent links', () => {
+  const wave = terms.find((term) => term.id === 'Period');
+  const form = terms.find((term) => term.id === 'Musical period');
+  expect(wave.lesson).toBe('sound');
+  expect(form.lesson).toBe('song-form');
+  expect(termAnchor(wave)).toBe('Period');
+  expect(termAnchor(form)).toBe('Musical%20period');
+  for (const lang of ['en', 'ru', 'de']) {
+    for (const article of [wave, form]) {
+      expect(results(article.title[lang], lang).exact).toEqual([article.id]);
+    }
+  }
+  expect(new Set(terms.map(termAnchor)).size).toBe(terms.length);
+});
+
 test.each([
   ['ru', '  BASS   CLEF  ', 'Bass clef'],
+  ['de', 'ступень 0', 'Scala degree'],
+  ['ru', 'Scala-Index', 'Scala degree'],
   ['de', 'высота звука', 'Pitch'],
   ['en', 'Stimmführung', 'Voice leading'],
   ['ru', 'crotchet', 'Duration names and aliases'],

@@ -1,18 +1,53 @@
 {
   "base": "7048228e64a88a7eeedbc957b9fa5d9ac815adf8",
   "digests": {
-    "lessons": "eb5ab806c63a585f9224c47f04d04a7a1a062af020297f589153f312d0405ad9",
-    "terms": "8706865041ed7c5c931ff2405a413744760fbdc32567b2e32bbed6abaf59d684",
+    "lessons": "41471b62a9b324084ed94d3c37218c174628010319c4c69a79726c5758bc16f8",
+    "terms": "a0f86f41b0f561241d41c51dbd916cfec81ed96b6d990dcbe25c4b9960ad6aa8",
     "programme": "4837942d801346bd0cbff0615bc3736a8d4a96c0376be6ca6af80b32c366ab82",
     "figures": "b05324d7cd5e648347e05c4bb4adc9e7c3e89e5e5777d5ebe642fd1ff057cbfe",
-    "references": "092e00edc4263896acc0e97b6ed07e229f907e4a45e15a0cd42328f95743570d",
+    "references": "79a07f45fee23ff78abc352ee50b650b968f750a233a88f25c7d915b2309717f",
     "sourceAliases": "43f62459da8355ec3e7cfe1e90e5283ae1c7bc35b2eb0f3eb4bbfff8117a1f16",
     "rules": "dd89271646a81c71a799257ddead03470eca26af040c0d8446d3f22937f9ea27",
     "presets": "f1582da99779e4857255686a2ccabfd12199600d4ea406429a147d6e4d924053",
     "diagnostic": "b8697bcf95564a43ddb9c2b7d71844112109194917fe6d0dc0bbf5956fa5f6d0",
-    "course": "ad83e35a3e179efdaa297d447f9aa0a224bf67c12b3dd570277f58c3a980b01a"
+    "course": "d33b2196f00633e18816d57036c68aa3b3720ec7d14dcb6cd0a2885cb2fdd589"
   },
   "reviewed": [
+    {
+      "date": "2026-12-15",
+      "record": "docs/beats.md",
+      "fingerprints": ["lessons", "terms", "references"]
+    },
+    {
+      "date": "2026-12-15",
+      "record": "docs/temperaments.md",
+      "fingerprints": ["lessons", "terms", "references"]
+    },
+    {
+      "date": "2026-12-15",
+      "record": "docs/scala.md",
+      "fingerprints": ["lessons", "terms", "references", "course"]
+    },
+    {
+      "date": "2026-12-15",
+      "record": "docs/listening-context.md",
+      "fingerprints": ["lessons", "terms", "references", "course"]
+    },
+    {
+      "date": "2026-12-15",
+      "record": "docs/timbre-workshop.md",
+      "fingerprints": ["lessons", "terms", "references"]
+    },
+    {
+      "date": "2026-12-15",
+      "record": "docs/ear-copy.md",
+      "fingerprints": ["lessons", "terms", "references", "course"]
+    },
+    {
+      "date": "2026-12-15",
+      "record": "docs/cadences.md",
+      "fingerprints": ["lessons", "terms", "references", "course"]
+    },
     {
       "date": "2026-12-15",
       "record": "docs/performance-source-review.md",

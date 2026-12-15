@@ -1,4 +1,17 @@
 import type { Source } from './schema';
+import intervalSources from './interval-sources';
+import scaleSources from './scale-sources';
+import triadSources from './triad-sources';
+import cadenceSources from './cadence-sources';
+import motiveSources from './motive-sources';
+import songSources from './song-sources';
+import practiceSources from './practice-sources';
+import earCopySources from './ear-copy-sources';
+import contextSources from './context-sources';
+import beatsSources from './beats-sources';
+import temperamentSources from './temperament-sources';
+import scalaSources from './scala-sources';
+import timbreSources from './timbre-sources';
 
 const checked = {
   verification: 'checked',
@@ -17,6 +30,19 @@ const textbook = {
 } satisfies Partial<Source>;
 
 const content: Source[] = [
+  ...intervalSources,
+  ...scaleSources,
+  ...triadSources,
+  ...cadenceSources,
+  ...motiveSources,
+  ...songSources,
+  ...practiceSources,
+  ...earCopySources,
+  ...contextSources,
+  ...beatsSources,
+  ...temperamentSources,
+  ...scalaSources,
+  ...timbreSources,
   {
     ...textbook,
     id: 'source-079',

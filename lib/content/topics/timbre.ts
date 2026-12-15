@@ -1,23 +1,243 @@
-import type { TopicBundle } from '../schema';
+import { localizedText as t, type LocalText } from '../../i18n';
+import type { Concept, TopicBundle } from '../schema';
+
+function term(
+  order: number,
+  id: string,
+  title: LocalText,
+  aliases: LocalText,
+  body: LocalText,
+  sourceId: string,
+  furtherSourceIds: string[] = [],
+): Concept {
+  return {
+    id,
+    order,
+    title,
+    aliases,
+    body,
+    sourceId,
+    furtherSourceIds,
+    reference: true,
+    version: 1,
+    scopeId: 'acoustics',
+    prerequisites: [],
+    locales: ['en', 'ru', 'de'],
+    topicId: 'timbre',
+    relatedTopics: ['sound', 'dynamics'],
+  };
+}
+const terms = [
+  term(
+    274,
+    'Sound partial',
+    t('Partial', 'Частичный тон', 'Teilton'),
+    t('sinusoidal component', 'составляющая звука', 'Sinuskomponente'),
+    t(
+      'One sinusoidal component of a sound. In a harmonic series its frequency is a whole-number multiple of the fundamental. Bells can also have inharmonic partials.',
+      'Одна синусоидальная составляющая звука. В гармоническом ряду её частота кратна основной. У колоколов встречаются и негармонические частичные тоны.',
+      'Eine sinusförmige Komponente eines Klangs. In der harmonischen Reihe ist ihre Frequenz ein ganzzahliges Vielfaches der Grundfrequenz. Glocken können auch unharmonische Teiltöne haben.',
+    ),
+    'source-205',
+    ['source-206'],
+  ),
+  term(
+    275,
+    'Overtone',
+    t('Overtone', 'Обертон', 'Oberton'),
+    t('upper partial', 'верхний частичный тон', 'oberer Teilton'),
+    t(
+      'A partial above the fundamental. In a complete harmonic series the first overtone is harmonic 2. At 220 Hz the series starts at 220 Hz and its first overtone is at 440 Hz.',
+      'Частичный тон выше основного. В полном гармоническом ряду первый обертон — вторая гармоника. При основной частоте 220 Гц ряд начинается с 220 Гц, а первый обертон имеет частоту 440 Гц.',
+      'Teilton oberhalb des Grundtons. In der vollständigen harmonischen Reihe ist der erste Oberton die zweite Harmonische. Bei 220 Hz Grundfrequenz beginnt die Reihe mit 220 Hz und der erste Oberton liegt bei 440 Hz.',
+    ),
+    'source-205',
+    ['source-068'],
+  ),
+  term(
+    276,
+    'Sound spectrum',
+    t('Amplitude spectrum', 'Амплитудный спектр', 'Amplitudenspektrum'),
+    t('frequency spectrum', 'спектр звука', 'Frequenzspektrum'),
+    t(
+      'A description of how strong the components at different frequencies are. Check the reference for the vertical scale. The generator compares each harmonic with the fundamental. The five-tone mixer divides by the sum of the five weights.',
+      'Показывает амплитуды составляющих на разных частотах. Уточните, с чем сравниваются значения. В генераторе амплитуды гармоник отнесены к амплитуде основного тона, в смеси пяти синусоид — к сумме пяти весов.',
+      'Zeigt die Stärke der Komponenten bei verschiedenen Frequenzen. Prüfe den Bezug der Skala. Der Generator vergleicht jede Harmonische mit dem Grundton. Der Mischer teilt durch die Summe der fünf Gewichte.',
+    ),
+    'source-206',
+    ['source-216'],
+  ),
+  term(
+    277,
+    'Amplitude envelope',
+    t('Amplitude envelope', 'Амплитудная огибающая', 'Amplitudenhüllkurve'),
+    t('level over time', 'изменение амплитуды во времени', 'Amplitudenverlauf'),
+    t(
+      'The way amplitude changes during a sound. A rapid onset can help us recognize an instrument. A single shared envelope in the lab changes the strengths of all five components in the same proportion.',
+      'Показывает, как меняется амплитуда на протяжении звука. Быстрое начало может помочь узнать инструмент. В лаборатории одна огибающая меняет амплитуды пяти составляющих в одной пропорции.',
+      'Verlauf der Amplitude während eines Klangs. Ein rascher Einsatz kann beim Erkennen eines Instruments helfen. Im Labor verändert eine gemeinsame Hüllkurve alle fünf Amplituden im gleichen Verhältnis.',
+    ),
+    'source-209',
+    ['source-207'],
+  ),
+  term(
+    278,
+    'ADSR envelope',
+    t('ADSR envelope', 'Огибающая ADSR', 'ADSR-Hüllkurve'),
+    t(
+      'attack, decay, sustain, release',
+      'атака, спад, поддержка, затухание',
+      'Anstieg, Abfall, Haltepegel, Ausklingen',
+    ),
+    t(
+      'In the classic synthesizer model attack times the rise to the peak and decay times the drop to sustain. Sustain sets the held level. Release times the fade after key-up. A, D and R are times. S is a level.',
+      'В классической модели синтезатора атака задаёт время нарастания до пика, спад — время до уровня поддержки. Поддержка задаёт уровень при удержании клавиши. Затухание задаёт время после отпускания до исчезновения звука.',
+      'Im klassischen Synthesizermodell gibt Attack die Anstiegszeit zum Maximum an, Decay die Zeit bis zum Haltepegel. Sustain bestimmt diesen Pegel. Release bestimmt die Ausklingzeit nach dem Loslassen der Taste.',
+    ),
+    'source-209',
+  ),
+  term(
+    279,
+    'Decibel',
+    t('Decibel', 'Децибел', 'Dezibel'),
+    t('dB, level difference', 'дБ, разность уровней', 'dB, Pegeldifferenz'),
+    t(
+      'A logarithmic way of expressing a ratio. For a power ratio use 10 log₁₀. For a ratio of pressures or linear amplitudes use 20 log₁₀. Always name the reference.',
+      'Способ выразить отношение величин через логарифм. Для отношения мощностей берут 10 log₁₀, для отношения давлений или линейных амплитуд — 20 log₁₀. Важно указать опорную величину.',
+      'Logarithmisches Maß für ein Verhältnis. Für ein Leistungsverhältnis gilt 10 log₁₀, für ein Verhältnis von Schalldrücken oder linearen Amplituden 20 log₁₀. Nenne stets die Bezugsgröße.',
+    ),
+    'source-213',
+    ['source-211', 'source-212'],
+  ),
+  term(
+    280,
+    'Digital peak level',
+    t(
+      'Digital peak level',
+      'Цифровой пиковый уровень',
+      'Digitaler Spitzenpegel',
+    ),
+    t('sample peak, dBFS', 'пик отсчётов, dBFS', 'Sample-Peak, dBFS'),
+    t(
+      'Here the largest absolute sample value is compared with digital full scale 1. A peak of 1 gives 0 dBFS. A peak of 0.5 gives about −6.02 dBFS. Zero amplitude is silence, written −∞ dBFS.',
+      'Максимальный модуль цифрового отсчёта здесь сравнивается с единицей, полной шкалой. Пик 1 даёт 0 dBFS. Пик 0,5 даёт около −6,02 dBFS. Нулевой амплитуде соответствует тишина, −∞ dBFS.',
+      'Der größte Betrag eines Abtastwerts wird hier auf die digitale Vollaussteuerung 1 bezogen. Spitze 1 ergibt 0 dBFS, Spitze 0,5 etwa −6,02 dBFS. Amplitude null bedeutet Stille, −∞ dBFS.',
+    ),
+    'source-210',
+    ['source-211', 'source-217'],
+  ),
+  term(
+    281,
+    'Sound pressure level',
+    t('Sound pressure level', 'Уровень звукового давления', 'Schalldruckpegel'),
+    t(
+      'SPL, RMS pressure',
+      'SPL, среднеквадратичное давление',
+      'SPL, Effektivwert',
+    ),
+    t(
+      'In air, 20 log₁₀ of the ratio of RMS sound pressure to 20 micropascals. RMS means square the pressure changes, average over the interval and take the square root. The browser has no acoustic calibration at your ear.',
+      'В воздухе это 20 log₁₀ отношения среднеквадратичного звукового давления к 20 микропаскалям. Чтобы получить среднеквадратичное значение, возведите отклонения давления в квадрат, усредните за выбранное время и извлеките корень. Браузер не откалиброван для измерения у уха.',
+      'In Luft 20 log₁₀ des Verhältnisses von effektivem Schalldruck zu 20 Mikropascal. Für den Effektivwert quadriert man die Druckschwankungen, mittelt sie über die gewählte Zeit und zieht die Wurzel. Der Browser ist für die Messung am Ohr nicht kalibriert.',
+    ),
+    'source-212',
+    ['source-214', 'source-062'],
+  ),
+  term(
+    282,
+    'Sound intensity',
+    t('Sound intensity', 'Интенсивность звука', 'Schallintensität'),
+    t(
+      'power per unit area',
+      'мощность на единицу площади',
+      'Leistung pro Fläche',
+    ),
+    t(
+      'Mean sound power passing through a unit area perpendicular to the direction of propagation. It is measured in W/m². In a lossless spherical wave the same power crosses each surrounding sphere.',
+      'Средняя звуковая мощность, проходящая через единицу площади перпендикулярно направлению распространения. Измеряется в Вт/м². В сферической волне без потерь через каждую окружающую источник сферу проходит одна и та же мощность.',
+      'Mittlere Schallleistung pro Fläche senkrecht zur Ausbreitungsrichtung, gemessen in W/m². Bei verlustfreier kugelförmiger Ausbreitung durchquert dieselbe Leistung jede Kugel um die Quelle.',
+    ),
+    'source-213',
+  ),
+  term(
+    283,
+    'Inverse square law',
+    t(
+      'Inverse-square law',
+      'Закон обратных квадратов',
+      'Abstandsquadratgesetz',
+    ),
+    t('spherical spreading', 'сферическое распространение', 'Kugelausbreitung'),
+    t(
+      'For an ideal point source radiating uniformly in a free field without losses, intensity is proportional to 1/r². Doubling distance quarters intensity. In the far field the sound pressure level drops by about 6 dB. Reflections can change this result.',
+      'Для идеального точечного источника с равномерным излучением в свободном поле без потерь интенсивность пропорциональна 1/r². На удвоенном расстоянии она вчетверо меньше. В дальней зоне уровень звукового давления снижается примерно на 6 дБ. Отражения могут изменить результат.',
+      'Bei einer idealen, gleichmäßig abstrahlenden Punktquelle im verlustfreien Freifeld ist die Intensität proportional zu 1/r². Doppelter Abstand ergibt ein Viertel der Intensität. Im Fernfeld sinkt der Schalldruckpegel um etwa 6 dB. Reflexionen können das Ergebnis ändern.',
+    ),
+    'source-213',
+    ['source-214'],
+  ),
+  term(
+    284,
+    'Perceived loudness',
+    t('Loudness', 'Громкость', 'Lautheit'),
+    t(
+      'perceived volume',
+      'слуховое ощущение громкости',
+      'empfundene Lautstärke',
+    ),
+    t(
+      'How loud a sound seems. Frequency and timbre influence the impression. Equal sound pressure levels can sound different in loudness, as illustrated by equal-loudness contours studied by Fletcher and Munson in 1933.',
+      'Ощущение того, насколько громким слышится звук. На него влияют частота и тембр. При одинаковом уровне звукового давления громкость может различаться. Это показывают кривые равной громкости, которые в 1933 году исследовали Флетчер и Мансон.',
+      'Wie laut ein Klang erscheint. Frequenz und Klangfarbe beeinflussen den Eindruck. Gleiche Schalldruckpegel können verschieden laut wirken. Das zeigen die Kurven gleicher Lautheit, die Fletcher und Munson 1933 untersuchten.',
+    ),
+    'source-208',
+    ['source-043'],
+  ),
+  term(
+    285,
+    'Pitch register',
+    t('Register', 'Регистр', 'Register'),
+    t('pitch region', 'область высот', 'Tonlage'),
+    t(
+      'A region of pitch, for example low or high in a given voice. Moving a melody up an octave changes its register. Its rhythm may stay exactly the same.',
+      'Область высот, например нижняя или верхняя для данного голоса. Перенос мелодии на октаву выше меняет её регистр. Ритм может остаться прежним.',
+      'Tonhöhenbereich, etwa tief oder hoch innerhalb einer Stimme. Versetzt man eine Melodie um eine Oktave nach oben, ändert sich ihr Register. Der Rhythmus kann gleich bleiben.',
+    ),
+    'source-215',
+  ),
+  term(
+    286,
+    'Musical texture',
+    t('Musical texture', 'Фактура', 'Satzstruktur'),
+    t('voices, layers', 'голоса, слои', 'Textur, Stimmen'),
+    t(
+      'How the voices fit together, including their number and rhythmic activity. Adding a moving bass under a held melody changes texture. Adding a harmonic to one synthesized note changes its spectrum.',
+      'Организация голосов, включая их число и ритмическую активность. Добавьте под выдержанный звук мелодии движущийся бас. Изменится фактура. Если же к одному синтезированному тону добавить гармонику, изменится его спектр.',
+      'Zusammenspiel der Stimmen, einschließlich ihrer Zahl und rhythmischen Aktivität. Ein bewegter Bass unter einem gehaltenen Melodieton verändert die Satzstruktur. Eine zusätzliche Harmonische im synthetisierten Ton ändert sein Spektrum.',
+    ),
+    'source-215',
+    ['source-206'],
+  ),
+];
 
 const content: TopicBundle = {
   topic: {
     id: 'timbre',
-    version: 2,
+    version: 3,
     scopeId: 'acoustics',
     prerequisites: ['sound', 'tempo', 'chords'],
     locales: ['en', 'ru', 'de'],
     kind: 'tone',
     module: 'F15',
-    roadmapIds: ['080', '081'],
+    roadmapIds: ['079', '080', '081', '082', '083'],
     lessonIds: ['timbre'],
     experimentIds: ['timbre'],
     exerciseIds: ['entry-timbre', 'study-timbre'],
-    conceptIds: ['Harmonic', 'Timbre'],
+    conceptIds: ['Harmonic', 'Timbre', ...terms.map((item) => item.id)],
   },
   lesson: {
     id: 'timbre',
-    version: 2,
+    version: 3,
     scopeId: 'acoustics',
     prerequisites: [],
     locales: ['en', 'ru', 'de'],
@@ -32,17 +252,22 @@ const content: TopicBundle = {
       ru: 'Тембр',
       de: 'Klangfarbe',
     },
-    summary: {
-      en: 'Explore the partials inside a sound.',
-      ru: 'Исследуйте составляющие звука.',
-      de: 'Entdecke die Teiltöne eines Klangs.',
-    },
+    summary: t(
+      'Build a sound from five sine waves. Shape its onset and release, then distinguish a digital peak from a pressure level in air.',
+      'Соберите звук из пяти синусоид, измените его начало и окончание. Научитесь различать цифровой пик и уровень звукового давления в воздухе.',
+      'Setze einen Klang aus fünf Sinustönen zusammen. Gestalte Einsatz und Ausklang und unterscheide digitale Spitzen von Schalldruckpegeln in Luft.',
+    ),
     formula: {
       en: 'fₖ = k × f₁',
       ru: 'fₖ = k × f₁',
       de: 'fₖ = k × f₁',
     },
     paragraphs: [
+      t(
+        'Start with the diagrams in silence. If you listen, keep the volume low, limit listening time and take quiet breaks. The risk to hearing depends on level, duration and repeated exposure. The device slider cannot tell us the pressure at your ear.',
+        'Начните со схем без звука. Если включаете примеры, оставляйте громкость небольшой, ограничивайте время и делайте перерывы в тишине. Для слуха важны уровень звука, длительность и частота воздействия. По положению регулятора нельзя определить давление у уха.',
+        'Beginne ohne Ton mit den Grafiken. Höre die Beispiele leise, begrenze die Dauer und mache ruhige Pausen. Für das Gehör zählen Pegel, Dauer und Häufigkeit der Belastung. Die Reglerstellung verrät den Schalldruck am Ohr nicht.',
+      ),
       {
         en: 'A sine wave contains a single frequency. More complex periodic waves contain harmonics at whole-number multiples of the fundamental. In fₖ = k × f₁, f₁ is the fundamental frequency and k = 1, 2, 3, … is the harmonic number. A 220 Hz fundamental gives harmonics at 220, 440, 660 Hz and so on. Their relative strengths help shape the timbre.',
         ru: 'Синусоида содержит одну частоту. Более сложные периодические колебания содержат гармоники с частотами, кратными основной. В формуле fₖ = k × f₁ символ f₁ обозначает основную частоту, а k = 1, 2, 3, … — номер гармоники. При основной частоте 220 Гц гармоники имеют частоты 220, 440, 660 Гц и так далее. Соотношение их силы влияет на тембр.',
@@ -53,6 +278,36 @@ const content: TopicBundle = {
         ru: 'Идеальные прямоугольная и треугольная волны содержат только нечётные гармоники (k = 1, 3, 5, …), но звучат по-разному: у прямоугольной амплитуда k-й гармоники убывает как 1/k, у треугольной — как 1/k², так что её третья гармоника имеет одну девятую амплитуды основного тона, а не одну треть. Идеальная пилообразная волна содержит все гармоники, и чётные, и нечётные, с амплитудами, убывающими как 1/k. Тембр реальных инструментов также зависит от атаки, затухания, шумов и иногда негармонических обертонов. Одна форма волны не моделирует инструмент полностью.',
         de: 'Ideale Rechteck- und Dreieckschwingungen enthalten beide nur ungeradzahlige Harmonische (k = 1, 3, 5, …) und klingen dennoch verschieden: Beim Rechteck nimmt die Amplitude der k-ten Harmonischen mit 1/k ab, beim Dreieck mit 1/k² – seine dritte Harmonische hat also ein Neuntel statt ein Drittel der Grundtonamplitude. Eine ideale Sägezahnschwingung enthält alle Harmonischen, gerade wie ungerade, mit Amplituden proportional zu 1/k. Die Klangfarbe realer Instrumente hängt auch von Einschwingvorgang, Abklingen, Geräuschanteilen und mitunter nicht harmonischen Teiltönen ab. Eine Wellenform allein ist noch kein Instrumentenmodell.',
       },
+      t(
+        'A partial is one component of the sound. In the complete harmonic series the first overtone is harmonic 2. A bell can also contain partials outside the series. In the amplitude spectrum read each frequency from its label and compare the bars for the component amplitudes. A zero weight leaves a gap at that harmonic.',
+        'Частичный тон — одна из составляющих звука. В полном гармоническом ряду первый обертон — вторая гармоника. В звуке колокола бывают и частичные тоны вне этого ряда. В амплитудном спектре найдите частоту по подписи и сравните длины полос. Нулевой вес оставляет пропуск на месте гармоники.',
+        'Ein Teilton ist ein Bestandteil des Klangs. In der vollständigen harmonischen Reihe ist der erste Oberton die zweite Harmonische. Eine Glocke kann auch Teiltöne außerhalb der Reihe haben. Lies im Amplitudenspektrum die Frequenz ab und vergleiche die Balkenlängen. Bei Gewicht null fehlt die entsprechende Harmonische.',
+      ),
+      t(
+        'Now keep the mixture fixed and change its amplitude over time. In the ADSR model attack rises to the peak, decay drops to the sustain level, and release fades to zero after key-up. A, D and R are durations. S is a level. With S at 50% the amplitude holds at half the peak. With S at 100% the decay segment stays flat.',
+        'Сохраните состав смеси и измените амплитуду во времени. В модели ADSR атака ведёт к пику, спад — к уровню поддержки, затухание после отпускания клавиши — к нулю. A, D и R задают время. S задаёт уровень. При S = 50 % амплитуда удерживается на половине пика. При S = 100 % участок спада горизонтален.',
+        'Behalte die Mischung bei und ändere ihre Amplitude über die Zeit. Im ADSR-Modell steigt Attack zum Maximum an. Decay führt zum Haltepegel Sustain. Release führt nach dem Loslassen der Taste zurück auf null. A, D und R sind Zeiten, S ist ein Pegel. Bei S = 50 % hält die Amplitude die Hälfte des Maximums. Bei S = 100 % bleibt die Decay-Phase waagerecht.',
+      ),
+      t(
+        'Listen to a short passage in layers. What gives a note its colour? How high is the line in its register? How many voices move and with what rhythm? That describes texture. What gets louder or softer? That describes dynamics. Adding a bass line changes the texture. A gradual increase in level can leave the number of voices unchanged.',
+        'Разберите короткий отрывок по признакам. Что придаёт звуку тембровую окраску? В каком регистре звучит мелодия? Сколько движется голосов и каков их ритм? Так описывают фактуру. Что звучит громче, что тише? Так описывают динамику. Добавление басовой линии меняет фактуру. Постепенное усиление звука возможно и при неизменном числе голосов.',
+        'Höre auf einzelne Merkmale. Was prägt die Klangfarbe? In welchem Register liegt die Melodie? Wie viele Stimmen bewegen sich in welchem Rhythmus? Das beschreibt die Satzstruktur. Was wird lauter oder leiser? Das beschreibt die Dynamik. Ein zusätzlicher Bass verändert die Satzstruktur. Die Lautstärke kann auch bei gleichbleibender Stimmenzahl zunehmen.',
+      ),
+      t(
+        'Loudness is what you perceive. Frequency and timbre matter too. A gain of 0.5 halves each digital sample. It need not sound half as loud. A decibel expresses a ratio, so check the reference first. For an amplitude ratio x, use 20 log₁₀(x). For an intensity ratio use 10 log₁₀(x).',
+        'Громкость — слуховое ощущение. На него влияют также частота и тембр. Коэффициент усиления 0,5 уменьшает каждый цифровой отсчёт вдвое. Громкость при этом не обязана уменьшиться вдвое. Децибел выражает отношение, поэтому сначала найдите опорную величину. Для отношения амплитуд x берут 20 log₁₀(x), для отношения интенсивностей — 10 log₁₀(x).',
+        'Lautheit ist eine Empfindung. Frequenz und Klangfarbe spielen ebenfalls mit. Ein Verstärkungsfaktor von 0,5 halbiert jeden digitalen Abtastwert. Das muss nicht halb so laut wirken. Dezibel drücken ein Verhältnis aus. Prüfe zuerst die Bezugsgröße. Für ein Amplitudenverhältnis x gilt 20 log₁₀(x), für ein Intensitätsverhältnis 10 log₁₀(x).',
+      ),
+      t(
+        'For a digital sample peak, 1 means full scale and gives 0 dBFS. A peak of 0.5 gives about −6.02 dBFS. For sound pressure in air compare the root-mean-square pressure with 20 micropascals. A model pressure of 0.02 Pa is 1000 times that reference. Since 10³ = 1000, its level is 20 × 3 = 60 dB SPL. These two examples have independent inputs.',
+        'Для пикового значения цифровых отсчётов 1 означает полную шкалу, 0 dBFS. При пике 0,5 получаем примерно −6,02 dBFS. В воздухе среднеквадратичное звуковое давление сравнивают с 20 микропаскалями. Модельное давление 0,02 Па больше опорного в 1000 раз. Поскольку 10³ = 1000, уровень равен 20 × 3 = 60 дБ SPL. У двух примеров независимые исходные данные.',
+        'Bei digitalen Spitzen entspricht 1 der Vollaussteuerung mit 0 dBFS. Eine Spitze von 0,5 ergibt etwa −6,02 dBFS. In Luft vergleicht man den effektiven Schalldruck mit 20 Mikropascal. Ein Modelldruck von 0,02 Pa ist das Tausendfache davon. Wegen 10³ = 1000 beträgt der Pegel 20 × 3 = 60 dB SPL. Die beiden Beispiele haben unabhängige Eingaben.',
+      ),
+      t(
+        'Imagine an ideal point source of constant power radiating equally in every direction. With negligible losses or reflections the same power crosses every sphere of area 4πr². At twice the distance the area is four times as large, so intensity is one quarter. In this far-field model the pressure halves and the pressure level falls by about 6 dB. Nearby sources, reflecting rooms and headphones need other information.',
+        'Представьте точечный источник постоянной мощности с одинаковым излучением во все стороны. Если потерями и отражениями можно пренебречь, через любую сферу площадью 4πr² проходит одна и та же мощность. Удвоим расстояние. Площадь станет вчетверо больше, интенсивность — вчетверо меньше. В этой модели дальней зоны давление уменьшится вдвое, его уровень снизится примерно на 6 дБ. Для ближней зоны, комнаты с отражениями и наушников нужны другие данные.',
+        'Eine ideale Punktquelle strahlt mit konstanter Leistung gleichmäßig in alle Richtungen. Bei vernachlässigbaren Verlusten und Reflexionen durchquert dieselbe Leistung jede Kugelfläche 4πr². Beim doppelten Abstand vervierfacht sich die Fläche, die Intensität sinkt auf ein Viertel. Im Fernfeld dieses Modells halbiert sich der Schalldruck und sein Pegel sinkt um etwa 6 dB. Für Nahfeld, reflektierende Räume und Kopfhörer braucht man weitere Angaben.',
+      ),
     ],
     guide: {
       question: {
@@ -106,20 +361,20 @@ const content: TopicBundle = {
           de: 'Eine Sinusschwingung enthält eine einzige Frequenz; komplexere periodische Schwingungen enthalten Harmonische bei ganzzahligen Vielfachen der Grundfrequenz.',
         },
         {
-          en: 'The harmonic numbered k lies at k times the fundamental frequency, fₖ = k × f₁: a 220 Hz fundamental gives 220, 440, 660 Hz and so on.',
-          ru: 'Частота гармоники с номером k равна основной частоте, умноженной на k (fₖ = k × f₁): при основной частоте 220 Гц это 220, 440, 660 Гц и так далее.',
-          de: 'Die Harmonische mit der Nummer k liegt beim k-Fachen der Grundfrequenz, fₖ = k × f₁: Bei einer Grundfrequenz von 220 Hz sind das 220, 440, 660 Hz und so weiter.',
-        },
-        {
           en: 'Two sounds with the same fundamental frequency can differ in timbre when the relative strengths of their harmonics differ.',
           ru: 'Два звука с одинаковой основной частотой могут различаться тембром, если у них разное соотношение силы гармоник.',
           de: 'Zwei Klänge mit derselben Grundfrequenz können sich in der Klangfarbe unterscheiden, wenn das Stärkeverhältnis ihrer Harmonischen verschieden ist.',
         },
-        {
-          en: 'A waveform alone is not an instrument model: attack, decay and noise also shape the timbre of real instruments.',
-          ru: 'Одна форма волны не моделирует инструмент полностью: на тембр реальных инструментов влияют также атака, затухание и шумы.',
-          de: 'Eine Wellenform allein ist noch kein Instrumentenmodell: Auch Einschwingvorgang, Abklingen und Geräuschanteile prägen die Klangfarbe realer Instrumente.',
-        },
+        t(
+          'In the ADSR model, A, D and R are times. S is the level held before key-up.',
+          'В модели ADSR параметры A, D и R задают время. S — уровень, который сохраняется до отпускания клавиши.',
+          'Im ADSR-Modell sind A, D und R Zeiten. S ist der Pegel, der bis zum Loslassen der Taste gehalten wird.',
+        ),
+        t(
+          'A peak in dBFS refers to digital full scale. To find the level in dB SPL you need the sound pressure in air.',
+          'Пик в dBFS измеряют относительно полной цифровой шкалы. Для расчёта уровня в дБ SPL нужно знать звуковое давление в воздухе.',
+          'Ein Spitzenwert in dBFS bezieht sich auf digitale Vollaussteuerung. Für den Pegel in dB SPL brauchst du den Schalldruck in Luft.',
+        ),
       ],
     },
     sourceId: 'source-043',
@@ -148,7 +403,7 @@ const content: TopicBundle = {
   exercises: [
     {
       id: 'study-timbre',
-      version: 1,
+      version: 2,
       scopeId: 'acoustics',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -159,7 +414,24 @@ const content: TopicBundle = {
         ru: 'Прочитайте гармонический спектр',
         de: 'Lies ein harmonisches Spektrum',
       },
-      sourceIds: ['source-068', 'source-043'],
+      sourceIds: [
+        'source-068',
+        'source-043',
+        'source-062',
+        'source-205',
+        'source-206',
+        'source-207',
+        'source-208',
+        'source-209',
+        'source-210',
+        'source-211',
+        'source-212',
+        'source-213',
+        'source-214',
+        'source-215',
+        'source-216',
+        'source-217',
+      ],
     },
 
     {
@@ -224,7 +496,7 @@ const content: TopicBundle = {
   concepts: [
     {
       id: 'Harmonic',
-      version: 2,
+      version: 3,
       scopeId: 'acoustics',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -232,6 +504,12 @@ const content: TopicBundle = {
       order: 51,
       reference: false,
       sourceId: 'source-068',
+      furtherSourceIds: ['source-205', 'source-216'],
+      aliases: t(
+        'harmonic partial, harmonic series',
+        'гармонический частичный тон, обертоновый ряд',
+        'Harmonische, harmonische Reihe',
+      ),
       title: {
         en: 'Harmonic',
         ru: 'Гармоника',
@@ -245,7 +523,7 @@ const content: TopicBundle = {
     },
     {
       id: 'Timbre',
-      version: 2,
+      version: 3,
       scopeId: 'acoustics',
       prerequisites: [],
       locales: ['en', 'ru', 'de'],
@@ -253,17 +531,20 @@ const content: TopicBundle = {
       order: 52,
       reference: false,
       sourceId: 'source-043',
+      furtherSourceIds: ['source-207', 'source-209', 'source-215'],
+      aliases: t('tone colour', 'окраска звука', 'Tonfarbe'),
       title: {
         en: 'Timbre',
         ru: 'Тембр',
         de: 'Klangfarbe',
       },
-      body: {
-        en: 'The qualities that distinguish sounds beyond pitch and loudness, including spectrum and temporal envelope.',
-        ru: 'Качества, отличающие звуки помимо высоты и громкости, включая спектр и развитие во времени.',
-        de: 'Eigenschaften, die Klänge unabhängig von Tonhöhe und Lautstärke unterscheiden, darunter Spektrum und zeitliche Hüllkurve.',
-      },
+      body: t(
+        'The qualities that distinguish sounds beyond pitch and loudness. In 1863 Helmholtz discussed the contribution of the relative strengths of harmonics. The way a sound starts and changes in time also matters.',
+        'Свойства, по которым звуки различаются помимо высоты и громкости. В 1863 году Гельмгольц описал роль соотношений силы гармоник. Важны и начало звука, и его дальнейшее развитие во времени.',
+        'Eigenschaften, die Klänge über Tonhöhe und Lautheit hinaus unterscheiden. Helmholtz beschrieb 1863 den Beitrag der relativen Stärke der Harmonischen. Auch der Einsatz und die zeitliche Entwicklung spielen eine Rolle.',
+      ),
     },
+    ...terms,
   ],
 };
 export default content;

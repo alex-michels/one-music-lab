@@ -151,6 +151,126 @@ test('A restored zero lab volume explains the silent route in both lesson and pr
   }
 });
 
+test('Pitch workshops and their source sections travel with the topic and can be studied in silence', async () => {
+  const saved = emptyProfile();
+  saved.lab.volume = 0;
+  const create = vi.fn();
+  vi.stubGlobal('AudioContext', create);
+  await page.viewport(360, 780);
+  await mount();
+  try {
+    await act(async () => profileStore.replace(saved));
+    for (const [lang, topic, notice] of [
+      ['ru', 'intervals', 'Громкость в лаборатории'],
+      ['de', 'scales', 'Lautstärke im Klanglabor'],
+      ['en', 'chords', 'Sound lab volume is 0%'],
+      ['de', 'timbre', 'Lautstärke im Klanglabor'],
+    ]) {
+      await visit('#/' + lang + '/t/' + topic + '/read');
+      const heading = container.querySelector('.pitch-workshop h2').textContent;
+      expect(heading.trim()).toBeTruthy();
+      await visit('#/' + lang + '/t/' + topic + '/drill');
+      expect(container.querySelector('.pitch-workshop h2').textContent).toBe(
+        heading,
+      );
+      expect(container.querySelector('main').textContent).toContain(notice);
+      expect(container.querySelector('.lesson-listen')).toBeNull();
+      expect(container.querySelector('.pitch-workshop select')).toBeTruthy();
+      const list = container.querySelector('.foundation-study details');
+      await click(list.querySelector('summary'));
+      expect(list.querySelectorAll('li p').length).toBeGreaterThan(2);
+      expect(list.textContent).not.toMatch(/undefined|null/);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(361);
+    }
+    await visit('#/en/t/cadences/play');
+    expect(container.querySelector('main').textContent).toContain(
+      'Sound lab volume is 0%',
+    );
+    expect(container.querySelector('.cadence-chords')).toBeTruthy();
+    expect(container.querySelector('.lesson-listen')).toBeNull();
+    await visit('#/en/t/cadences/drill');
+    expect(container.querySelector('.pitch-workshop')).toBeNull();
+    expect(container.querySelector('main').textContent).not.toContain(
+      'Sound lab volume is 0%',
+    );
+    expect(create).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => profileStore.replace(emptyProfile()));
+  }
+});
+
+test('Cadences play as four voices at once in the built-in instrument and never trigger the free tone shortcuts', async () => {
+  audioContextIfMissing();
+  const preview = vi
+    .spyOn(AudioEngine.prototype, 'preview')
+    .mockResolvedValue();
+  const stop = vi
+    .spyOn(AudioEngine.prototype, 'stopAll')
+    .mockImplementation(() => {});
+  const note = vi.spyOn(AudioEngine.prototype, 'start').mockResolvedValue(true);
+  await mount();
+  await visit('#/ru/t/cadences/read');
+  await click(container.querySelector('.lesson-experiment .primary-button'));
+  await expect.poll(() => location.hash).toBe('#/ru/t/cadences/play');
+  await userEvent.keyboard('a');
+  expect(preview).not.toHaveBeenCalled();
+  expect(note).not.toHaveBeenCalled();
+  await click(container.querySelector('.cadence-lab .listen-button'));
+  const [frequencies, wave, level, duration, spacing, voices] =
+    preview.mock.calls[0];
+  expect(frequencies.length).toBe(16);
+  expect(frequencies[0]).toBeCloseTo(130.81, 2);
+  expect([wave, level, duration, spacing, voices]).toEqual([
+    'triangle',
+    0.18,
+    0.95,
+    1.05,
+    4,
+  ]);
+  stop.mockClear();
+  await act(async () => userEvent.keyboard('{Escape}'));
+  expect(stop).toHaveBeenCalled();
+  expect(
+    container.querySelector('.listen-button[aria-pressed=true]'),
+  ).toBeNull();
+});
+
+test('Writing and listening instruments open from their lessons, keep their routes, and play only on request', async () => {
+  audioContextIfMissing();
+  const preview = vi
+    .spyOn(AudioEngine.prototype, 'preview')
+    .mockResolvedValue();
+  vi.spyOn(AudioEngine.prototype, 'stopAll').mockImplementation(() => {});
+  await mount();
+  await page.viewport(360, 780);
+  for (const topic of [
+    'motives',
+    'song-form',
+    'practice-plan',
+    'listening-context',
+    'beats',
+    'temperaments',
+    'scala',
+    'ear-copy',
+  ]) {
+    await visit('#/ru/t/' + topic + '/read');
+    await click(container.querySelector('.lesson-experiment .primary-button'));
+    await expect.poll(() => location.hash).toBe('#/ru/t/' + topic + '/play');
+    expect(container.querySelector('#frequency')).toBeNull();
+    expect(container.querySelector('.experiment-brief a').hash).toBe(
+      '#/ru/t/' + topic + '/read',
+    );
+    expect(document.documentElement.scrollWidth, topic).toBeLessThanOrEqual(
+      361,
+    );
+    expect(preview).not.toHaveBeenCalled();
+  }
+  await click(
+    container.querySelector('.ear-copy .lesson-listen li:nth-child(2) button'),
+  );
+  expect(preview.mock.calls[0][6]).toEqual([1, 1, 2]);
+});
+
 test('The bar stays in view and a move leaves the whole title visible below it, on a phone and on a desktop', async () => {
   for (const [width, height] of [
     [360, 740],

@@ -61,6 +61,14 @@ export const lessonGuides = Object.fromEntries(
   contentCatalog.lessons.map((lesson) => [lesson.id, lesson.guide]),
 ) as Record<TopicId, LessonGuide>;
 
+/** Some lessons need two earlier skills, or revisit one from another chapter. */
+export const lessonPrerequisites = Object.fromEntries(
+  contentCatalog.lessons.map((lesson) => [
+    lesson.topicId,
+    lesson.prerequisites,
+  ]),
+) as Record<TopicId, TopicId[]>;
+
 export function termView(concept: Concept) {
   return {
     id: concept.id,
@@ -91,7 +99,7 @@ export const studies = contentCatalog.exercises
   .map(({ topicId, label, sourceIds }) => ({
     topicId,
     label,
-    sources: sourceIds.map(citation),
+    sources: sourceIds.map((id) => sources[id]),
   }));
 export type StudyTopic = (typeof studies)[number]['topicId'];
 export const notationReferences = contentCatalog.concepts

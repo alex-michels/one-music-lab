@@ -1,4 +1,7 @@
 import type { Wave } from './music';
+import { phraseTiming } from './phrase-timing';
+import { envelopeDuration, type PreviewEnvelope } from './preview-envelope';
+export type { PreviewEnvelope };
 
 /** How long a preview voice takes to rise from silence. */
 const ATTACK_SECONDS = 0.02;
@@ -87,7 +90,54 @@ export class AudioEngine {
     volume: number,
     duration = 0.65,
     spacing = 0,
+    voicesPerChord?: 4,
+    pulses?: readonly (1 | 2)[],
+    envelope?: PreviewEnvelope,
   ) {
+    if (
+      envelope &&
+      (wave !== 'sine' ||
+        spacing !== 0 ||
+        voicesPerChord ||
+        pulses ||
+        frequencies.length !== 5 ||
+        frequencies.some(
+          (hz, i) =>
+            !Number.isFinite(hz) ||
+            hz < 20 ||
+            hz >= this.context.sampleRate / 2 ||
+            hz !== frequencies[0] * (i + 1),
+        ) ||
+        duration !== envelopeDuration(envelope))
+    )
+      throw new RangeError(
+        'Expected five synchronous harmonics and one bounded envelope',
+      );
+    const rhythm = pulses && phraseTiming(pulses, frequencies.length);
+    if (
+      rhythm &&
+      (voicesPerChord ||
+        spacing !== rhythm.spacing ||
+        duration !== rhythm.duration)
+    )
+      throw new RangeError(
+        'Variable note values require the single-line timing plan',
+      );
+    if (
+      voicesPerChord !== undefined &&
+      (voicesPerChord !== 4 ||
+        !frequencies.length ||
+        frequencies.length % 4 ||
+        frequencies.length > 16 ||
+        !Number.isFinite(spacing) ||
+        !Number.isFinite(duration) ||
+        duration < 0.1 ||
+        spacing < duration ||
+        spacing * (frequencies.length / 4 - 1) + duration > 10)
+    )
+      throw new RangeError(
+        'Expected one to four complete, non-overlapping four-voice chords',
+      );
     const generation = ++this.generation;
     await this.context.resume();
     if (generation !== this.generation) return;
@@ -104,14 +154,31 @@ export class AudioEngine {
         if (frequency < 20 || frequency >= this.context.sampleRate / 2) return;
         const osc = this.context.createOscillator(),
           gain = this.context.createGain(),
-          start = now + 0.01 + i * spacing;
+          start =
+            now +
+            0.01 +
+            (rhythm?.events[i].start ??
+              Math.floor(i / (voicesPerChord ?? 1)) * spacing);
+        const length = rhythm?.events[i].duration ?? duration;
         osc.type = wave;
         osc.frequency.value = frequency;
-        const level = spacing ? 1 : 1 / frequencies.length;
         gain.gain.setValueAtTime(0, start);
-        gain.gain.linearRampToValueAtTime(level, start + ATTACK_SECONDS);
-        gain.gain.setTargetAtTime(0, start + duration - 0.09, 0.025);
-        this.playVoice(osc, gain, start, start + duration + 0.05);
+        if (envelope) {
+          const peak = envelope.amplitudes[i];
+          const sustain = peak * envelope.sustain;
+          const attackEnd = start + envelope.attack;
+          const decayEnd = attackEnd + envelope.decay;
+          gain.gain.linearRampToValueAtTime(peak, attackEnd);
+          gain.gain.linearRampToValueAtTime(sustain, decayEnd);
+          gain.gain.setValueAtTime(sustain, decayEnd + envelope.hold);
+          gain.gain.linearRampToValueAtTime(0, start + length);
+        } else {
+          const level =
+            1 / (voicesPerChord ?? (spacing ? 1 : frequencies.length));
+          gain.gain.linearRampToValueAtTime(level, start + ATTACK_SECONDS);
+          gain.gain.setTargetAtTime(0, start + length - 0.09, 0.025);
+        }
+        this.playVoice(osc, gain, start, start + length + 0.05);
       });
     } catch (error) {
       // Earlier notes may already be scheduled even if a later one failed.

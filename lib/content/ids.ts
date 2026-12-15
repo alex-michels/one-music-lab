@@ -19,6 +19,15 @@ export const TOPIC_IDS = [
   'dynamics',
   'articulation',
   'repeats',
+  'cadences',
+  'motives',
+  'song-form',
+  'practice-plan',
+  'ear-copy',
+  'listening-context',
+  'beats',
+  'temperaments',
+  'scala',
 ] as const;
 export type TopicId = (typeof TOPIC_IDS)[number];
 export const NOTATION_TOPIC_IDS = [

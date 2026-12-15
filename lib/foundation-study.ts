@@ -1,6 +1,17 @@
 import type { StudyTopic } from './content/adapters';
+import { random } from './exercises';
+import { shuffle } from './notation-tasks';
 import { localizedText as text, type LocalText } from './i18n';
 import { soundQuestion } from './first-sound';
+import { cadenceQuestion } from './cadences';
+import { motiveQuestion } from './motives';
+import { songQuestion } from './song-form';
+import { planQuestion } from './practice-plan';
+import { copyQuestion } from './ear-copy';
+import { contextQuestion } from './listening-context';
+import { beatsQuestion } from './beats';
+import { temperamentQuestion } from './temperaments';
+import { scalaQuestion } from './scala-study';
 import { frequencyForMidi } from './music';
 import { pitchName, spellPattern, type SpelledPitch } from './notation';
 import { patterns } from './learning';
@@ -481,6 +492,15 @@ const generators = {
   intervals,
   scales,
   chords,
+  cadences: cadenceQuestion,
+  motives: motiveQuestion,
+  'song-form': songQuestion,
+  'practice-plan': planQuestion,
+  'ear-copy': copyQuestion,
+  'listening-context': contextQuestion,
+  beats: beatsQuestion,
+  temperaments: temperamentQuestion,
+  scala: scalaQuestion,
   timbre,
 };
 
@@ -489,12 +509,13 @@ export function studyQuestion(topic: StudyTopic, index: number): StudyQuestion {
   if (!Number.isSafeInteger(index) || index < 0)
     throw new RangeError('Expected a non-negative study index');
   const item = generators[topic](index);
-  const shift =
-    (2 * (index % item.options.length) + Math.floor(index / 3) + 1) %
-    item.options.length;
+  // A cyclic shift can line up with a repeating set of musical answers and
+  // make a button permanently wrong. Preserve the choice and its feedback
+  // as a pair when changing the order, including across language switches.
+  const options = shuffle(random(index), item.options);
   return {
     ...item,
-    options: item.options.slice(shift).concat(item.options.slice(0, shift)),
-    answer: (item.answer + item.options.length - shift) % item.options.length,
+    options,
+    answer: options.indexOf(item.options[item.answer]),
   };
 }

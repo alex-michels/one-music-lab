@@ -299,7 +299,7 @@ async function dictation(page) {
 
 // Walk the shipped catalogue, so a missing chapter link cannot hide behind
 // a test fixture that only knows about one example from each subject.
-void test('All 19 lessons open in each of the four views in all three languages', async (t) => {
+void test('All lessons open in each of the four views in all three languages', async (t) => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({
@@ -330,8 +330,8 @@ void test('All 19 lessons open in each of the four views in all three languages'
       .evaluateAll((links) =>
         links.map((link) => ({ hash: link.hash, title: link.textContent })),
       );
-    assert.equal(lessons.length, 19);
-    assert.equal(new Set(lessons.map(({ hash }) => hash)).size, 19);
+    assert.equal(lessons.length, 28);
+    assert.equal(new Set(lessons.map(({ hash }) => hash)).size, lessons.length);
     for (const { hash, title } of lessons) {
       assert.match(hash, new RegExp(`^#/${lang}/t/[a-z-]+/read$`));
       for (const [lens, selector] of Object.entries(views)) {

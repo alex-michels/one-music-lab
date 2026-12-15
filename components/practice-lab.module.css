@@ -1,0 +1,27 @@
+.sheet textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  padding: var(--sp-2);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  border: var(--bw) solid var(--c-rule-strong);
+  border-radius: var(--r-4);
+}
+.graph {
+  display: block;
+  width: min(100%, 20rem);
+  margin: var(--sp-1) auto;
+  color: var(--c-ink);
+}
+.entry {
+  border-inline-start: 3px solid var(--c-rule-strong);
+  padding-inline-start: var(--sp-3);
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.entry p {
+  white-space: pre-wrap;
+}

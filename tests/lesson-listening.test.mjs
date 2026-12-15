@@ -44,8 +44,11 @@ test('Every lesson of the book offers one to four bounded, audible examples in a
       expect(plan.spacing).toBeGreaterThanOrEqual(0);
       expect(plan.gain).toBeGreaterThan(0);
       expect(plan.gain).toBeLessThanOrEqual(1);
+      const units =
+        plan.pulses?.reduce((sum, length) => sum + length, 0) ??
+        plan.frequencies.length / (plan.voicesPerChord ?? 1);
       expect(plan.total).toBeCloseTo(
-        plan.spacing * (plan.frequencies.length - 1) + plan.duration,
+        plan.spacing * (units - 1) + plan.duration,
         9,
       );
       expect(plan.total, `${topic}: ${step.label.en}`).toBeLessThanOrEqual(
@@ -53,6 +56,35 @@ test('Every lesson of the book offers one to four bounded, audible examples in a
       );
     }
   }
+});
+
+test('Close sine pairs avoid rounding away slow beats, even at the edges of the demonstration', () => {
+  const pair = [440, 440.25];
+  const plan = planListenStep({ sineHertz: pair, level: 0.2 });
+  pair[1] = 441;
+  expect(plan).toEqual({
+    frequencies: [440, 440.25],
+    wave: 'sine',
+    gain: 0.2,
+    spacing: 0,
+    duration: 4,
+    total: 4,
+  });
+  expect(
+    planListenStep({ sineHertz: [100, 200, 1025, 2050], level: 0.6 })
+      .frequencies,
+  ).toEqual([100, 200, 1025, 2050]);
+  for (const [sineHertz, level] of [
+    [[440], 0.2],
+    [[440, 441, 442], 0.4],
+    [[99.99, 120], 0.4],
+    [[1200, 2050.1], 0.4],
+    [[440, NaN], 0.6],
+    [[440, 442], -0.2],
+    [[440, 442], 1],
+    [[440, 442], Infinity],
+  ])
+    expect(() => planListenStep({ sineHertz, level })).toThrow(RangeError);
 });
 
 test('The sound lesson plays exactly the frequencies its text names, as pure tones', () => {

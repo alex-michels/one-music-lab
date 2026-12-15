@@ -83,12 +83,27 @@ export const course: readonly CourseSection[] = [
           'Stimmung, Intervalle, Tonleitern und Akkorde',
         ),
         goal: text(
-          'Build on pitch spelling and measured time to compare tuning, describe intervals, and explore scales and chords. Then turn to sound colour and performance.',
-          'Опираясь на нотное написание и музыкальное время, сравните строи, опишите интервалы и исследуйте гаммы и аккорды. Затем переходите к тембру и исполнению.',
-          'Vergleiche auf Grundlage von Tonschreibung und musikalischer Zeit Stimmungen, beschreibe Intervalle und erkunde Tonleitern und Akkorde. Danach folgen Klangfarbe und Vortrag.',
+          'Use pitch spelling and measured time to compare tunings, name intervals and build scales and chords. Try four different endings before writing your own melody.',
+          'Опираясь на нотное написание и чувство времени, сравните строи, назовите интервалы и постройте гаммы и аккорды. Перед сочинением мелодии попробуйте четыре окончания фразы.',
+          'Vergleiche auf Grundlage von Tonschreibung und musikalischer Zeit Stimmungen, benenne Intervalle und baue Tonleitern und Akkorde. Vergleiche vier Schlüsse vor deiner ersten eigenen Melodie.',
         ),
         prerequisites: ['sound', 'enharmonics', 'tempo'],
-        lessons: ['tuning', 'intervals', 'scales', 'chords'],
+        lessons: ['tuning', 'intervals', 'scales', 'chords', 'cadences'],
+      },
+      {
+        id: 'making-music',
+        title: text(
+          'From a motive to a song',
+          'От мотива к песне',
+          'Vom Motiv zum Lied',
+        ),
+        goal: text(
+          'Write a short idea and vary it. Build a song, choose one thing to practise, then try finding a tune by ear.',
+          'Сочините и измените короткий мотив. Соберите песню, выберите один навык для занятия, затем подберите мелодию по слуху.',
+          'Schreibe und verändere ein kurzes Motiv. Gestalte ein Lied, wähle ein Übeziel und finde eine Melodie nach Gehör.',
+        ),
+        prerequisites: ['durations', 'scales', 'cadences'],
+        lessons: ['motives', 'song-form', 'practice-plan', 'ear-copy'],
       },
     ],
   },
@@ -113,12 +128,48 @@ export const course: readonly CourseSection[] = [
           'Klangfarbe und Vortragszeichen',
         ),
         goal: text(
-          'Compare timbres, interpret dynamics and articulation, and follow a written repeat route. Finish by revisiting a short passage in the lab and practice.',
-          'Сравните тембры, прочитайте динамику и артикуляцию, проследите порядок повторов. В конце вернитесь к короткому фрагменту в лаборатории и практике.',
-          'Vergleiche Klangfarben, deute Dynamik und Artikulation und verfolge notierte Wiederholungen. Kehre zum Abschluss im Labor und beim Üben zu einem kurzen Ausschnitt zurück.',
+          'Compare timbres, then separate what you can hear from what a musician tells you. Use dynamics, articulation and repeat signs to plan a performance.',
+          'Сравните тембры. Различите, что можно услышать и о чём вы узнали из рассказа музыканта. Спланируйте исполнение по динамике, штрихам и знакам повтора.',
+          'Vergleiche Klangfarben. Unterscheide, was du hören kannst und was du aus einem Gespräch erfährst. Plane den Vortrag mit Dynamik, Artikulation und Wiederholungszeichen.',
         ),
         prerequisites: ['sound', 'tempo', 'chords'],
-        lessons: ['timbre', 'dynamics', 'articulation', 'repeats'],
+        lessons: [
+          'timbre',
+          'listening-context',
+          'dynamics',
+          'articulation',
+          'repeats',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'acoustics',
+    title: text(
+      'Acoustics and tuning',
+      'Акустика и строй',
+      'Akustik und Stimmung',
+    ),
+    introduction: text(
+      'Listen to two close frequencies, then explore how a choice of intervals changes the sound of a keyboard.',
+      'Сравните близкие частоты и проверьте, как выбор интервалов меняет звучание клавиатуры.',
+      'Vergleiche benachbarte Frequenzen und untersuche, wie die Wahl der Intervalle den Klang einer Tastatur verändert.',
+    ),
+    chapters: [
+      {
+        id: 'tuning-systems',
+        title: text(
+          'From beats to keyboard tunings',
+          'От биений к настройке клавиш',
+          'Von Schwebungen zur Tastenstimmung',
+        ),
+        goal: text(
+          'Explain a beat rate, compare two ways to tune a third and assign a scale to keys. Check one note above the reference and another below it.',
+          'Объясните скорость биений, сравните два способа настроить терцию и разложите ступени по клавишам. Проверьте два звука, выше и ниже опоры.',
+          'Erkläre die Schwebungsfrequenz, vergleiche zwei Terzstimmungen und verteile eine Skala auf Tasten. Prüfe je einen Ton über und unter dem Bezugston.',
+        ),
+        prerequisites: ['tuning', 'timbre'],
+        lessons: ['beats', 'temperaments', 'scala'],
       },
     ],
   },
@@ -133,6 +184,21 @@ export const courseAddresses = {
 
 /** Every lesson gets an explicit transition; new topics cannot silently fall outside the book. */
 export const lessonBridges: Record<TopicId, LocalText> = {
+  beats: text(
+    'A repeated passage can sound different on the second pass. Keep the notes and tempo the same and change the tuning of one voice.',
+    'При повторении фрагмент может звучать иначе. Сохраните ноты и темп, измените только настройку одного голоса.',
+    'Eine Wiederholung kann anders klingen. Behalte Noten und Tempo bei und ändere nur die Stimmung einer Stimme.',
+  ),
+  temperaments: text(
+    'Use the beats you just heard to compare two thirds. What happens to the other intervals when you tune one third pure?',
+    'Сравните две терции по знакомым биениям. Что станет с остальными интервалами, если настроить одну терцию чисто?',
+    'Vergleiche zwei Terzen anhand der Schwebungen. Was passiert mit den übrigen Intervallen, wenn du eine Terz rein stimmst?',
+  ),
+  scala: text(
+    'After trying several historical choices, make your own. Choose a repeating interval, divide it and decide which key plays which degree.',
+    'Вы уже сравнили исторические настройки. Теперь выберите период, разделите его на шаги и назначьте ступени клавишам.',
+    'Nach den historischen Stimmungen triffst du selbst die Wahl. Teile eine Periode und verteile die Stufen auf Tasten.',
+  ),
   sound: text(
     'Start by connecting what you hear to a repeating vibration.',
     'Начните со связи слышимого звука с повторяющимися колебаниями.',
@@ -208,10 +274,40 @@ export const lessonBridges: Record<TopicId, LocalText> = {
     'От последовательности ступеней перейдите к звукам, соединённым в аккорды. Различайте вид аккорда и его музыкальную роль.',
     'Gehe von geordneten Tonleiterstufen zu Akkorden über. Unterscheide Akkordtyp und musikalische Rolle.',
   ),
+  cadences: text(
+    'Follow the triads through a phrase and compare four endings. Listen for changes in the bass when the top note stays the same.',
+    'Проследите за трезвучиями внутри фразы и сравните четыре окончания. Обратите внимание на смену баса при той же верхней ноте.',
+    'Verfolge die Dreiklänge in einer Phrase und vergleiche vier Schlüsse. Achte auf den Basswechsel bei gleichem Schlusston der Oberstimme.',
+  ),
+  motives: text(
+    'Use the notes of a scale and a steady beat to create an idea you can recognise when it changes.',
+    'Из звуков гаммы на ровном пульсе составьте мотив, который узнаете и после изменения.',
+    'Gestalte aus Tonleiterstufen und einem gleichmäßigen Puls ein Motiv, das du auch nach einer Veränderung erkennst.',
+  ),
+  'song-form': text(
+    'Give your motive a place in a song. Use the endings from the last chapter to compare two phrases.',
+    'Найдите место мотиву в песне. Сравните две фразы с помощью каденций из предыдущей главы.',
+    'Gib deinem Motiv einen Platz im Lied. Vergleiche zwei Phrasen mit den Schlüssen aus dem vorigen Kapitel.',
+  ),
+  'practice-plan': text(
+    'Take one difficult detail of the song and choose how to check it after a break.',
+    'Выберите одну трудную деталь песни и решите, как проверить её после перерыва.',
+    'Wähle ein schwieriges Detail des Lieds und überlege, wie du es nach einer Pause prüfst.',
+  ),
+  'ear-copy': text(
+    'Recall a short idea, mark its beat and direction, then find it on the keys.',
+    'Вспомните короткую мелодию, отметьте пульс и направление, затем найдите звуки на клавишах.',
+    'Erinnere dich an eine kurze Melodie, markiere Puls und Richtung und finde dann die Töne auf den Tasten.',
+  ),
   timbre: text(
     'You have explored pitch combinations. Begin the next section by comparing the character of their sound.',
     'Вы исследовали сочетания высот. Начните следующий раздел со сравнения характера их звучания.',
     'Du hast Tonkombinationen erkundet. Vergleiche zu Beginn des nächsten Abschnitts ihren Klangcharakter.',
+  ),
+  'listening-context': text(
+    'You can describe a change in tone colour. Can you tell from the sound alone how someone learned the piece? Check your description against a musician’s account.',
+    'Вы уже умеете описать перемену тембра. Можно ли по звуку понять, как исполнитель учил эту музыку? Сопоставьте своё описание с рассказом музыканта.',
+    'Du kannst eine Klangänderung beschreiben. Hörst du auch, wie jemand das Stück gelernt hat? Vergleiche deine Beschreibung mit einem Erfahrungsbericht.',
   ),
   dynamics: text(
     'After sound colour, focus on relative loudness and its written changes.',

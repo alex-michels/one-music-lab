@@ -64,8 +64,8 @@ and still requires the owner's authorization.
 height and spacing without playing audio, try the [listening precautions](docs/first-sound.md),
 then follow the next lesson to find keys and count repeated sounds on the
 [interactive keyboard](docs/keyboard-foundations.md). Replace `ru` with `en`
-or `de` for the other editions. All 19 lessons have dedicated practice.
-The [six foundation studies and teaching review](docs/foundation-practice.md)
+or `de` for the other editions. All 28 lessons have dedicated practice.
+The [fifteen topic studies and teaching review](docs/foundation-practice.md)
 explain what you can check yourself. These self-checks are separate from the
 saved notation, ear training and creative work records.
 Use [the metre comparison](docs/metre-lab.md) to group the same six notes
@@ -76,6 +76,28 @@ work through all 16 bars without sound. At 0% volume the lessons omit
 playback controls and dictation shows its diagram. Change the volume in
 the Sound lab to hear examples again. In the tuning lesson, [match two pure tones](docs/beat-tuning.md)
 by listening for beats or following the amplitude envelope without audio.
+In chapter four, use the workshops on [intervals](docs/interval-workshop.md),
+[scales](docs/scale-workshop.md) and [triads](docs/triad-workshop.md) in Read
+and Drill. Then open [How a phrase ends](docs/cadences.md) at
+`/#/ru/t/cadences/read`. The lab compares four cadences in 15 major and 15
+minor keys. Hear each outside voice or reconstruct the bass from memory.
+The lab checks the notes of your answer. Your impression of finality is yours to describe.
+
+Open chapter five at `/#/ru/c/making-music/read`. Vary a [motive](docs/motives.md),
+shape two phrases in [song form](docs/song-form.md) and choose a passage
+to practise. The [practice diary](docs/practice-plan.md) only stores entries
+you save on this device. Export or erase them in the diary itself. Profile
+backup and reset are separate. Finish with [melodic transcription](docs/ear-copy.md).
+In chapter six, change one partial or the attack in the [timbre workshop](docs/timbre-workshop.md),
+then compare [what you heard with a musician’s account](docs/listening-context.md).
+
+Chapter seven at `/#/ru/c/tuning-systems/read` starts with
+[beats and roughness](docs/beats.md). Compare thirds in
+[historical tunings](docs/temperaments.md), then try an octave in 19 steps,
+a 3∶1 period and a keyboard with missing keys. The [Scala lab](docs/scala.md)
+includes examples and reads local `.scl` and `.kbm` files separately. No upload
+or MIDI hardware is needed.
+
 The [scope and spectrum guide](docs/signal-display.md)
 explains the units and normalization in the sound lab. The
 [encyclopedia search](docs/term-search.md) accepts all three languages.
@@ -87,8 +109,8 @@ Opening the original publications requires internet access.
 
 - **Notation programme (№558):** thirteen connected EN/RU/DE lessons, bounded Notes-lab experiments, per-note practice feedback and sourced reference entries. Start with **Read → Note names and octaves** and follow the previous/next lesson links; use the four views of each topic to read, experiment, practise and look up terms. In **Play → Notes**, choose a note, accidental, octave and clef; compare its written and sounding pitch, play short examples, place notes on the staff, and compare key signatures and octave shifts. Labelled menus support keyboard selection and readable light/dark themes; scores use light ink in dark mode, while piano keys retain their colours. The [PDF coverage and evidence record](docs/notation-programme.md) explains the programme's scope and checks for personal learning. Public release remains separate.
 
-**Connected chapters (№537/542):** Read now groups all 19 existing lessons into five
-chapters across Foundations and Expression and performance. Each has goals,
+**Connected chapters (№537/542):** Read now groups all 28 existing lessons into seven
+chapters across foundations, expression and acoustics. Each has goals,
 prerequisites, contents and previous/next lesson links; Play, Drill and Define
 share the same chapter indexes. The optional five-question starting check suggests
 an explanation to revisit without restricting access or claiming mastery.
@@ -268,7 +290,7 @@ The persistent oscillator and previews stop on navigation, page hiding, page exi
 ## Content model
 
 The site uses versioned files, with no database. `lib/content/topics/` holds the
-19 existing topics and their EN/RU/DE lessons, experiments, exercises and
+28 existing topics and their EN/RU/DE lessons, experiments, exercises and
 concepts; `lib/content/sources.ts` and `assets.ts` hold citations and provenance.
 The [content schema](docs/content-schema.md) documents stable IDs, scope,
 prerequisites, revisions and inherited source gaps. Run `npm run content:check`

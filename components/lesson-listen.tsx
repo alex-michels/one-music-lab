@@ -9,6 +9,7 @@ import {
   namesOwnTuning,
   planListenStep,
   type ListenPlan,
+  type ListenStep,
 } from '@/lib/lesson-listening';
 import { NoteText } from './note-text';
 
@@ -20,8 +21,11 @@ const labels = {
     'Звук не запустился. Проверьте настройки звука в браузере и попробуйте ещё раз.',
     'Der Klang konnte nicht starten. Prüfe die Klangeinstellungen des Browsers und versuche es erneut.',
   ),
-  // What the examples are tuned to. True of every lesson but one: where the
-  // buttons themselves name a tuning, the caption must not contradict them.
+  hertz: text(
+    'These examples use exact frequencies in hertz. The level scales the lab volume. It does not measure sound pressure.',
+    'Частоты примеров заданы в герцах. Уровень меняет долю громкости лаборатории. По нему нельзя определить звуковое давление.',
+    'Die Frequenzen sind direkt in Hertz angegeben. Der Pegel skaliert die Lautstärke des Labors. Er misst keinen Schalldruck.',
+  ),
   equal: text(
     'These examples sound in equal temperament at A4 = 440 Hz, at the laboratory’s volume.',
     'Примеры звучат в равномерной темперации при [[ля]] первой октавы = 440 Гц, на громкости лаборатории.',
@@ -68,11 +72,42 @@ export function LessonListen({
   play: (plan: ListenPlan) => Promise<void>;
   stop: () => void;
 }) {
-  const steps = sequence ? [sequence] : lessonListening[topic];
+  return (
+    <LessonExamples
+      lang={lang}
+      steps={sequence ? [sequence] : lessonListening[topic]}
+      namedTuning={!sequence && namesOwnTuning(topic)}
+      play={play}
+      stop={stop}
+    />
+  );
+}
+
+/** Callers remount the player when they replace the musical example. */
+export function LessonExamples({
+  lang,
+  steps,
+  namedTuning,
+  onScheduled,
+  play,
+  stop,
+}: {
+  lang: Lang;
+  steps: readonly ListenStep[];
+  namedTuning: boolean;
+  onScheduled?: (plan: ListenPlan, index: number) => void;
+  play: (plan: ListenPlan) => Promise<void>;
+  stop: () => void;
+}) {
   const { active, failed, toggle } = useLessonPlayback(stop);
   function choose(index: number) {
     const plan = planListenStep(steps[index]);
-    void toggle(index, plan.total, () => play(plan));
+    void toggle(
+      index,
+      plan.total,
+      () => play(plan),
+      () => onScheduled?.(plan, index),
+    );
   }
   return (
     <div className="lesson-listen">
@@ -110,7 +145,11 @@ export function LessonListen({
       <p className="listen-note">
         <NoteText
           text={
-            !sequence && namesOwnTuning(topic) ? labels.named : labels.equal
+            steps.some((step) => 'sineHertz' in step)
+              ? labels.hertz
+              : namedTuning
+                ? labels.named
+                : labels.equal
           }
           lang={lang}
         />{' '}
@@ -193,6 +232,7 @@ export function useLessonPlayback(stop?: () => void) {
     index: number,
     seconds: number,
     start: () => Promise<void | boolean>,
+    scheduled?: () => void,
   ) {
     window.dispatchEvent(new Event('oml:lesson-sound'));
     const owner = playback.current;
@@ -226,8 +266,10 @@ export function useLessonPlayback(stop?: () => void) {
       return;
     }
     // The tones are scheduled now: count their length from this moment.
-    if (current === owner.request)
+    if (current === owner.request) {
       setSounding({ index, seconds, pending: false });
+      scheduled?.();
+    }
   }
   const active = sounding?.index ?? null;
   return { active, failed, toggle, cancel };

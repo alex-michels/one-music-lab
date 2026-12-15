@@ -67,14 +67,14 @@ microphone, tunnel, hosting credentials or external service is needed to run it.
   It reads the silent version, corrects the second beat, follows the practice
   link and changes the bar. No samples reach the speakers.
 
-- Chromium follows the 19 lesson links in the course index on a 360 px
+- Chromium follows the 28 lesson links in the course index on a 360 px
   viewport in each language. For every lesson it opens Read, Play, Drill
   and Define, checks the heading, language, selected route and horizontal
   fit, opens the local bibliography and checks for edition and section
   details, then submits an answer in each foundation study with the keyboard.
   The focused explanation must include the correct answer. Asking for a new
   example must clear the result and focus the new question.
-  These 228 view checks cover the present course inventory. They do not
+  These 336 view checks cover the present course inventory. They do not
   establish that all planned topics have been authored.
 
 - Each language path returns its own document before hydration. Tests

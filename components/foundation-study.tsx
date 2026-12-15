@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import type { Source } from '@/lib/content/schema';
 import { hashOf, type Lang } from '@/lib/client-store';
 import { localizedText as text, translator } from '@/lib/i18n';
 import type { studies } from '@/lib/content/adapters';
@@ -159,18 +161,41 @@ export function FoundationStudy({
           </>
         )}
       </div>
-      {!inline &&
-        study.sources.map((source) => (
-          <a
-            className="source-link"
-            key={source.url}
-            href={source.url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {source.title}
-          </a>
-        ))}
+      {!inline && <ReadingList lang={lang} sources={study.sources} />}
     </section>
+  );
+}
+
+/** Separate records can point to different examples on the same book page. */
+export function ReadingList({
+  lang,
+  sources,
+}: {
+  lang: Lang;
+  sources: readonly Source[];
+}) {
+  const t = translator(lang);
+  return (
+    <details className="lesson-sources">
+      <summary>{t('Further reading', 'Для дальнейшего чтения')}</summary>
+      <ul>
+        {sources.map((source) => (
+          <li key={source.id} lang={source.locales[0]}>
+            <a
+              className="source-link"
+              href={source.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {source.title}
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <p>
+              {source.edition} · {source.locator}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

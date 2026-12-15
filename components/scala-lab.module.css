@@ -1,0 +1,49 @@
+.lab {
+  overflow-wrap: anywhere;
+}
+.lab input {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: inherit;
+  font: inherit;
+}
+.lab summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.lab table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  font-size: clamp(0.8rem, 2vw, 1rem);
+  font-variant-numeric: tabular-nums;
+}
+.lab caption {
+  text-align: start;
+  padding-block: 0.5rem;
+}
+.lab th,
+.lab td {
+  padding: 0.35rem 0.15rem;
+  text-align: right;
+  border-block-end: 1px solid currentColor;
+}
+.lab th:first-child {
+  width: 16%;
+}
+.lab tr[aria-current] {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  outline: 2px solid currentColor;
+  font-weight: 700;
+}
+.examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+.examples pre {
+  padding: 0.5rem;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  white-space: pre-wrap;
+}

@@ -47,11 +47,11 @@ test('All four indexes use the same complete teaching order, with honest practic
   for (const lang of ['en', 'ru', 'de'])
     for (const lens of ['read', 'play', 'drill', 'define']) {
       await mount(CourseIndex, { route: route(lens, lang) });
-      expect(container.querySelectorAll('.course-chapter')).toHaveLength(5);
+      expect(container.querySelectorAll('.course-chapter')).toHaveLength(7);
       const links = [
         ...container.querySelectorAll('.chapter-lessons > li > a'),
       ];
-      expect(links).toHaveLength(19);
+      expect(links).toHaveLength(28);
       expect(
         links.map(
           (link) =>
@@ -89,7 +89,7 @@ test('Section and chapter indexes filter lessons without exposing unrelated exer
     }),
   });
   expect(container.querySelectorAll('.course-chapter')).toHaveLength(1);
-  expect(container.querySelectorAll('.chapter-lessons > li')).toHaveLength(4);
+  expect(container.querySelectorAll('.chapter-lessons > li')).toHaveLength(5);
   await mount(CourseIndex, {
     route: route('drill', 'ru', {
       collection: { kind: 'chapter', id: 'rhythm' },
@@ -131,9 +131,20 @@ test('A lesson always exposes its actual position, prerequisites, definitions an
   }
   expect(container.querySelector('.course-finish a').hash).toBe('#/ru/read');
   await mount(LessonNavigation, { topic: 'chords', lang: 'en' });
+  expect(container.querySelector('[rel="next"]').hash).toBe(
+    '#/en/t/cadences/read',
+  );
+  await mount(LessonNavigation, { topic: 'cadences', lang: 'en' });
   expect(container.querySelector('[rel="next"]').textContent).toContain(
     'Next chapter',
   );
+  await mount(LessonConnections, { topic: 'cadences', lang: 'de' });
+  expect(
+    Array.from(
+      container.querySelectorAll('.chapter-prerequisites a'),
+      (link) => link.hash,
+    ),
+  ).toEqual(['#/de/t/scales/read', '#/de/t/chords/read']);
 });
 
 test('Topic context and available chapter links follow the selected view', async () => {

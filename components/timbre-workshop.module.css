@@ -1,0 +1,33 @@
+.bars {
+  display: grid;
+  gap: var(--sp-1);
+  list-style: none;
+  padding: 0;
+  margin: var(--sp-3) 0;
+  font-size: var(--t-ui);
+}
+.bars li {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr) 4.5em;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.bars li > span:last-child {
+  text-align: end;
+}
+.track {
+  background: var(--c-rule);
+  height: 0.6em;
+}
+.track > span {
+  display: block;
+  height: 100%;
+  background: var(--c-ink);
+}
+.chart {
+  display: block;
+  width: min(100%, 28rem);
+  margin: var(--sp-2) auto;
+  fill: currentColor;
+  font-size: 13px;
+}

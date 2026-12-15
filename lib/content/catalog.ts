@@ -20,6 +20,15 @@ import topic15 from './topics/tempo';
 import topic16 from './topics/dynamics';
 import topic17 from './topics/articulation';
 import topic18 from './topics/repeats';
+import topic19 from './topics/cadences';
+import topic20 from './topics/motives';
+import topic21 from './topics/song-form';
+import topic22 from './topics/practice-plan';
+import topic23 from './topics/ear-copy';
+import topic24 from './topics/listening-context';
+import topic25 from './topics/beats';
+import topic26 from './topics/temperaments';
+import topic27 from './topics/scala';
 
 export const bundles = [
   topic0,
@@ -41,10 +50,59 @@ export const bundles = [
   topic16,
   topic17,
   topic18,
+  topic19,
+  topic20,
+  topic21,
+  topic22,
+  topic23,
+  topic24,
+  topic25,
+  topic26,
+  topic27,
 ];
 export const contentCatalog: ContentCatalog = {
   schemaVersion: 1,
   scopes: [
+    {
+      id: 'psychoacoustics',
+      tradition: 'Physical acoustics and hearing research',
+      style: 'Two-tone and partial comparisons',
+      period: 'Contemporary teaching and research',
+      limits:
+        'Measured frequencies cannot determine a listener’s preferences, hearing or cultural practice.',
+    },
+    {
+      id: 'historical-tuning',
+      tradition: 'European keyboard tuning and the theory of intervals',
+      style: 'Selected rational and tempered models',
+      period: 'Historical accounts and modern reconstructions',
+      limits:
+        'Explicit chains, wolf positions and frequency choices are teaching examples. They do not reconstruct a particular performance.',
+    },
+    {
+      id: 'tuning-systems',
+      tradition: 'Mathematical models and digital instrument mapping',
+      style: 'Equal divisions and Scala interchange formats',
+      period: 'Contemporary tuning practice',
+      limits:
+        'A repeating table of pitch ratios and a MIDI map do not document the musical practice or origin of a tuning.',
+    },
+    {
+      id: 'musical-context',
+      tradition: 'Ethnomusicological listening and accessible music education',
+      style: 'Situated accounts of learning, making and documenting music',
+      period: 'Contemporary teaching and individual accounts',
+      limits:
+        'People describe their own experience. A demonstration isolates one musical feature and cannot represent a community or stand in for consent to document it.',
+    },
+    {
+      id: 'practice-method',
+      tradition: 'Individual music practice and learning research',
+      style: 'Short self-observation and practice-order experiments',
+      period: 'Contemporary teaching and learning',
+      limits:
+        'Self-reports describe one session. They cannot establish general effects or diagnose learning difficulties.',
+    },
     {
       id: 'acoustics',
       tradition: 'Physical acoustics',

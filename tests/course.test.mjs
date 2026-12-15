@@ -73,7 +73,7 @@ test('All existing lessons join one book, with sound before notation and pitch s
   expect(readingOrder.indexOf('durations')).toBeLessThan(
     readingOrder.indexOf('dots-ties'),
   );
-  expect(readingOrder.at(-1)).toBe('repeats');
+  expect(readingOrder.at(-1)).toBe('scala');
   for (const section of course) {
     expect(section.id).toMatch(/^[a-z]+(?:-[a-z]+)*$/);
     for (const lang of ['en', 'ru', 'de']) {
@@ -93,9 +93,19 @@ test('Reading boundaries end cleanly and each transition is reversible across ch
   expect(lessonPosition(null)).toBeNull();
   expect(lessonPosition('unwritten')).toBeNull();
   expect(lessonPosition('sound').previous).toBeNull();
-  expect(lessonPosition('repeats').next).toBeNull();
+  expect(lessonPosition('repeats').next).toBe('beats');
+  expect(lessonPosition('beats').next).toBe('temperaments');
+  expect(lessonPosition('temperaments').next).toBe('scala');
+  expect(lessonPosition('scala').next).toBeNull();
   expect(lessonPosition('note-names').next).toBe('staff');
-  expect(lessonPosition('chords').next).toBe('timbre');
+  expect(lessonPosition('chords').next).toBe('cadences');
+  expect(lessonPosition('cadences').next).toBe('motives');
+  expect(lessonPosition('motives').next).toBe('song-form');
+  expect(lessonPosition('song-form').next).toBe('practice-plan');
+  expect(lessonPosition('practice-plan').next).toBe('ear-copy');
+  expect(lessonPosition('ear-copy').next).toBe('timbre');
+  expect(lessonPosition('timbre').next).toBe('listening-context');
+  expect(lessonPosition('listening-context').next).toBe('dynamics');
   expect(lessonPosition('timbre').section.id).toBe('expression');
   for (const topic of readingOrder) {
     const position = lessonPosition(topic);
