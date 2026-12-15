@@ -67,14 +67,14 @@ microphone, tunnel, hosting credentials or external service is needed to run it.
   It reads the silent version, corrects the second beat, follows the practice
   link and changes the bar. No samples reach the speakers.
 
-- Chromium follows the 28 lesson links in the course index on a 360 px
+- Chromium follows the 38 lesson links in the course index on a 360 px
   viewport in each language. For every lesson it opens Read, Play, Drill
   and Define, checks the heading, language, selected route and horizontal
   fit, opens the local bibliography and checks for edition and section
   details, then submits an answer in each foundation study with the keyboard.
   The focused explanation must include the correct answer. Asking for a new
   example must clear the result and focus the new question.
-  These 336 view checks cover the present course inventory. They do not
+  These 456 view checks cover the present course inventory. They do not
   establish that all planned topics have been authored.
 
 - Each language path returns its own document before hydration. Tests
@@ -104,6 +104,28 @@ Playwright WebKit builds without Web Audio explicitly skip the signal case.
 This suite leaves real Safari, mobile interruptions, physical audio devices
 and listening checks to [№521](engineering.md#task-521). The sample values
 describe the digital signal and cannot measure acoustic pressure.
+
+## Short generated audio examples
+
+The lessons use the same gesture, stop and navigation controls as the free
+lab. Each sample preview is copied before a suspended audio context resumes.
+If another request or stop replaces it while suspended, it cannot start.
+The usual window is 120 to 16,800 frames at 12 kHz. A spatial demonstration
+can run to 60,000 frames so the listener can follow a complete pitch-class
+cycle. These caps apply before device resampling. Every value must be finite
+and bounded in magnitude by 0.7. A spatial example may use matched stereo
+buffers or a mono source at an azimuth from −90° to +90° through the browser's
+HRTF panner. The signal cannot select both at once.
+
+See the [Web Audio recommendation of 17 June 2021](https://www.w3.org/TR/2021/REC-webaudio-20210617/),
+§1.9 on AudioBufferSourceNode and §6.3.2 on HRTF panning. The browser
+supplies the HRTF. No personal measurements are collected. The tests in
+`audio.browser.test.mjs`, `hearing.browser.test.mjs` and
+`effects.browser.test.mjs` render signals through OfflineAudioContext where
+available. They check the onset and decay of a reflection, the region occupied
+by a probe and the level match after resampling. The [room](modes.md),
+[spatial hearing](spatial.md) and [effects](effects.md) guides describe
+the models, reproducible settings and limits of a silent comparison.
 
 ## Local verification on Windows
 

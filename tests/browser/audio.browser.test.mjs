@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { AudioEngine } from '../../lib/audio.ts';
 import { encodeWav } from '../../lib/wav.ts';
+import { renderAcoustic } from '../../lib/modes.ts';
 
 // These run in Chromium, Firefox and WebKit against the browser's own Web
 // Audio implementation. A mocked AudioContext can only show that calls were
@@ -22,16 +23,57 @@ const canStopMidRender =
   typeof OfflineContext?.prototype?.suspend === 'function';
 const midRenderTest = canStopMidRender ? audioTest : test.skip;
 
+audioTest(
+  'A synthetic room returns a delayed reflection of the same strike and the tail ends on its own',
+  async () => {
+    const play = async (wet) => {
+      const engine = offlineEngine(1.6);
+      await engine.previewSample(
+        renderAcoustic({ hz: 440, rt60: 1.2, delayMs: 75, wet }),
+        0.4,
+      );
+      return (await engine.context.render()).getChannelData(0);
+    };
+    const dry = await play(false),
+      room = await play(true);
+    expect(peak(dry, seconds(0.015), seconds(0.06))).toBeGreaterThan(0.01);
+    expect(peak(dry, seconds(0.09))).toBeLessThan(1e-5);
+    expect(peak(room, seconds(0.09), seconds(0.12))).toBeGreaterThan(0.002);
+    expect(peak(room, seconds(0.3), seconds(0.5))).toBeGreaterThan(0.0001);
+    expect(peak(room, seconds(1.41))).toBeLessThan(1e-5);
+    expect(peak(room)).toBeLessThan(0.1);
+  },
+);
+
+midRenderTest(
+  'Escape during a sampled room tail releases it and suppresses future reflections',
+  async () => {
+    const engine = offlineEngine(0.8);
+    await engine.previewSample(
+      renderAcoustic({ hz: 440, rt60: 1.2, delayMs: 75, wet: true }),
+      0.4,
+    );
+    const suspended = engine.context.suspend(0.05);
+    const rendering = engine.context.render();
+    await suspended;
+    engine.stopAll();
+    void engine.context.resume();
+    const channel = (await rendering).getChannelData(0);
+    expect(peak(channel, 0, seconds(0.045))).toBeGreaterThan(0.01);
+    expect(peak(channel, seconds(0.16))).toBeLessThan(0.00001);
+  },
+);
+
 /**
  * Builds the engine on an OfflineAudioContext of the given length. Rendering
  * is deterministic and needs no audio device, so the same assertions hold on
  * every engine and in CI.
  */
-function offlineEngine(seconds, sampleRate = RATE) {
+function offlineEngine(seconds, sampleRate = RATE, channels = 1) {
   class RenderContext extends OfflineContext {
     started = false;
     constructor() {
-      super(1, Math.round(sampleRate * seconds), sampleRate);
+      super(channels, Math.round(sampleRate * seconds), sampleRate);
     }
     // The engine resumes before it schedules. Offline rendering may only be
     // resumed once it is running, so before that this is a no-op.
@@ -51,6 +93,31 @@ function offlineEngine(seconds, sampleRate = RATE) {
     globalThis.AudioContext = original;
   }
 }
+
+audioTest(
+  'A spatial preview retains the order, delay and level of the two channels',
+  async () => {
+    const pcm = Float32Array.from({ length: 2400 }, (_, i) =>
+      i >= 240 && i < 600 ? 0.25 * Math.sin((i * Math.PI) / 12) : 0,
+    );
+    const stereo = Float32Array.from(pcm, (_, i) =>
+      i >= 1200 ? 0.5 * pcm[i - 1200] : 0,
+    );
+    const engine = offlineEngine(0.3, RATE, 2);
+    await engine.previewSample(
+      { pcm, stereo, spatial: true, sampleRate: 12000 },
+      0.4,
+    );
+    const data = await engine.context.render();
+    const left = data.getChannelData(0),
+      right = data.getChannelData(1);
+    expect(peak(left, seconds(0.032), seconds(0.058))).toBeGreaterThan(0.03);
+    expect(peak(right, 0, seconds(0.12))).toBeLessThan(0.0001);
+    expect(peak(right, seconds(0.13), seconds(0.16))).toBeGreaterThan(0.015);
+    expect(peak(left, seconds(0.08))).toBeLessThan(0.0001);
+    expect(peak(right)).toBeLessThan(0.02);
+  },
+);
 
 /** Peak amplitude of a window, in samples. */
 function peak(channel, from = 0, to = channel.length) {

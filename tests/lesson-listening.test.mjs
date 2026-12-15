@@ -35,7 +35,16 @@ test('Every lesson of the book offers one to four bounded, audible examples in a
       expect(seen.has(step.label.en), `${topic}: ${step.label.en}`).toBe(false);
       seen.add(step.label.en);
       const plan = planListenStep(step);
-      expect(plan.frequencies.length).toBeGreaterThan(0);
+      if (
+        !('example' in step) &&
+        !('midis' in step) &&
+        !('sineHertz' in step)
+      ) {
+        expect(plan.frequencies).toEqual([]);
+        expect(plan.sample.sampleRate).toBe(12000);
+        expect(plan.sample.pcm.some((v) => Math.abs(v) > 0.01)).toBe(true);
+        expect(plan.total).toBeCloseTo(plan.sample.pcm.length / 12000, 9);
+      } else expect(plan.frequencies.length).toBeGreaterThan(0);
       for (const hz of plan.frequencies) {
         expect(hz).toBeGreaterThanOrEqual(20);
         expect(hz).toBeLessThan(20000);
@@ -85,6 +94,54 @@ test('Close sine pairs avoid rounding away slow beats, even at the edges of the 
     [[440, 442], Infinity],
   ])
     expect(() => planListenStep({ sineHertz, level })).toThrow(RangeError);
+});
+
+test('A masking example keeps its centre probe and leaves the masker level fixed', () => {
+  const [mix, mask, probe] = ['near', 'near-alone', 'target'].map((masking) =>
+    planListenStep({ masking }),
+  );
+  expect(mix.total).toBeCloseTo(1.2);
+  expect(mix.gain).toBe(mask.gain);
+  expect(probe.gain).toBe(mask.gain);
+  const original = probe.sample.pcm;
+  expect(original.subarray(0, 3200).every((v) => v === 0)).toBe(true);
+  expect(original.subarray(5000, 8000).some((v) => v > 0.01)).toBe(true);
+  expect(
+    mix.sample.pcm.every(
+      (v, i) => Math.abs(v - mask.sample.pcm[i] - original[i]) < 1e-6,
+    ),
+  ).toBe(true);
+});
+
+test('A complete Shepard cycle has thirteen slots, while HRTF and mono are different playback requests', () => {
+  const cycle = planListenStep({
+    spatial: { kind: 'shepard', start: 0, direction: 1 },
+  });
+  expect(cycle.total).toBeCloseTo(13 * 0.34, 6);
+  for (const mono of [true, false]) {
+    const { sample } = planListenStep({
+      spatial: { kind: 'hrtf', azimuth: 90, mono },
+    });
+    expect(sample.azimuth).toBe(mono ? undefined : 90);
+    expect(sample.stereo).toBeUndefined();
+  }
+  const state = { hz: 220 };
+  const step = {
+    synth: () => ({
+      sampleRate: 12000,
+      pcm: Float32Array.from(
+        { length: 1200 },
+        (_, i) => 0.2 * Math.sin((i * 2 * Math.PI * state.hz) / 12000),
+      ),
+    }),
+  };
+  const first = planListenStep(step);
+  state.hz = 440;
+  expect(first.total).toBe(0.1);
+  expect(first.sample.pcm[10]).not.toBeCloseTo(
+    planListenStep(step).sample.pcm[10],
+    3,
+  );
 });
 
 test('The sound lesson plays exactly the frequencies its text names, as pure tones', () => {

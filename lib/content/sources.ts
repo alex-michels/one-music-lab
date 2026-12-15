@@ -11,6 +11,16 @@ import contextSources from './context-sources';
 import beatsSources from './beats-sources';
 import temperamentSources from './temperament-sources';
 import scalaSources from './scala-sources';
+import stringSources from './string-sources';
+import resonanceSources from './resonance-sources';
+import modeSources from './mode-sources';
+import hearingSources from './hearing-sources';
+import spatialSources from './spatial-sources';
+import samplingSources from './sampling-sources';
+import filtersSources from './filters-sources';
+import synthesisSources from './synthesis-sources';
+import effectsSources from './effects-sources';
+import midiSources from './midi-sources';
 import timbreSources from './timbre-sources';
 
 const checked = {
@@ -42,6 +52,16 @@ const content: Source[] = [
   ...beatsSources,
   ...temperamentSources,
   ...scalaSources,
+  ...stringSources,
+  ...resonanceSources,
+  ...modeSources,
+  ...hearingSources,
+  ...spatialSources,
+  ...samplingSources,
+  ...filtersSources,
+  ...synthesisSources,
+  ...effectsSources,
+  ...midiSources,
   ...timbreSources,
   {
     ...textbook,

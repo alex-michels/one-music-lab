@@ -26,6 +26,11 @@ const labels = {
     'Частоты примеров заданы в герцах. Уровень меняет долю громкости лаборатории. По нему нельзя определить звуковое давление.',
     'Die Frequenzen sind direkt in Hertz angegeben. Der Pegel skaliert die Lautstärke des Labors. Er misst keinen Schalldruck.',
   ),
+  generated: text(
+    'These sounds are generated on this device. Use a low, comfortable volume. The level control cannot measure sound pressure at your ears.',
+    'Звуки создаются на этом устройстве. Слушайте на небольшой комфортной громкости. Регулятор не измеряет звуковое давление у ушей.',
+    'Diese Klänge entstehen auf deinem Gerät. Höre bei angenehm niedriger Lautstärke. Der Regler misst keinen Schalldruck am Ohr.',
+  ),
   equal: text(
     'These examples sound in equal temperament at A4 = 440 Hz, at the laboratory’s volume.',
     'Примеры звучат в равномерной темперации при [[ля]] первой октавы = 440 Гц, на громкости лаборатории.',
@@ -145,11 +150,19 @@ export function LessonExamples({
       <p className="listen-note">
         <NoteText
           text={
-            steps.some((step) => 'sineHertz' in step)
-              ? labels.hertz
-              : namedTuning
-                ? labels.named
-                : labels.equal
+            steps.some(
+              (step) =>
+                'acoustic' in step ||
+                'masking' in step ||
+                'spatial' in step ||
+                'synth' in step,
+            )
+              ? labels.generated
+              : steps.some((step) => 'sineHertz' in step)
+                ? labels.hertz
+                : namedTuning
+                  ? labels.named
+                  : labels.equal
           }
           lang={lang}
         />{' '}

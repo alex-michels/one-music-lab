@@ -88,7 +88,7 @@ for (const lang of ['en', 'ru', 'de']) {
     }
     await visit(`#/${lang}/read`);
     expect(container.querySelectorAll('.chapter-lessons > li')).toHaveLength(
-      28,
+      38,
     );
     for (const link of container.querySelectorAll('.course-section > h2 a')) {
       const destination = routeFromHash(link.hash, {
@@ -253,7 +253,7 @@ test('Language changes keep a chapter address and unknown chapters recover to th
   );
   await visit('#/de/c/no-such-chapter/read');
   expect(window.location.hash).toBe('#/de/read');
-  expect(container.querySelectorAll('.course-chapter')).toHaveLength(7);
+  expect(container.querySelectorAll('.course-chapter')).toHaveLength(10);
 });
 
 test('Browsing a laboratory chapter cannot trigger a hidden oscillator from keyboard shortcuts', async () => {
@@ -291,7 +291,7 @@ test('The optional diagnostic remains usable on mobile and leaves every chapter 
   expect(container.querySelector('.diagnostic-feedback').textContent).toContain(
     option.feedback.de,
   );
-  expect(container.querySelectorAll('.course-chapter')).toHaveLength(7);
+  expect(container.querySelectorAll('.course-chapter')).toHaveLength(10);
   expect(details.scrollWidth).toBeLessThanOrEqual(details.clientWidth + 1);
   await click(container.querySelector('.chapter-lessons a'));
   await expect.poll(() => window.location.hash).toBe('#/de/t/sound/read');

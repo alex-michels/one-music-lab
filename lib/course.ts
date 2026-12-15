@@ -151,9 +151,9 @@ export const course: readonly CourseSection[] = [
       'Akustik und Stimmung',
     ),
     introduction: text(
-      'Listen to two close frequencies, then explore how a choice of intervals changes the sound of a keyboard.',
-      'Сравните близкие частоты и проверьте, как выбор интервалов меняет звучание клавиатуры.',
-      'Vergleiche benachbarte Frequenzen und untersuche, wie die Wahl der Intervalle den Klang einer Tastatur verändert.',
+      'Tune a keyboard, investigate a vibrating instrument and follow its sound through a room. Compare what you hear with a digital model.',
+      'Настройте клавиатуру, исследуйте колебания инструмента и проследите путь звука в помещении. Сравните услышанное с цифровой моделью.',
+      'Stimme eine Tastatur, untersuche die Schwingungen eines Instruments und verfolge den Schall im Raum. Vergleiche deinen Höreindruck mit einem digitalen Modell.',
     ),
     chapters: [
       {
@@ -171,6 +171,51 @@ export const course: readonly CourseSection[] = [
         prerequisites: ['tuning', 'timbre'],
         lessons: ['beats', 'temperaments', 'scala'],
       },
+      {
+        id: 'vibration',
+        title: text(
+          'Strings, resonators and rooms',
+          'Струны, резонаторы и помещения',
+          'Saiten, Resonatoren und Räume',
+        ),
+        goal: text(
+          'Predict a change in pitch on a string, compare air columns and trace a sound from a vibrating surface to a reflection in a room.',
+          'Предскажите изменение высоты звучания струны. Сравните воздушные столбы и проследите путь звука от колебания поверхности до отражения в комнате.',
+          'Sage die Tonhöhe einer Saite voraus. Vergleiche Luftsäulen und verfolge den Schall von einer schwingenden Fläche bis zur Reflexion im Raum.',
+        ),
+        prerequisites: ['timbre', 'beats'],
+        lessons: ['strings', 'resonance', 'acoustic-modes'],
+      },
+      {
+        id: 'perception',
+        title: text(
+          'Hearing and space',
+          'Слух и пространство',
+          'Hören und Raum',
+        ),
+        goal: text(
+          'Predict which features of the signal change and compare your perception. Keep a measurement separate from a listening report.',
+          'Предскажите, что изменится в сигнале, и сравните со своим впечатлением. Отдельно запишите, что можно измерить и что удалось услышать.',
+          'Sage voraus, was sich im Signal ändert. Vergleiche es mit deinem Höreindruck. Halte Messwerte und Beobachtungen getrennt fest.',
+        ),
+        prerequisites: ['timbre', 'beats'],
+        lessons: ['hearing', 'spatial'],
+      },
+      {
+        id: 'digital-audio',
+        title: text(
+          'Digital sound and synthesis',
+          'Цифровой звук и синтез',
+          'Digitaler Klang und Synthese',
+        ),
+        goal: text(
+          'Follow a signal from individual samples to a spectrum, design a sound and explain the effect of processing it at a matched level.',
+          'Проследите путь от отдельных отсчётов к спектру, создайте тембр и объясните, что меняется после обработки при выровненном уровне.',
+          'Verfolge ein Signal von einzelnen Samples zum Spektrum, gestalte einen Klang und erkläre die Wirkung der Bearbeitung bei abgeglichenem Pegel.',
+        ),
+        prerequisites: ['timbre'],
+        lessons: ['sampling', 'filters', 'synthesis', 'effects', 'midi'],
+      },
     ],
   },
 ];
@@ -184,6 +229,56 @@ export const courseAddresses = {
 
 /** Every lesson gets an explicit transition; new topics cannot silently fall outside the book. */
 export const lessonBridges: Record<TopicId, LocalText> = {
+  midi: text(
+    'You have shaped the sound. Now move one note or bend its pitch without moving its neighbour. Follow the messages that tell an instrument what to play.',
+    'Звучание выбрано. Как сдвинуть одну ноту или изменить её высоту, оставив соседнюю на месте? Проследите за сообщениями, которые поступают инструменту.',
+    'Der Klang steht fest. Verschiebe einen Ton oder ändere seine Höhe, ohne den Nachbarton zu verändern. Verfolge die Nachrichten an das Instrument.',
+  ),
+  sampling: text(
+    'You have compared two channels sample by sample. Now find out when two different tones leave the same samples.',
+    'Вы сравнивали два канала по отдельным отсчётам. Теперь проверьте, когда два разных тона могут дать одинаковые отсчёты.',
+    'Du hast die Samples zweier Kanäle verglichen. Finde jetzt heraus, wann zwei verschiedene Töne dieselben Samples liefern.',
+  ),
+  filters: text(
+    'Build the spectrum you just learned to read. Compare adding one harmonic with filtering a whole group.',
+    'Соберите спектр, который вы только что научились читать. Сравните добавление одной гармоники с фильтрацией целой группы.',
+    'Baue das Spektrum auf, das du gerade lesen gelernt hast. Vergleiche das Hinzufügen eines Teiltons mit dem Filtern einer ganzen Gruppe.',
+  ),
+  synthesis: text(
+    'You shaped a spectrum with a filter. Can you start instead from a changing frequency, a table, a cloud of grains or a vibrating string model?',
+    'Вы меняли спектр фильтром. Попробуйте создать звук с помощью меняющейся частоты, таблицы, множества коротких зёрен или модели струны.',
+    'Du hast das Spektrum mit einem Filter geformt. Erzeuge nun Klang mit einer veränderlichen Frequenz, einer Tabelle, kurzen Körnern oder einem Saitenmodell.',
+  ),
+  effects: text(
+    'Keep the notes fixed and listen for changes in colour, level and reflections as you add one effect at a time.',
+    'Сохраните ноты и меняйте по одному эффекту. Сравните тембр, перепад уровней и отражения.',
+    'Behalte die Töne bei und ergänze die Effekte einzeln. Vergleiche Klangfarbe, Pegelunterschiede und Reflexionen.',
+  ),
+  hearing: text(
+    'You can now trace individual frequencies and reflections. Can you pick out a tone when the other frequencies change around it?',
+    'Теперь вы можете проследить отдельные частоты и отражения. Удастся ли выделить один тон, если менять частоты окружающих звуков?',
+    'Du kennst einzelne Frequenzen und Reflexionen. Kannst du einen Ton noch heraushören, wenn sich die Frequenzen um ihn herum ändern?',
+  ),
+  spatial: text(
+    'The same mixture can reach your two ears at different times. Compare that cue with a level difference, then follow a melody through a mixture.',
+    'Одна и та же смесь может достигать ушей в разное время. Сравните этот признак с разницей уровней, затем проследите за мелодией в смеси звуков.',
+    'Dasselbe Gemisch kann beide Ohren zu unterschiedlichen Zeiten erreichen. Vergleiche diesen Hinweis mit einem Pegelunterschied und verfolge dann eine Melodie im Gemisch.',
+  ),
+  strings: text(
+    'A key now has a frequency. What has to change on a string to produce that pitch? Compare an ideal string with a stiff piano string.',
+    'У клавиши есть заданная частота. Что нужно изменить у струны, чтобы получить эту высоту? Сравните идеальную струну с жёсткой фортепианной.',
+    'Eine Taste hat nun eine Frequenz. Was muss sich an der Saite ändern, damit sie diesen Ton erzeugt? Vergleiche die ideale Saite mit einer steifen Klaviersaite.',
+  ),
+  resonance: text(
+    'Trade the vibrating string for an air column. Look for its resonances and compare their roles in a pipe, a voice and a brass instrument.',
+    'Вместо струны возьмите колеблющийся столб воздуха. Найдите его резонансы и сравните их роль в трубе, голосе и медном духовом инструменте.',
+    'Tausche die Saite gegen eine Luftsäule. Vergleiche die Rolle ihrer Resonanzen im Rohr, in der Stimme und im Blechblasinstrument.',
+  ),
+  'acoustic-modes': text(
+    'After strings and tubes, look for vibration patterns in two dimensions. Then compare a direct sound with the same sound reflected in a room.',
+    'После струн и труб рассмотрите колебания поверхности в двух измерениях. Затем сравните прямой звук с тем же звуком с отражениями в комнате.',
+    'Suche nach Saiten und Rohren Schwingungsformen auf einer Fläche. Vergleiche dann den direkten Schall mit dem Klang samt Reflexionen.',
+  ),
   beats: text(
     'A repeated passage can sound different on the second pass. Keep the notes and tempo the same and change the tuning of one voice.',
     'При повторении фрагмент может звучать иначе. Сохраните ноты и темп, измените только настройку одного голоса.',

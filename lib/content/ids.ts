@@ -28,6 +28,16 @@ export const TOPIC_IDS = [
   'beats',
   'temperaments',
   'scala',
+  'strings',
+  'resonance',
+  'acoustic-modes',
+  'hearing',
+  'spatial',
+  'sampling',
+  'filters',
+  'synthesis',
+  'effects',
+  'midi',
 ] as const;
 export type TopicId = (typeof TOPIC_IDS)[number];
 export const NOTATION_TOPIC_IDS = [

@@ -1,0 +1,26 @@
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--sp-3);
+}
+.trace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sp-1);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.trace figcaption {
+  font-weight: var(--w-medium);
+}
+.trace svg {
+  stroke: currentColor;
+  fill: none;
+  width: 100%;
+  margin-block: var(--sp-1);
+}
+.trace span {
+  font-size: var(--t-ui);
+}

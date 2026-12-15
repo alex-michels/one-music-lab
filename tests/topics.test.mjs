@@ -46,6 +46,16 @@ test('The topic list is exactly the lessons, in their reading order', () => {
       beats: 'T01',
       temperaments: 'T02',
       scala: 'T03',
+      strings: 'T04',
+      resonance: 'T05',
+      'acoustic-modes': 'T06',
+      hearing: 'T07',
+      spatial: 'T08',
+      sampling: 'T09',
+      filters: 'T10',
+      synthesis: 'T11',
+      effects: 'T12',
+      midi: 'T13',
     };
     if (Object.hasOwn(guided, topic.id))
       assert.equal(topic.module, guided[topic.id]);
@@ -96,7 +106,7 @@ test('The kind census accounts for every term exactly once', () => {
   const census = { sign: 0, concept: 0, measure: 0, tone: 0 };
   for (const topic of topics)
     census[topic.kind] += termsByTopic[topic.id].length;
-  assert.deepEqual(census, { sign: 47, concept: 152, measure: 41, tone: 35 });
+  assert.deepEqual(census, { sign: 47, concept: 228, measure: 41, tone: 82 });
   assert.equal(
     Object.values(census).reduce((a, b) => a + b, 0),
     terms.length,
@@ -165,18 +175,28 @@ test('Each topic plays on exactly one bench, and the two sets cover all of them'
     );
   // These have their own tone or harmony experiments, outside the notes lab.
   assert.deepEqual([...toneBedTopics].sort(alphabetical), [
+    'acoustic-modes',
     'beats',
     'cadences',
     'chords',
     'ear-copy',
+    'effects',
+    'filters',
+    'hearing',
     'intervals',
     'listening-context',
+    'midi',
     'motives',
     'practice-plan',
+    'resonance',
+    'sampling',
     'scala',
     'scales',
     'song-form',
     'sound',
+    'spatial',
+    'strings',
+    'synthesis',
     'temperaments',
     'timbre',
     'tuning',

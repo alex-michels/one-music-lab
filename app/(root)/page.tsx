@@ -35,6 +35,17 @@ import { ContextLab } from '@/components/context-lab';
 import { BeatsLab } from '@/components/beats-lab';
 import { TemperamentLab } from '@/components/temperament-lab';
 import { ScalaLab } from '@/components/scala-lab';
+import { StringLab } from '@/components/string-lab';
+import { ResonanceLab } from '@/components/resonance-lab';
+import { ModeLab } from '@/components/mode-lab';
+import { HearingLab } from '@/components/hearing-lab';
+import { SpatialLab } from '@/components/spatial-lab';
+import { SamplingLab } from '@/components/sampling-lab';
+import { FiltersLab } from '@/components/filters-lab';
+import { SynthesisLab } from '@/components/synthesis-lab';
+import { EffectsLab } from '@/components/effects-lab';
+import { MidiLab } from '@/components/midi-lab';
+import type { WorkshopProps } from '@/components/workshop-playback';
 import { CourseIndex, CourseNavigation } from '@/components/course-navigation';
 import { CourseMap } from '@/components/course-map';
 import { ExperimentBrief } from '@/components/experiment-brief';
@@ -54,6 +65,8 @@ import {
 import { exportTone } from '@/lib/wav';
 import { registerLabTools, type LabState } from '@/lib/webmcp';
 import {
+  createElement,
+  type ComponentType,
   useEffect,
   useEffectEvent,
   useRef,
@@ -132,21 +145,38 @@ function addressedLang(): Lang {
     profileStore.getSnapshot().profile.settings.language
   );
 }
-function isLessonInstrument(topic: string | null) {
-  return (
-    topic !== null &&
-    [
-      'cadences',
-      'motives',
-      'song-form',
-      'practice-plan',
-      'ear-copy',
-      'listening-context',
-      'beats',
-      'temperaments',
-      'scala',
-    ].includes(topic)
-  );
+// One registry controls both routing and the free instrument's keyboard guard.
+const lessonInstruments = {
+  cadences: CadenceLab,
+  motives: MotiveLab,
+  'song-form': SongLab,
+  'practice-plan': PracticeLab,
+  'ear-copy': EarCopyLab,
+  'listening-context': ContextLab,
+  beats: BeatsLab,
+  temperaments: TemperamentLab,
+  scala: ScalaLab,
+  strings: StringLab,
+  resonance: ResonanceLab,
+  'acoustic-modes': ModeLab,
+  hearing: HearingLab,
+  spatial: SpatialLab,
+  sampling: SamplingLab,
+  filters: FiltersLab,
+  synthesis: SynthesisLab,
+  effects: EffectsLab,
+  midi: MidiLab,
+} satisfies Partial<Record<TopicId, ComponentType<WorkshopProps>>>;
+function LessonInstrument({
+  topic,
+  ...props
+}: WorkshopProps & { topic: keyof typeof lessonInstruments }) {
+  return createElement(lessonInstruments[topic], props);
+}
+function isLessonInstrument(
+  topic: string | null,
+): topic is keyof typeof lessonInstruments {
+  return topic !== null && Object.hasOwn(lessonInstruments, topic);
 }
 
 const routeStore = createClientStore<Route>(
@@ -705,6 +735,8 @@ function HomeSession({
     audio.current?.stopAll();
     setSignal(null);
     setError(null);
+    if (plan.sample)
+      return engine().previewSample(plan.sample, (volume / 100) * plan.gain);
     await engine().preview(
       plan.frequencies,
       plan.wave,
@@ -1263,24 +1295,8 @@ function HomeSession({
             )}
             {route.collection ? (
               <CourseIndex route={route} />
-            ) : page === 'lab' && lessonId === 'cadences' ? (
-              <CadenceLab lang={lang} {...lessonAudio} />
-            ) : page === 'lab' && lessonId === 'motives' ? (
-              <MotiveLab lang={lang} {...lessonAudio} />
-            ) : page === 'lab' && lessonId === 'song-form' ? (
-              <SongLab lang={lang} {...lessonAudio} />
-            ) : page === 'lab' && lessonId === 'practice-plan' ? (
-              <PracticeLab lang={lang} {...lessonAudio} />
-            ) : page === 'lab' && lessonId === 'ear-copy' ? (
-              <EarCopyLab lang={lang} {...lessonAudio} />
-            ) : page === 'lab' && lessonId === 'listening-context' ? (
-              <ContextLab lang={lang} {...lessonAudio} />
-            ) : page === 'lab' && lessonId === 'beats' ? (
-              <BeatsLab lang={lang} {...lessonAudio} />
-            ) : page === 'lab' && lessonId === 'temperaments' ? (
-              <TemperamentLab lang={lang} {...lessonAudio} />
-            ) : page === 'lab' && lessonId === 'scala' ? (
-              <ScalaLab lang={lang} {...lessonAudio} />
+            ) : page === 'lab' && isLessonInstrument(lessonId) ? (
+              <LessonInstrument topic={lessonId} lang={lang} {...lessonAudio} />
             ) : page === 'lab' ? (
               <PlayLens
                 key={route.topic ?? 'free'}

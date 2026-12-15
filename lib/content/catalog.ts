@@ -29,6 +29,16 @@ import topic24 from './topics/listening-context';
 import topic25 from './topics/beats';
 import topic26 from './topics/temperaments';
 import topic27 from './topics/scala';
+import topic28 from './topics/strings';
+import topic29 from './topics/resonance';
+import topic30 from './topics/acoustic-modes';
+import topic31 from './topics/hearing';
+import topic32 from './topics/spatial';
+import topic33 from './topics/sampling';
+import topic34 from './topics/filters';
+import topic35 from './topics/synthesis';
+import topic36 from './topics/effects';
+import topic37 from './topics/midi';
 
 export const bundles = [
   topic0,
@@ -59,10 +69,28 @@ export const bundles = [
   topic25,
   topic26,
   topic27,
+  topic28,
+  topic29,
+  topic30,
+  topic31,
+  topic32,
+  topic33,
+  topic34,
+  topic35,
+  topic36,
+  topic37,
 ];
 export const contentCatalog: ContentCatalog = {
   schemaVersion: 1,
   scopes: [
+    {
+      id: 'digital-audio',
+      tradition: 'Digital signal processing and electronic music',
+      style: 'Discrete signals and short synthesized examples',
+      period: 'Contemporary teaching and studio practice',
+      limits:
+        'Each demonstration uses explicit rates and simplified signals. Rendered levels describe samples, not acoustic pressure or a mandatory production aesthetic.',
+    },
     {
       id: 'psychoacoustics',
       tradition: 'Physical acoustics and hearing research',

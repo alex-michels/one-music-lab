@@ -251,6 +251,16 @@ test('Writing and listening instruments open from their lessons, keep their rout
     'beats',
     'temperaments',
     'scala',
+    'strings',
+    'resonance',
+    'acoustic-modes',
+    'hearing',
+    'spatial',
+    'sampling',
+    'filters',
+    'synthesis',
+    'effects',
+    'midi',
     'ear-copy',
   ]) {
     await visit('#/ru/t/' + topic + '/read');
@@ -269,6 +279,35 @@ test('Writing and listening instruments open from their lessons, keep their rout
     container.querySelector('.ear-copy .lesson-listen li:nth-child(2) button'),
   );
   expect(preview.mock.calls[0][6]).toEqual([1, 1, 2]);
+});
+
+test('Room reflections are scheduled as one bounded buffer, only by a gesture and cancelled on navigation', async () => {
+  audioContextIfMissing();
+  const sample = vi
+    .spyOn(AudioEngine.prototype, 'previewSample')
+    .mockResolvedValue();
+  const stop = vi
+    .spyOn(AudioEngine.prototype, 'stopAll')
+    .mockImplementation(() => {});
+  await mount();
+  await visit('#/de/t/acoustic-modes/read');
+  expect(sample).not.toHaveBeenCalled();
+  expect(container.querySelector('.listen-note').textContent).toContain(
+    'auf deinem Gerät',
+  );
+  expect(container.querySelector('.listen-note').textContent).not.toContain(
+    '440 Hz',
+  );
+  await click(container.querySelector('.lesson-listen li:last-child button'));
+  expect(sample).toHaveBeenCalledOnce();
+  const [audio, gain] = sample.mock.calls[0];
+  expect(audio.sampleRate).toBe(12000);
+  expect(audio.pcm.length / audio.sampleRate).toBeGreaterThan(1.2);
+  expect(gain).toBeCloseTo(0.18 * 0.4, 9);
+  stop.mockClear();
+  await visit('#/de/t/acoustic-modes/define');
+  expect(stop).toHaveBeenCalled();
+  expect(sample).toHaveBeenCalledOnce();
 });
 
 test('The bar stays in view and a move leaves the whole title visible below it, on a phone and on a desktop', async () => {

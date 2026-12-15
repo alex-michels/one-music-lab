@@ -63,6 +63,126 @@ class Context {
   }
 }
 globalThis.AudioContext = Context;
+
+test('Spatial playback protects the other lessons’ duration limit and keeps stereo distinct from HRTF', async () => {
+  const audio = new AudioEngine(),
+    context = audio.context,
+    copies = [],
+    panners = [],
+    sources = [];
+  context.createBuffer = (channels, length, rate) => ({
+    duration: length / rate,
+    copyToChannel(data, channel) {
+      assert.ok(channel < channels);
+      copies.push(data[0]);
+    },
+  });
+  context.createPanner = () => {
+    const node = new Node();
+    node.positionX = new Param();
+    node.positionZ = new Param();
+    node.disconnect = () => {
+      node.disconnected = true;
+    };
+    panners.push(node);
+    return node;
+  };
+  context.createBufferSource = () => {
+    const node = new Node();
+    sources.push(node);
+    return node;
+  };
+  const pcm = new Float32Array(60000).fill(0.25);
+  const stereo = new Float32Array(60000).fill(-0.125);
+  const spatial = { sampleRate: 12000, spatial: true, pcm };
+  for (const extra of [
+    { pcm: new Float32Array(60001) },
+    { stereo: pcm.slice(1) },
+    { stereo: new Float32Array(60000).fill(NaN) },
+    { azimuth: 91 },
+    { azimuth: -90.001 },
+    { azimuth: NaN },
+    { azimuth: 0, stereo },
+    { spatial: false, azimuth: 45, pcm: pcm.slice(0, 200) },
+    { spatial: false, stereo: pcm.slice(0, 200), pcm: pcm.slice(0, 200) },
+  ])
+    await assert.rejects(
+      audio.previewSample({ ...spatial, ...extra }, 0.1),
+      RangeError,
+    );
+  assert.equal(copies.length, 0);
+  await audio.previewSample({ ...spatial, stereo }, 0.1);
+  assert.deepEqual(copies, [0.25, -0.125]);
+  assert.equal(panners.length, 0);
+  for (const azimuth of [-90, 0, 90]) {
+    await audio.previewSample({ ...spatial, azimuth }, 0.1);
+    const node = panners.at(-1);
+    assert.equal(node.panningModel, 'HRTF');
+    assert.ok(Math.abs(node.positionX.value - azimuth / 90) < 1e-10);
+    assert.ok(
+      Math.abs(node.positionZ.value - (azimuth === 0 ? -1 : 0)) < 1e-10,
+    );
+    sources.at(-1).onended();
+    assert.equal(node.disconnected, true);
+  }
+});
+
+test('A sampled strike validates before scheduling, snapshots data and honors cancellation while resuming', async () => {
+  const audio = new AudioEngine(),
+    context = audio.context,
+    copies = [],
+    sources = [];
+  context.createBuffer = (channels, length, rate) => {
+    assert.equal(channels, 1);
+    return {
+      duration: length / rate,
+      copyToChannel(pcm, channel) {
+        assert.equal(channel, 0);
+        copies.push(pcm.slice());
+      },
+    };
+  };
+  context.createBufferSource = () => {
+    const node = new Node();
+    sources.push(node);
+    return node;
+  };
+  const pcm = new Float32Array(16800).fill(0.5);
+  const sample = { pcm, sampleRate: 12000 };
+  for (const [input, level] of [
+    [{ ...sample, sampleRate: 44100 }, 0.1],
+    [{ ...sample, pcm: pcm.subarray(0, 119) }, 0.1],
+    [{ ...sample, pcm: new Float32Array(16801) }, 0.1],
+    [sample, NaN],
+    [sample, -0.1],
+    [sample, 1.1],
+    ...[0.71, -0.71, NaN].map((value) => [
+      { ...sample, pcm: new Float32Array(120).fill(value) },
+      0.1,
+    ]),
+  ])
+    await assert.rejects(audio.previewSample(input, level), RangeError);
+  assert.equal(copies.length, 0);
+  const pending = audio.previewSample(sample, 0.25);
+  pcm.fill(1);
+  audio.stopAll();
+  await pending;
+  assert.equal(copies[0][0], 0.5);
+  assert.equal(sources.length, 0);
+  pcm.fill(0.5);
+  await audio.previewSample(sample, 0);
+  assert.equal(sources.length, 0);
+  await audio.previewSample(sample, 1);
+  assert.equal(sources.length, 1);
+  assert.ok(
+    Math.abs(sources[0].stopped[0] - sources[0].started[0] - 1.4) < 1e-8,
+  );
+  context.currentTime += 0.1;
+  await audio.previewSample({ ...sample, pcm: pcm.subarray(0, 120) }, 0.2);
+  assert.ok(sources[0].stopped.at(-1) < context.currentTime + 0.1);
+  assert.equal(sources.length, 2);
+  assert.equal(context.oscillators.length, 0);
+});
 test('A sustained tone fades in, follows frequency changes, and stops', async () => {
   const audio = new AudioEngine();
   assert.equal(await audio.start(432, 'triangle', 0.2), true);

@@ -2,6 +2,13 @@ import type { Wave } from './music';
 import { phraseTiming } from './phrase-timing';
 import { envelopeDuration, type PreviewEnvelope } from './preview-envelope';
 export type { PreviewEnvelope };
+export type AcousticSample = {
+  pcm: Float32Array<ArrayBuffer>;
+  sampleRate: number;
+  spatial?: true;
+  stereo?: Float32Array<ArrayBuffer>;
+  azimuth?: number;
+};
 
 /** How long a preview voice takes to rise from silence. */
 const ATTACK_SECONDS = 0.02;
@@ -21,7 +28,7 @@ export class AudioEngine {
   // Each preview voice with its own gain and the time it starts, so an
   // interrupted voice can be ended according to where it is in its envelope.
   private voices = new Map<
-    OscillatorNode,
+    AudioScheduledSourceNode,
     { gain: GainNode; start: number; fade?: number }
   >();
   private data = new Uint8Array(2048);
@@ -83,6 +90,64 @@ export class AudioEngine {
     this.oscillator.stop(now + 0.08);
     this.oscillator = null;
     this.gain = null;
+  }
+  /** One synthesized sound. Only a spatial comparison may use two channels. */
+  async previewSample(
+    { pcm, sampleRate, spatial, stereo, azimuth }: AcousticSample,
+    volume: number,
+  ) {
+    const invalid = (x: number) => !Number.isFinite(x) || Math.abs(x) > 0.7;
+    if (
+      sampleRate !== 12000 ||
+      pcm.length < 120 ||
+      pcm.length > (spatial ? 60000 : 16800) ||
+      (stereo &&
+        (!spatial || stereo.length !== pcm.length || stereo.some(invalid))) ||
+      (azimuth !== undefined &&
+        (!spatial ||
+          stereo ||
+          !Number.isFinite(azimuth) ||
+          Math.abs(azimuth) > 90)) ||
+      !Number.isFinite(volume) ||
+      volume < 0 ||
+      volume > 1 ||
+      pcm.some(invalid)
+    )
+      throw new RangeError(
+        'Expected a bounded 12 kHz example in one playback mode',
+      );
+    const generation = ++this.generation;
+    // Take a private snapshot before resume can yield to another gesture.
+    const data = this.context.createBuffer(
+      stereo ? 2 : 1,
+      pcm.length,
+      sampleRate,
+    );
+    data.copyToChannel(pcm, 0);
+    if (stereo) data.copyToChannel(stereo, 1);
+    await this.context.resume();
+    if (generation !== this.generation) return;
+    this.stopVoices();
+    if (volume === 0) return;
+    let panner: PannerNode | undefined;
+    if (azimuth !== undefined) {
+      panner = this.context.createPanner();
+      panner.panningModel = 'HRTF';
+      const radians = (azimuth * Math.PI) / 180;
+      panner.positionX.value = Math.sin(radians);
+      panner.positionZ.value = -Math.cos(radians);
+    }
+    const start = this.context.currentTime + 0.01;
+    this.master.gain.setTargetAtTime(volume * 0.35, start - 0.01, 0.005);
+    const source = this.context.createBufferSource();
+    source.buffer = data;
+    const gain = this.context.createGain();
+    const end = start + data.duration;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(1, start + 0.002);
+    gain.gain.setValueAtTime(1, end - 0.003);
+    gain.gain.linearRampToValueAtTime(0, end);
+    this.playVoice(source, gain, start, end, end - 0.003, panner);
   }
   async preview(
     frequencies: number[],
@@ -275,21 +340,24 @@ export class AudioEngine {
     return true;
   }
   private playVoice(
-    oscillator: OscillatorNode,
+    oscillator: AudioScheduledSourceNode,
     gain: GainNode,
     start: number,
     stop: number,
     fade?: number,
+    processor?: AudioNode,
   ) {
     const disconnect = () => {
       this.voices.delete(oscillator);
       oscillator.disconnect();
+      processor?.disconnect();
       gain.disconnect();
     };
     oscillator.onended = disconnect;
     this.voices.set(oscillator, { gain, start, fade });
     try {
-      oscillator.connect(gain);
+      oscillator.connect(processor ?? gain);
+      processor?.connect(gain);
       gain.connect(this.master);
       oscillator.start(start);
       oscillator.stop(stop);

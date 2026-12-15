@@ -12,6 +12,16 @@ import { contextQuestion } from './listening-context';
 import { beatsQuestion } from './beats';
 import { temperamentQuestion } from './temperaments';
 import { scalaQuestion } from './scala-study';
+import { stringsQuestion } from './strings';
+import { resonanceQuestion } from './resonance';
+import { modesQuestion } from './modes';
+import { hearingQuestion } from './hearing';
+import { spatialQuestion } from './spatial';
+import { samplingQuestion } from './sampling';
+import { filtersQuestion } from './filters';
+import { synthesisQuestion } from './synthesis';
+import { effectsQuestion } from './effects';
+import { midiQuestion } from './midi';
 import { frequencyForMidi } from './music';
 import { pitchName, spellPattern, type SpelledPitch } from './notation';
 import { patterns } from './learning';
@@ -501,6 +511,16 @@ const generators = {
   beats: beatsQuestion,
   temperaments: temperamentQuestion,
   scala: scalaQuestion,
+  strings: stringsQuestion,
+  resonance: resonanceQuestion,
+  'acoustic-modes': modesQuestion,
+  hearing: hearingQuestion,
+  spatial: spatialQuestion,
+  sampling: samplingQuestion,
+  filters: filtersQuestion,
+  synthesis: synthesisQuestion,
+  effects: effectsQuestion,
+  midi: midiQuestion,
   timbre,
 };
 

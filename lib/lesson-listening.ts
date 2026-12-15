@@ -17,6 +17,25 @@ import { contextListening } from './listening-context';
 import { beatsListening } from './beats';
 import { temperamentListening } from './temperaments';
 import { scalaListening } from './scala-study';
+import { midiListening } from './midi';
+import { samplingListening } from './sampling';
+import { filtersListening } from './filters';
+import { synthesisListening } from './synthesis';
+import { effectsListening } from './effects';
+import { stringsListening } from './strings';
+import { resonanceListening } from './resonance';
+import type { AcousticSample } from './audio';
+import { modesListening, renderAcoustic, type AcousticExample } from './modes';
+import {
+  hearingListening,
+  renderMasking,
+  type MaskingExample,
+} from './hearing';
+import {
+  spatialListening,
+  renderSpatial,
+  type SpatialExample,
+} from './spatial';
 
 /**
  * What a lesson lets the reader hear without leaving the page.
@@ -34,6 +53,10 @@ import { scalaListening } from './scala-study';
  * directly in hertz, so rounding them to the nearest key would erase the effect.
  */
 export type ListenStep =
+  | { label: LocalText; acoustic: AcousticExample }
+  | { label: LocalText; masking: MaskingExample }
+  | { label: LocalText; spatial: SpatialExample }
+  | { label: LocalText; synth: () => AcousticSample }
   | {
       label: LocalText;
       sineHertz: readonly number[];
@@ -63,6 +86,7 @@ export type ListenStep =
 /** Inputs for `AudioEngine.preview`, plus how long the whole example lasts. */
 export type ListenPlan = {
   frequencies: number[];
+  sample?: AcousticSample;
   voicesPerChord?: 4;
   pulses?: readonly (1 | 2)[];
   envelope?: PreviewEnvelope;
@@ -86,6 +110,31 @@ const HELD = 1.5;
 
 /** No audio and no timers: only the numbers the engine and the caption need. */
 export function planListenStep(step: ListenStep): ListenPlan {
+  if (
+    'acoustic' in step ||
+    'masking' in step ||
+    'spatial' in step ||
+    'synth' in step
+  ) {
+    const sample =
+      'acoustic' in step
+        ? renderAcoustic(step.acoustic)
+        : 'masking' in step
+          ? renderMasking(step.masking)
+          : 'spatial' in step
+            ? renderSpatial(step.spatial)
+            : step.synth();
+    const duration = sample.pcm.length / sample.sampleRate;
+    return {
+      sample,
+      frequencies: [],
+      wave: 'sine',
+      duration,
+      spacing: 0,
+      total: duration,
+      gain: 0.4,
+    };
+  }
   if ('sineHertz' in step) {
     const { sineHertz, level } = step;
     if (
@@ -220,6 +269,16 @@ export const lessonListening: Record<TopicId, readonly ListenStep[]> = {
   beats: beatsListening,
   temperaments: temperamentListening,
   scala: scalaListening,
+  strings: stringsListening,
+  resonance: resonanceListening,
+  'acoustic-modes': modesListening,
+  hearing: hearingListening,
+  spatial: spatialListening,
+  sampling: samplingListening,
+  filters: filtersListening,
+  synthesis: synthesisListening,
+  effects: effectsListening,
+  midi: midiListening,
   cadences: [1, 0, 2].map((ending) => {
     const phrase = cadence('major', 7, ending);
     return { ...phrase.steps[0], label: phrase.result.label };
