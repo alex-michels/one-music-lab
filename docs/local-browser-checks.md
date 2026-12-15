@@ -61,6 +61,14 @@ microphone, tunnel, hosting credentials or external service is needed to run it.
 The baseline workflow runs this suite on the same static build it packages.
 It also checks glyphs and notation examples against the pinned renderer.
 
+On the headless Ubuntu runner a Firefox context without an audio device
+can stall before the first note. The packaging step loads a 48 kHz
+[PulseAudio null sink](https://www.freedesktop.org/projects/pulseaudio/Documentation/User/Modules/)
+and selects it for the test process. It verifies the device before running
+the suite and unloads the module on exit. The real browser still renders
+the signal, and the same frequency and silence assertions apply. This
+runner setup does not change the sound preferences on a learner's machine.
+
 ## What the tests establish
 
 The component suite runs in CI with `npm run test:browser -- --maxWorkers=1`.

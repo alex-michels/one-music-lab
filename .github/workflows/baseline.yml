@@ -30,7 +30,9 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install browser engines
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: |
+          npx playwright install --with-deps chromium firefox webkit
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
       - name: Unit tests and roadmap integrity
         run: npm test
       - name: Reproduce notation glyphs from pinned Verovio
@@ -76,6 +78,13 @@ jobs:
         run: |
           npm run build:static
           npm run test:static
+          # Firefox needs an output device to advance its live Web Audio clock.
+          # This sink discards the signal after the application's analyser.
+          pulseaudio --start --exit-idle-time=-1
+          export PULSE_SINK=oml_ci
+          sink_id=$(pactl load-module module-null-sink sink_name=oml_ci rate=48000)
+          trap 'pactl unload-module "$sink_id"' EXIT
+          pactl list short sinks | grep -w oml_ci
           npm run test:journey
           # The three language roots are documents in their own right, not
           # variants of index.html: en/ru/de each carry their own lang, their
