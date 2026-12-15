@@ -43,6 +43,9 @@ export const TOPIC_IDS = [
   'neumes',
   'tablature',
   'encoding',
+  'modal-center',
+  'collections',
+  'cycles',
 ] as const;
 export type TopicId = (typeof TOPIC_IDS)[number];
 export const NOTATION_TOPIC_IDS = [

@@ -263,6 +263,51 @@ export const course: readonly CourseSection[] = [
       },
     ],
   },
+  {
+    id: 'modes-rhythm',
+    title: text(
+      'Modes and rhythmic cycles',
+      'Лады и ритмические циклы',
+      'Modi und rhythmische Zyklen',
+    ),
+    introduction: text(
+      'Play the same notes with two different centers. Then group the same pulses in different ways. Which clues help you find your place in each phrase?',
+      'Сыграйте одни и те же ноты с разными опорами. Затем по-разному сгруппируйте одинаковые удары. Что помогает вам ориентироваться в каждой фразе?',
+      'Spiele dieselben Töne mit zwei verschiedenen Zentren. Gruppiere dann dieselben Schläge auf verschiedene Arten. Woran orientierst du dich in jeder Phrase?',
+    ),
+    chapters: [
+      {
+        id: 'pitch-collections',
+        title: text(
+          'A pitch collection and its center',
+          'Звукоряд и его опора',
+          'Tonvorrat und Zentrum',
+        ),
+        goal: text(
+          'Use a phrase to support your choice of center. Build a collection, test its symmetry and write a short answer using only its pitches.',
+          'Обоснуйте выбор опоры признаками фразы. Постройте звукоряд, проверьте его симметрию и сочините короткий ответ из его звуков.',
+          'Begründe das Zentrum anhand einer Phrase. Baue einen Tonvorrat auf, prüfe seine Symmetrie und schreibe mit diesen Tönen eine kurze Antwort.',
+        ),
+        prerequisites: ['scales', 'listening-context'],
+        lessons: ['modal-center', 'collections'],
+      },
+      {
+        id: 'time-cycles',
+        title: text(
+          'Layers and returns',
+          'Слои ритма и начало цикла',
+          'Rhythmische Schichten und Wiederkehr',
+        ),
+        goal: text(
+          'Keep one pulse against another. Mark the return of a cycle and explain what the marks mean in one named musical practice.',
+          'Удержите один пульс на фоне другого. Отметьте начало следующего цикла и объясните смысл разметки на примере конкретной музыкальной традиции.',
+          'Halte einen Puls gegen einen zweiten. Markiere die Wiederkehr eines Zyklus und erkläre die Zeichen anhand einer bestimmten musikalischen Praxis.',
+        ),
+        prerequisites: ['beat-division', 'listening-context'],
+        lessons: ['cycles'],
+      },
+    ],
+  },
 ];
 
 export const chapters = course.flatMap((section) => section.chapters);
@@ -274,6 +319,21 @@ export const courseAddresses = {
 
 /** Every lesson gets an explicit transition; new topics cannot silently fall outside the book. */
 export const lessonBridges: Record<TopicId, LocalText> = {
+  'modal-center': text(
+    'You checked how a file preserves the notes. Listen for a different clue now. Which pitch does a phrase make you expect at its end?',
+    'Вы проверили, как сохраняются ноты в файле. Теперь прислушайтесь к самой фразе. Какой звук вы ожидаете услышать в конце?',
+    'Du hast geprüft, wie eine Datei die Noten speichert. Höre nun auf die Phrase. Welchen Ton erwartest du am Schluss?',
+  ),
+  collections: text(
+    'Keep the center fixed and change the steps around it. Which transpositions bring back exactly the same pitches within the period?',
+    'Сохраните опору и измените шаги между звуками. При каких переносах внутри периода получится исходный набор высот?',
+    'Halte das Zentrum fest und verändere die Tonschritte. Welche Verschiebungen innerhalb der Periode führen zum selben Tonvorrat?',
+  ),
+  cycles: text(
+    'You looked for repetitions in pitch. Try marking returns in time while another player keeps a different pulse.',
+    'Вы искали повторы в звукоряде. Теперь отмечайте возвращение начала ритмического рисунка, пока другой исполнитель ведёт свой пульс.',
+    'Du hast nach Wiederholungen im Tonvorrat gesucht. Markiere nun die Wiederkehr eines Rhythmus, während eine andere Stimme ihren eigenen Puls hält.',
+  ),
   accents: text(
     'The sequencer kept track of onsets. Now keep the onsets fixed and mark the beats in two different ways.',
     'В секвенсоре вы следили за моментами вступления. Теперь сохраните их и разметьте доли двумя разными способами.',

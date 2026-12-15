@@ -73,7 +73,7 @@ test('All existing lessons join one book, with sound before notation and pitch s
   expect(readingOrder.indexOf('durations')).toBeLessThan(
     readingOrder.indexOf('dots-ties'),
   );
-  expect(readingOrder.at(-1)).toBe('encoding');
+  expect(readingOrder.at(-1)).toBe('cycles');
   for (const section of course) {
     expect(section.id).toMatch(/^[a-z]+(?:-[a-z]+)*$/);
     for (const lang of ['en', 'ru', 'de']) {
@@ -111,7 +111,10 @@ test('Reading boundaries end cleanly and each transition is reversible across ch
   expect(lessonPosition('ensemble').next).toBe('neumes');
   expect(lessonPosition('neumes').next).toBe('tablature');
   expect(lessonPosition('tablature').next).toBe('encoding');
-  expect(lessonPosition('encoding').next).toBeNull();
+  expect(lessonPosition('encoding').next).toBe('modal-center');
+  expect(lessonPosition('modal-center').next).toBe('collections');
+  expect(lessonPosition('collections').next).toBe('cycles');
+  expect(lessonPosition('cycles').next).toBeNull();
   expect(lessonPosition('note-names').next).toBe('staff');
   expect(lessonPosition('chords').next).toBe('cadences');
   expect(lessonPosition('cadences').next).toBe('motives');

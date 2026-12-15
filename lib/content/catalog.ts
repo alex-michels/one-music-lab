@@ -44,6 +44,9 @@ import topic39 from './topics/ensemble';
 import topic40 from './topics/neumes';
 import topic41 from './topics/tablature';
 import topic42 from './topics/encoding';
+import topic43 from './topics/modal-center';
+import topic44 from './topics/collections';
+import topic45 from './topics/cycles';
 
 export const bundles = [
   topic0,
@@ -89,10 +92,31 @@ export const bundles = [
   topic40,
   topic41,
   topic42,
+  topic43,
+  topic44,
+  topic45,
 ];
 export const contentCatalog: ContentCatalog = {
   schemaVersion: 1,
   scopes: [
+    {
+      id: 'pitch-collections',
+      tradition:
+        'Contemporary teaching of pitch organization, with historical comparisons',
+      style: 'Diatonic modes, melodic centers and finite pitch collections',
+      period: 'Modern analytical and compositional examples',
+      limits:
+        'Equal semitones are a coordinate system in these models. A pitch inventory alone cannot identify a center, historical mode or cultural practice.',
+    },
+    {
+      id: 'time-cycles',
+      tradition:
+        'Rhythmic relationships and situated examples of cyclic practice',
+      style: 'Pulse layers, additive groups and separately documented cycles',
+      period: 'Teaching reductions of the practices identified by each source',
+      limits:
+        'A grid can compare onset positions. The gestures, sounds, roles and social setting of one tradition cannot stand in for another.',
+    },
     {
       id: 'notation-traditions',
       tradition:

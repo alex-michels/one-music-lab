@@ -23,6 +23,51 @@ const canStopMidRender =
   typeof OfflineContext?.prototype?.suspend === 'function';
 const midRenderTest = canStopMidRender ? audioTest : test.skip;
 
+function doubleCycle() {
+  const pcm = new Float32Array(115200);
+  for (let beat = 0; beat < 32; beat++) {
+    for (let i = 0; i < 600; i++)
+      pcm[beat * 3600 + i] =
+        0.25 * Math.sin((i * Math.PI) / 12) * Math.sin((i * Math.PI) / 600);
+  }
+  return { pcm, cycle: true, sampleRate: 12000 };
+}
+
+audioTest(
+  'Two rounds of sixteen pulses retain the last onset and the following silence',
+  async () => {
+    const engine = offlineEngine(9.75);
+    await engine.previewSample(doubleCycle(), 0.25);
+    const data = (await engine.context.render()).getChannelData(0);
+    for (let beat = 0; beat < 32; beat++) {
+      const time = beat * 0.3;
+      expect(peak(data, seconds(time), seconds(time + 0.08))).toBeGreaterThan(
+        0.01,
+      );
+      expect(
+        peak(data, seconds(time + 0.1), seconds(time + 0.29)),
+      ).toBeLessThan(0.00001);
+    }
+    expect(peak(data, seconds(9.61))).toBeLessThan(0.00001);
+  },
+);
+
+midRenderTest(
+  'Stopping before the repeat prevents the entire second round',
+  async () => {
+    const engine = offlineEngine(9.75);
+    await engine.previewSample(doubleCycle(), 0.25);
+    const suspended = engine.context.suspend(4.65);
+    const rendering = engine.context.render();
+    await suspended;
+    engine.stopAll();
+    void engine.context.resume();
+    const channel = (await rendering).getChannelData(0);
+    expect(peak(channel, seconds(4.5), seconds(4.6))).toBeGreaterThan(0.01);
+    expect(peak(channel, seconds(4.8))).toBeLessThan(0.00001);
+  },
+);
+
 audioTest(
   'A synthetic room returns a delayed reflection of the same strike and the tail ends on its own',
   async () => {

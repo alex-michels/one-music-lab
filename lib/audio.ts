@@ -5,6 +5,8 @@ export type { PreviewEnvelope };
 export type AcousticSample = {
   pcm: Float32Array<ArrayBuffer>;
   sampleRate: number;
+  /** Two passes of sixteen pulses at 300 ms, mono only. */
+  cycle?: true;
   spatial?: true;
   stereo?: Float32Array<ArrayBuffer>;
   azimuth?: number;
@@ -93,14 +95,15 @@ export class AudioEngine {
   }
   /** One synthesized sound. Only a spatial comparison may use two channels. */
   async previewSample(
-    { pcm, sampleRate, spatial, stereo, azimuth }: AcousticSample,
+    { pcm, sampleRate, cycle, spatial, stereo, azimuth }: AcousticSample,
     volume: number,
   ) {
     const invalid = (x: number) => !Number.isFinite(x) || Math.abs(x) > 0.7;
     if (
       sampleRate !== 12000 ||
       pcm.length < 120 ||
-      pcm.length > (spatial ? 60000 : 16800) ||
+      (cycle && spatial) ||
+      pcm.length > (cycle ? 115200 : spatial ? 60000 : 16800) ||
       (stereo &&
         (!spatial || stereo.length !== pcm.length || stereo.some(invalid))) ||
       (azimuth !== undefined &&

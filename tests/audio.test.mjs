@@ -153,6 +153,10 @@ test('A sampled strike validates before scheduling, snapshots data and honors ca
     [{ ...sample, sampleRate: 44100 }, 0.1],
     [{ ...sample, pcm: pcm.subarray(0, 119) }, 0.1],
     [{ ...sample, pcm: new Float32Array(16801) }, 0.1],
+    [{ ...sample, cycle: true, pcm: new Float32Array(115201) }, 0.1],
+    [{ ...sample, cycle: true, spatial: true }, 0.1],
+    [{ ...sample, cycle: true, azimuth: 20 }, 0.1],
+    [{ ...sample, cycle: true, stereo: pcm }, 0.1],
     [sample, NaN],
     [sample, -0.1],
     [sample, 1.1],
@@ -181,6 +185,18 @@ test('A sampled strike validates before scheduling, snapshots data and honors ca
   await audio.previewSample({ ...sample, pcm: pcm.subarray(0, 120) }, 0.2);
   assert.ok(sources[0].stopped.at(-1) < context.currentTime + 0.1);
   assert.equal(sources.length, 2);
+  const cycle = {
+    sampleRate: 12000,
+    cycle: true,
+    pcm: new Float32Array(115200),
+  };
+  await audio.previewSample(cycle, 0.25);
+  assert.ok(
+    Math.abs(sources[2].stopped[0] - sources[2].started[0] - 9.6) < 1e-8,
+  );
+  context.currentTime += 4.8;
+  audio.stopAll();
+  assert.ok(sources[2].stopped.at(-1) < context.currentTime + 0.1);
   assert.equal(context.oscillators.length, 0);
 });
 test('A sustained tone fades in, follows frequency changes, and stops', async () => {

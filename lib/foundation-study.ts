@@ -27,6 +27,9 @@ import { ensembleQuestion } from './ensemble';
 import { neumesQuestion } from './neumes';
 import { tablatureQuestion } from './tablature';
 import { encodingQuestion } from './encoding';
+import { modalCenterQuestion } from './modal-center';
+import { collectionsQuestion } from './collections';
+import { cyclesQuestion } from './cycles';
 import { frequencyForMidi } from './music';
 import { pitchName, spellPattern, type SpelledPitch } from './notation';
 import { patterns } from './learning';
@@ -531,6 +534,9 @@ const generators = {
   neumes: neumesQuestion,
   tablature: tablatureQuestion,
   encoding: encodingQuestion,
+  'modal-center': modalCenterQuestion,
+  collections: collectionsQuestion,
+  cycles: cyclesQuestion,
   timbre,
 };
 

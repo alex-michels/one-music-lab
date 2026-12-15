@@ -67,7 +67,7 @@ microphone, tunnel, hosting credentials or external service is needed to run it.
   It reads the silent version, corrects the second beat, follows the practice
   link and changes the bar. No samples reach the speakers.
 
-- Chromium follows the 43 lesson links in the course index on a 360 px
+- Chromium follows the 46 lesson links in the course index on a 360 px
   viewport in each language. For every lesson it opens Read, Play, Drill
   and Define, checks the heading, language, selected route and horizontal
   fit, opens the local bibliography and checks for edition and section

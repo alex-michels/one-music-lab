@@ -64,8 +64,8 @@ and still requires the owner's authorization.
 height and spacing without playing audio, try the [listening precautions](docs/first-sound.md),
 then follow the next lesson to find keys and count repeated sounds on the
 [interactive keyboard](docs/keyboard-foundations.md). Replace `ru` with `en`
-or `de` for the other editions. All 43 lessons have dedicated practice.
-The [30 topic studies and teaching review](docs/foundation-practice.md)
+or `de` for the other editions. All 46 lessons have dedicated practice.
+The [33 topic studies and teaching review](docs/foundation-practice.md)
 explain what you can check yourself. These self-checks are separate from the
 saved notation, ear training and creative work records.
 Use [the metre comparison](docs/metre-lab.md) to group the same six notes
@@ -122,6 +122,11 @@ Read [tablatures and playing instructions](docs/tablature.md) and try
 the lesson's restricted 2/4 format, up to 8192 UTF-8 bytes. Keep your
 originals. The browser does not upload the score.
 
+Chapter thirteen compares [melodic centers](docs/modal-center.md) and
+[pitch collections](docs/collections.md). Build a scale and write an answer
+with its notes. Chapter fourteen offers [rhythmic cycles](docs/cycles.md).
+Hold one part across two rounds while the other parts continue.
+
 The [scope and spectrum guide](docs/signal-display.md)
 explains the units and normalization in the sound lab. The
 [encyclopedia search](docs/term-search.md) accepts all three languages.
@@ -133,8 +138,8 @@ Opening the original publications requires internet access.
 
 - **Notation programme (№558):** thirteen connected EN/RU/DE lessons, bounded Notes-lab experiments, per-note practice feedback and sourced reference entries. Start with **Read → Note names and octaves** and follow the previous/next lesson links; use the four views of each topic to read, experiment, practise and look up terms. In **Play → Notes**, choose a note, accidental, octave and clef; compare its written and sounding pitch, play short examples, place notes on the staff, and compare key signatures and octave shifts. Labelled menus support keyboard selection and readable light/dark themes; scores use light ink in dark mode, while piano keys retain their colours. The [PDF coverage and evidence record](docs/notation-programme.md) explains the programme's scope and checks for personal learning. Public release remains separate.
 
-**Connected chapters (№537/542):** Read now groups all 43 existing lessons into twelve
-chapters across foundations, expression, acoustics and score reading. Each has goals,
+**Connected chapters (№537/542):** Read groups all 46 existing lessons into fourteen
+chapters on foundations, expression, acoustics, score reading, modes and rhythm. Each has goals,
 prerequisites, contents and previous/next lesson links; Play, Drill and Define
 share the same chapter indexes. The optional five-question starting check suggests
 an explanation to revisit without restricting access or claiming mastery.
@@ -314,7 +319,7 @@ The persistent oscillator and previews stop on navigation, page hiding, page exi
 ## Content model
 
 The site uses versioned files, with no database. `lib/content/topics/` holds the
-43 existing topics and their EN/RU/DE lessons, experiments, exercises and
+46 existing topics and their EN/RU/DE lessons, experiments, exercises and
 concepts; `lib/content/sources.ts` and `assets.ts` hold citations and provenance.
 The [content schema](docs/content-schema.md) documents stable IDs, scope,
 prerequisites, revisions and inherited source gaps. Run `npm run content:check`

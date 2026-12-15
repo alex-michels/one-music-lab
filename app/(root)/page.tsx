@@ -50,6 +50,9 @@ import { EnsembleLab } from '@/components/ensemble-lab';
 import { NeumesLab } from '@/components/neumes-lab';
 import { TablatureLab } from '@/components/tablature-lab';
 import { EncodingLab } from '@/components/encoding-lab';
+import { ModalCenterLab } from '@/components/modal-center-lab';
+import { CollectionsLab } from '@/components/collections-lab';
+import { CyclesLab } from '@/components/cycles-lab';
 import type { WorkshopProps } from '@/components/workshop-playback';
 import { CourseIndex, CourseNavigation } from '@/components/course-navigation';
 import { CourseMap } from '@/components/course-map';
@@ -176,6 +179,9 @@ const lessonInstruments = {
   neumes: NeumesLab,
   tablature: TablatureLab,
   encoding: EncodingLab,
+  'modal-center': ModalCenterLab,
+  collections: CollectionsLab,
+  cycles: CyclesLab,
 } satisfies Partial<Record<TopicId, ComponentType<WorkshopProps>>>;
 function LessonInstrument({
   topic,

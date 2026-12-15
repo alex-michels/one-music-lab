@@ -26,6 +26,9 @@ import ensembleSources from './ensemble-sources';
 import neumesSources from './neumes-sources';
 import tablatureSources from './tablature-sources';
 import encodingSources from './encoding-sources';
+import modalCenterSources from './modal-center-sources';
+import collectionsSources from './collections-sources';
+import cyclesSources from './cycles-sources';
 import timbreSources from './timbre-sources';
 
 const checked = {
@@ -72,6 +75,9 @@ const content: Source[] = [
   ...neumesSources,
   ...tablatureSources,
   ...encodingSources,
+  ...modalCenterSources,
+  ...collectionsSources,
+  ...cyclesSources,
   ...timbreSources,
   {
     ...textbook,

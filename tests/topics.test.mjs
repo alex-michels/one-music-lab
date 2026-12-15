@@ -61,6 +61,9 @@ test('The topic list is exactly the lessons, in their reading order', () => {
       neumes: 'N04',
       tablature: 'N05',
       encoding: 'N06',
+      'modal-center': 'V01',
+      collections: 'V02',
+      cycles: 'V03',
     };
     if (Object.hasOwn(guided, topic.id))
       assert.equal(topic.module, guided[topic.id]);
@@ -111,7 +114,7 @@ test('The kind census accounts for every term exactly once', () => {
   const census = { sign: 0, concept: 0, measure: 0, tone: 0 };
   for (const topic of topics)
     census[topic.kind] += termsByTopic[topic.id].length;
-  assert.deepEqual(census, { sign: 59, concept: 255, measure: 41, tone: 97 });
+  assert.deepEqual(census, { sign: 59, concept: 280, measure: 41, tone: 115 });
   assert.equal(
     Object.values(census).reduce((a, b) => a + b, 0),
     terms.length,
@@ -185,6 +188,8 @@ test('Each topic plays on exactly one bench, and the two sets cover all of them'
     'beats',
     'cadences',
     'chords',
+    'collections',
+    'cycles',
     'ear-copy',
     'effects',
     'encoding',
@@ -194,6 +199,7 @@ test('Each topic plays on exactly one bench, and the two sets cover all of them'
     'intervals',
     'listening-context',
     'midi',
+    'modal-center',
     'motives',
     'neumes',
     'practice-plan',
