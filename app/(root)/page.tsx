@@ -593,6 +593,7 @@ function HomeSession({
   function go(next: Route) {
     moved.current = true;
     audio.current?.stopAll();
+    window.dispatchEvent(new Event('oml:lesson-sound'));
     setSignal(null);
     setError(null);
     routeStore.set(next);
@@ -703,6 +704,14 @@ function HomeSession({
   function stopSound() {
     audio.current?.stopAll();
     setSignal(null);
+  }
+  async function playRhythm(
+    events: Parameters<AudioEngine['rhythm']>[0],
+    bpm: number,
+  ) {
+    stopSound();
+    setError(null);
+    return engine().rhythm(events, bpm, volume / 100);
   }
   function changeLabTab(tab: 'tone' | 'notes') {
     stopSound();
@@ -854,6 +863,7 @@ function HomeSession({
     const reread = () => {
       moved.current = true;
       audio.current?.stopAll();
+      window.dispatchEvent(new Event('oml:lesson-sound'));
       setSignal(null);
       setError(null);
       const next = routeFromHash(window.location.hash, {
@@ -1043,6 +1053,8 @@ function HomeSession({
       ),
     [],
   );
+  const lessonAudio =
+    volume === 0 ? {} : { listen: playLessonExample, playRhythm, stopSound };
   const whiteKeys = Array.from(
     { length: 15 },
     (_, i) =>
@@ -1197,6 +1209,20 @@ function HomeSession({
               headingRef={headingRef}
             />
             <CourseNavigation route={route} />
+            {volume === 0 &&
+              lessonId &&
+              (page === 'theory' ||
+                (page === 'practice' && lessonId === 'beat-division')) && (
+                <p className="prose">
+                  {
+                    localizedText(
+                      'Sound lab volume is 0%. You can work without sound or adjust the volume in the Sound lab.',
+                      'Громкость в лаборатории звука установлена на 0%. Можно заниматься без звука или изменить громкость в лаборатории.',
+                      'Die Lautstärke im Klanglabor steht auf 0 %. Du kannst ohne Ton üben oder die Lautstärke im Klanglabor ändern.',
+                    )[lang]
+                  }
+                </p>
+              )}
             {/* The lesson's task, on the instrument it is done with. */}
             {!route.collection && (page === 'lab' || page === 'chords') && (
               <ExperimentBrief topic={route.topic} lang={lang} />
@@ -1258,11 +1284,10 @@ function HomeSession({
                 openLab={openLab}
                 anchor={route.anchor}
                 recent={recentLesson}
-                listen={playLessonExample}
-                stopSound={stopSound}
+                {...lessonAudio}
               />
             ) : page === 'practice' ? (
-              <Practice lang={lang} topic={route.topic} />
+              <Practice lang={lang} topic={route.topic} {...lessonAudio} />
             ) : (
               // Keyed on the subject so that arriving from a second ledger row
               // reselects the facet: the initial state of a mounted component

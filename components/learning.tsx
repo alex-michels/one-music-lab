@@ -35,7 +35,13 @@ import {
   X,
 } from 'lucide-react';
 import { exerciseExplanations, lessons, terms } from '@/lib/learning';
-import { lessonGuides, lessonSources, studies } from '@/lib/content/adapters';
+import {
+  dictations,
+  lessonGuides,
+  lessonSources,
+  studies,
+} from '@/lib/content/adapters';
+import { RhythmDictation, type RhythmPlayback } from './rhythm-dictation';
 import { FoundationStudy } from './foundation-study';
 import { FirstSound } from './first-sound';
 import { MetreLab } from './metre-lab';
@@ -301,8 +307,9 @@ export function Theory({
   anchor,
   recent = null,
   listen,
+  playRhythm,
   stopSound,
-}: {
+}: RhythmPlayback & {
   lang: Lang;
   lessonId: string | null;
   openLab: (hz: number, wave: Wave, lessonId: string) => void;
@@ -314,7 +321,6 @@ export function Theory({
    * text and figures only and says nothing about sound it cannot make.
    */
   listen?: (plan: ListenPlan) => Promise<void>;
-  stopSound?: () => void;
 }) {
   const t = translator(lang);
   const lesson = lessons.find((l) => l.id === lessonId);
@@ -322,6 +328,7 @@ export function Theory({
     // Every lesson has a walk-through: the content schema requires one.
     const guide = lessonGuides[lesson.id as TopicId];
     const study = studies.find((entry) => entry.topicId === lesson.id);
+    const dictation = dictations.find((entry) => entry.topicId === lesson.id);
     return (
       <article className="lens-read lesson-article">
         <LessonConnections topic={lesson.id as TopicId} lang={lang} />
@@ -440,6 +447,14 @@ export function Theory({
         )}
         {lesson.id === 'tuning' && (
           <BeatTuning lang={lang} listen={listen} stopSound={stopSound} />
+        )}
+        {dictation && (
+          <RhythmDictation
+            lang={lang}
+            title={dictation.label[lang]}
+            playRhythm={playRhythm}
+            stopSound={stopSound}
+          />
         )}
         {study ? (
           <FoundationStudy key={lesson.id} study={study} lang={lang} inline />
@@ -978,11 +993,14 @@ function staffPrompt(kind: ExerciseKind, t: Translate): string {
 export function Practice({
   lang,
   topic,
-}: {
+  playRhythm,
+  stopSound,
+}: RhythmPlayback & {
   lang: Lang;
   topic: string | null;
 }) {
   const study = studies.find((entry) => entry.topicId === topic);
+  const dictation = dictations.find((entry) => entry.topicId === topic);
   if (study)
     return <FoundationStudy key={study.topicId} study={study} lang={lang} />;
   if (
@@ -1020,7 +1038,21 @@ export function Practice({
       </section>
     );
   return (
-    <PracticeSession key={`${lang}-${topic ?? ''}`} lang={lang} topic={topic} />
+    <>
+      {dictation && (
+        <RhythmDictation
+          lang={lang}
+          title={dictation.label[lang]}
+          playRhythm={playRhythm}
+          stopSound={stopSound}
+        />
+      )}
+      <PracticeSession
+        key={`${lang}-${topic ?? ''}`}
+        lang={lang}
+        topic={topic}
+      />
+    </>
   );
 }
 

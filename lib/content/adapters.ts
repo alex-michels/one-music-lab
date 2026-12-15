@@ -83,6 +83,9 @@ export function termView(concept: Concept) {
   };
 }
 export const terms = contentCatalog.concepts.map(termView);
+export const dictations = contentCatalog.exercises.filter(
+  (exercise) => exercise.kind === 'dictation',
+);
 export const studies = contentCatalog.exercises
   .filter((exercise) => exercise.kind === 'study')
   .map(({ topicId, label, sourceIds }) => ({

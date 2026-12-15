@@ -83,7 +83,8 @@ is still pending. System font selection does not bundle font binaries.
 
 ## Music glyphs and the notation engine
 
-The eleven outlines in `lib/glyphs.json`, imported by `lib/glyphs.ts`, come from
+The fourteen outlines in `lib/glyphs.json`, including the upward eighth-note
+flag and the quarter and eighth rests used for dictation, come from
 Verovio 6.3.0's **Leipzig** font (explicitly selected by the extractor). Copyright
 (c) 2014 Etienne Darbellay, Jean-Francois Marti and Laurent Pugin; Reserved Font
 Name "Leipzig". Preserve the upstream wording in

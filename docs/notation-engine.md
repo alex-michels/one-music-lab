@@ -28,6 +28,16 @@ was exploratory; this implemented contract and its fixtures define task 553.
 
 ## Try the prototype
 
+The [two-beat rhythm editor](rhythm-dictation.md) has its own single-line
+rhythm display. `components/rhythm-score.tsx` uses the Leipzig black notehead
+and three outlines from the second measure of the original glyph probe.
+E240 supplies the upward eighth flag, E4E5 the quarter rest and E4E6 the
+eighth rest. These bring the total to 14 outlines. The editor draws the
+stems, beams, dots, triplet numeral and tie for the eight fixed patterns.
+The dashed midpoint is a beat guide. The separate diagram shows proportional
+time, with a continuous line for a tied sound. Every score has a localized
+text reading, including ties. Browser tests check geometry and note lengths.
+
 After `npm ci`, run `npm run dev` and open the printed local URL.
 
 | Language | Lab | Practice |

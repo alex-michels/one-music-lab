@@ -37,6 +37,8 @@ export const authoredProductionCode = [
   'components/first-sound.tsx',
   'components/beat-tuning.tsx',
   'components/metre-lab.tsx',
+  'components/rhythm-dictation.tsx',
+  'components/rhythm-score.tsx',
   'components/keyboard-foundations.tsx',
   'components/foundation-study.tsx',
   'components/local-data.tsx',

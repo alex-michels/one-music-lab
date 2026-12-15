@@ -255,3 +255,59 @@ test('A chord divides gain across voices and skips frequencies beyond Nyquist', 
     assert.ok(gain.gain.events.some((e) => e[0] === 'ramp' && e[1] === 0.25));
   audio.dispose();
 });
+
+test('A muted preview cancels queued attacks, creates no voices and allows the next audible request', async () => {
+  const audio = new AudioEngine();
+  const context = audio.context;
+  await audio.preview([330, 440], 'sine', 0.2, 0.3, 0.4);
+  await audio.preview([550, 660], 'sine', 0, 0.3, 0.4);
+  assert.equal(context.oscillators.length, 2);
+  for (const voice of context.oscillators)
+    assert.ok(voice.stopped.at(-1) < voice.started[0]);
+  await audio.preview([220], 'triangle', 0.1);
+  assert.equal(context.oscillators.length, 3);
+  assert.equal(context.oscillators[2].frequency.value, 220);
+  audio.dispose();
+});
+
+test('A later preview failure cancels all previous voices and preserves the original error even if a stop is refused', async () => {
+  for (const stage of ['create', 'start']) {
+    const audio = new AudioEngine();
+    const context = audio.context;
+    const create = context.createOscillator.bind(context);
+    const failure = new Error(stage);
+    let disconnected = false;
+    context.createOscillator = () => {
+      const index = context.oscillators.length;
+      if (stage === 'create' && index === 2) throw failure;
+      const voice = create();
+      if (index === 0) {
+        const stop = voice.stop.bind(voice);
+        voice.stop = (time) => {
+          if (voice.stopped.length) throw new Error('Second stop refused');
+          stop(time);
+        };
+        voice.disconnect = () => {
+          disconnected = true;
+        };
+      }
+      if (index === 2)
+        voice.start = () => {
+          throw failure;
+        };
+      return voice;
+    };
+    await assert.rejects(
+      audio.preview([330, 440, 550], 'sine', 1, 0.3, 0.4),
+      (error) => error === failure,
+    );
+    assert.ok(disconnected);
+    const second = context.oscillators[1];
+    assert.ok(second.stopped.at(-1) < second.started[0]);
+    context.createOscillator = create;
+    await audio.preview([660], 'triangle', 0.2);
+    assert.equal(context.oscillators.at(-1).frequency.value, 660);
+    assert.equal(second.stopped.length, 2);
+    audio.dispose();
+  }
+});

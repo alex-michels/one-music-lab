@@ -82,7 +82,7 @@ test('The kind census accounts for every term exactly once', () => {
   const census = { sign: 0, concept: 0, measure: 0, tone: 0 };
   for (const topic of topics)
     census[topic.kind] += termsByTopic[topic.id].length;
-  assert.deepEqual(census, { sign: 47, concept: 53, measure: 39, tone: 11 });
+  assert.deepEqual(census, { sign: 47, concept: 53, measure: 41, tone: 11 });
   assert.equal(
     Object.values(census).reduce((a, b) => a + b, 0),
     terms.length,

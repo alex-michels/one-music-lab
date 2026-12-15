@@ -67,6 +67,90 @@ afterEach(async () => {
   window.scrollTo(0, 0);
 });
 
+test('Dictation shares the player with the lesson, respects Escape and remains available beside notation practice', async () => {
+  audioContextIfMissing();
+  const rhythm = vi
+    .spyOn(AudioEngine.prototype, 'rhythm')
+    .mockResolvedValue(true);
+  const preview = vi
+    .spyOn(AudioEngine.prototype, 'preview')
+    .mockResolvedValue();
+  const stop = vi.spyOn(AudioEngine.prototype, 'stopAll');
+  await mount();
+  await visit('#/en/t/beat-division/read');
+  const example = () =>
+    container.querySelector('.rhythm-dictation button[aria-pressed]');
+  const sidebar = container.querySelector('.lesson-listen button');
+  expect(rhythm).not.toHaveBeenCalled();
+  await click(sidebar);
+  expect(preview).toHaveBeenCalledOnce();
+  expect(sidebar.getAttribute('aria-pressed')).toBe('true');
+  await click(example());
+  expect(sidebar.getAttribute('aria-pressed')).toBe('false');
+  expect(example().getAttribute('aria-pressed')).toBe('true');
+  const [events, bpm, volume] = rhythm.mock.lastCall;
+  expect(events).toEqual([
+    { start: 0, ticks: 12 },
+    { start: 12, ticks: 6 },
+    { start: 18, ticks: 6 },
+  ]);
+  expect(bpm).toBe(60);
+  expect(volume).toBeGreaterThanOrEqual(0);
+  expect(volume).toBeLessThanOrEqual(1);
+  stop.mockClear();
+  await act(async () => userEvent.keyboard('{Escape}'));
+  expect(stop).toHaveBeenCalled();
+  expect(example().getAttribute('aria-pressed')).toBe('false');
+  await click(sidebar);
+  expect(sidebar.getAttribute('aria-pressed')).toBe('true');
+  await visit('#/en/t/beat-division/read~compare-beaming');
+  expect(sidebar.getAttribute('aria-pressed')).toBe('false');
+  await visit('#/de/t/beat-division/drill');
+  expect(container.querySelector('.drill-question')).toBeTruthy();
+  expect(example().textContent).toContain('Beispiel anhören');
+  await click(example());
+  expect(rhythm).toHaveBeenCalledTimes(2);
+  await visit('#/de/t/tempo/drill');
+  expect(example()).toBeNull();
+});
+
+test('A restored zero lab volume explains the silent route in both lesson and practice and keeps the editor usable', async () => {
+  const saved = emptyProfile();
+  saved.lab.volume = 0;
+  const create = vi.fn();
+  vi.stubGlobal('AudioContext', create);
+  await mount();
+  try {
+    await act(async () => profileStore.replace(saved));
+    for (const [hash, caption] of [
+      ['#/ru/t/beat-division/read', 'Громкость в лаборатории'],
+      ['#/de/t/beat-division/drill', 'Lautstärke im Klanglabor'],
+      ['#/en/t/beat-division/drill', 'Sound lab volume is 0%'],
+    ]) {
+      await visit(hash);
+      expect(container.querySelector('main').textContent).toContain(caption);
+      expect(container.querySelector('.lesson-listen')).toBeNull();
+      expect(
+        container.querySelector('.rhythm-dictation [aria-pressed]'),
+      ).toBeNull();
+      expect(container.querySelectorAll('.rhythm-diagram circle')).toHaveLength(
+        3,
+      );
+    }
+    await click(container.querySelector('.rhythm-dictation .primary-button'));
+    expect(container.querySelector('.rhythm-feedback').textContent).toContain(
+      'beat 2',
+    );
+    await visit('#/en/t/tempo/drill');
+    expect(container.querySelector('main').textContent).not.toContain(
+      'Sound lab volume is 0%',
+    );
+    expect(create).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => profileStore.replace(emptyProfile()));
+  }
+});
+
 test('The bar stays in view and a move leaves the whole title visible below it, on a phone and on a desktop', async () => {
   for (const [width, height] of [
     [360, 740],

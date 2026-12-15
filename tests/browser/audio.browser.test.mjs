@@ -282,6 +282,48 @@ audioTest(
   },
 );
 
+audioTest(
+  'A muted preview is sample-silent from the first frame and stays muted after a volume change',
+  async () => {
+    for (const restoreVolume of [false, true]) {
+      const engine = offlineEngine(1.2);
+      await engine.preview([330, 440], 'sine', 0, 0.3, 0.5);
+      if (restoreVolume) engine.update(220, 'triangle', 0.8);
+      const samples = (await engine.context.render()).getChannelData(0);
+      expect(peak(samples)).toBe(0);
+    }
+  },
+);
+
+audioTest(
+  'Failing to create or start the third voice leaves no fragment of the preview audible',
+  async () => {
+    for (const stage of ['create', 'start']) {
+      const engine = offlineEngine(1.5);
+      const context = engine.context;
+      const create = context.createOscillator.bind(context);
+      const failure = new Error(stage);
+      let count = 0;
+      // Both earlier notes use the browser's real nodes and envelopes.
+      context.createOscillator = () => {
+        count++;
+        if (count < 3) return create();
+        if (stage === 'create') throw failure;
+        const voice = create();
+        voice.start = () => {
+          throw failure;
+        };
+        return voice;
+      };
+      await expect(
+        engine.preview([330, 440, 550], 'sine', 1, 0.3, 0.5),
+      ).rejects.toBe(failure);
+      const samples = (await context.render()).getChannelData(0);
+      expect(peak(samples)).toBe(0);
+    }
+  },
+);
+
 audioTest('A chord shares the level between its voices', async () => {
   const chord = offlineEngine(0.8);
   await chord.preview([440, 550, 660], 'sine', 1, 0.6, 0);

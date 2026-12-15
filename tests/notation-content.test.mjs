@@ -176,4 +176,14 @@ test('Corrected reading does not reinstate universal tuplet ratios or cross-syst
   expect(reference('Mancando: historical vocabulary').source.url).toBe(
     'https://www.dolmetsch.com/defsm.htm',
   );
+  const history = reference('Mancando: historical vocabulary');
+  expect(
+    history.furtherSources.some((entry) =>
+      entry.url.endsWith('pg19499-images.html#Page_59'),
+    ),
+  ).toBe(true);
+  for (const lang of languages) {
+    expect(history.body[lang]).toContain('1914');
+    expect(history.body[lang]).not.toContain('1985');
+  }
 });

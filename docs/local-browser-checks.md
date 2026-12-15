@@ -61,6 +61,12 @@ microphone, tunnel, hosting credentials or external service is needed to run it.
 
 ## What the tests establish
 
+- Each engine opens [rhythmic dictation](rhythm-dictation.md) in Russian.
+  The test checks a gesture, the bar frequency after the count-in and
+  cancellation where Web Audio is available, or the failure message otherwise.
+  It reads the silent version, corrects the second beat, follows the practice
+  link and changes the bar. No samples reach the speakers.
+
 - Chromium follows the 19 lesson links in the course index on a 360 px
   viewport in each language. For every lesson it opens Read, Play, Drill
   and Define, checks the heading, language, selected route and horizontal

@@ -19,6 +19,40 @@ const textbook = {
 const content: Source[] = [
   {
     ...textbook,
+    id: 'source-079',
+    title: 'Karl W. Gehrkens · Music Notation and Terminology · Dynamics',
+    url: 'https://www.gutenberg.org/cache/epub/19499/pg19499-images.html#Page_59',
+    edition:
+      'New York · The A. S. Barnes Company, 1914 · Project Gutenberg 19499, 2011-02-14',
+    locator:
+      'Chapter XIII · §127, p. 59 · mancando, softer tone and slower tempo',
+    evidence: ['docs/performance-source-review.md'],
+  },
+  {
+    ...textbook,
+    id: 'source-078',
+    title:
+      'Oak National Academy · Creating and notating a repeating minimalist cell',
+    url: 'https://www.thenational.academy/teachers/programmes/music-primary-ks2/units/compose-and-rehearse-creating-and-combining-minimalist-cells/lessons/creating-and-notating-a-repeating-minimalist-cell',
+    edition:
+      'Oak National Academy · KS2 Music, Year 5, Collection 2, web edition © 2026',
+    locator:
+      'Lesson details · Key learning points 1 and 4, Keywords (Cell, Rhythm), Common misconception',
+    evidence: ['docs/rhythm-dictation.md'],
+  },
+  {
+    ...textbook,
+    id: 'source-077',
+    title:
+      'Mark Gotham et al. · Open Music Theory 2e · The Basics of Sight-Singing and Dictation',
+    url: 'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_%28Gotham_et_al.%29/14%3A_Ear_Training_Appendix/14.01%3A_The_Basics_of_Sight-Singing_and_Dictation',
+    edition: 'Humanities LibreTexts · online revision 2025-08-29',
+    locator:
+      '§14.1 · Strategies for Dictation → Rhythmic Dictation, examples 2–4 (rhythm, dot grid, slash notation) and closing paragraph on tapping',
+    evidence: ['docs/rhythm-dictation.md'],
+  },
+  {
+    ...textbook,
     id: 'source-075',
     title: 'LilyPond Music Glossary · System',
     url: 'https://lilypond.org/doc/v2.24/Documentation/music-glossary/system',

@@ -240,6 +240,63 @@ async function sound(page, t) {
   await silent();
 }
 
+async function dictation(page) {
+  await page.addInitScript(observeOutput);
+  await page.goto(`${origin}/ru#/ru/t/beat-division/read`);
+  await ready(page);
+  const editor = page.locator('.rhythm-dictation');
+  await editor.waitFor();
+  assert.equal(await page.evaluate(() => Boolean(window.output)), false);
+  assert.equal(await editor.locator('.rhythm-diagram').count(), 0);
+  const button = (name) => editor.getByRole('button', { name, exact: true });
+  await button('Слушать пример').press('Enter');
+  if (await page.evaluate(() => Boolean(window.AudioContext))) {
+    // Exclude the two higher count-in clicks. Require the actual bar tone.
+    await page.waitForFunction(() => {
+      if (!window.output) return false;
+      const { peak, hz } = window.measure();
+      return peak > 0.001 && peak < 1 && Math.abs(hz - 440) < 1;
+    });
+    await page.keyboard.press('Escape');
+    await editor.locator('[aria-pressed=true]').waitFor({ state: 'detached' });
+    const later = await page.evaluate(() => window.measure().time + 0.35);
+    await page.waitForFunction((time) => window.measure().time > time, later);
+    assert.ok(await page.evaluate(() => window.measure().peak < 0.00001));
+  } else {
+    await editor.getByRole('alert').waitFor();
+  }
+  await editor
+    .getByRole('checkbox', { name: 'Показать схему примера' })
+    .press('Space');
+  assert.equal(await editor.locator('.rhythm-diagram circle').count(), 3);
+  await button('Проверить такт').press('Enter');
+  const feedback = editor.locator('.rhythm-feedback:focus');
+  assert.match(await feedback.textContent(), /2-ю долю/);
+  const second = editor.getByRole('combobox', { name: 'Вторая доля' });
+  await second.selectOption('pair');
+  await page.getByRole('button', { name: 'DE', exact: true }).press('Space');
+  await page.locator('html[lang="de"]').waitFor();
+  assert.equal(
+    await editor.getByRole('combobox', { name: 'Zweiter Schlag' }).inputValue(),
+    'pair',
+  );
+  assert.match(
+    await editor.locator('.rhythm-diagram figcaption').textContent(),
+    /Dauer/,
+  );
+  await page.getByRole('button', { name: 'RU', exact: true }).press('Space');
+  await page.locator('html[lang="ru"]').waitFor();
+  assert.equal(await second.inputValue(), 'pair');
+  await button('Проверить такт').press('Enter');
+  assert.match(await feedback.textContent(), /^Верно\./);
+  await page.locator('.lens-rail a[href$="/drill"]').press('Enter');
+  await page.locator('.drill-question').waitFor();
+  await editor.waitFor();
+  assert.equal(await editor.locator('.rhythm-feedback').textContent(), '');
+  await button('Следующий такт →').press('Enter');
+  assert.match(await editor.locator('h2:focus').textContent(), /2\/16/);
+}
+
 // Walk the shipped catalogue, so a missing chapter link cannot hide behind
 // a test fixture that only knows about one example from each subject.
 void test('All 19 lessons open in each of the four views in all three languages', async (t) => {
@@ -355,6 +412,10 @@ for (const engine of [chromium, firefox, webkit]) {
         journey,
       ],
       ['Numeric boundaries and an unavailable audio device', unavailableAudio],
+      [
+        'Dictation with audio or the silent diagram, correction and a new bar',
+        dictation,
+      ],
       [
         'User activation, octave doubling, Escape, hiding and navigation',
         sound,

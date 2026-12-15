@@ -69,6 +69,59 @@ export function LessonListen({
   stop: () => void;
 }) {
   const steps = sequence ? [sequence] : lessonListening[topic];
+  const { active, failed, toggle } = useLessonPlayback(stop);
+  function choose(index: number) {
+    const plan = planListenStep(steps[index]);
+    void toggle(index, plan.total, () => play(plan));
+  }
+  return (
+    <div className="lesson-listen">
+      <ul role="list" aria-label={labels.group[lang]}>
+        {steps.map((step, index) => (
+          <li key={step.label.en}>
+            <button
+              type="button"
+              className="listen-button"
+              aria-pressed={active === index}
+              onClick={() => choose(index)}
+            >
+              {active === index ? (
+                <Square size={14} aria-hidden="true" />
+              ) : (
+                <Play size={14} aria-hidden="true" />
+              )}
+              <span>
+                <NoteText text={step.label} lang={lang} />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {/* Keep speech off the tones. Announce failed attempts only. */}
+      <div className={failed ? 'listen-status failed' : 'listen-status'}>
+        {active !== null && (
+          <>
+            {labels.sounding[lang]}:{' '}
+            <NoteText text={steps[active].label} lang={lang} />
+          </>
+        )}
+        <output>{active === null && failed && labels.failed[lang]}</output>
+      </div>
+      <p className="listen-note">
+        <NoteText
+          text={
+            !sequence && namesOwnTuning(topic) ? labels.named : labels.equal
+          }
+          lang={lang}
+        />{' '}
+        {labels.stop[lang]}
+      </p>
+    </div>
+  );
+}
+
+/** Lesson cards and dictation share one engine and one playback indicator. */
+export function useLessonPlayback(stop?: () => void) {
   // Which example is sounding and for how long. The clock is an effect of this
   // state, so replacing or clearing the state is all it takes to stop it.
   const [sounding, setSounding] = useState<{
@@ -128,26 +181,41 @@ export function LessonListen({
       document.removeEventListener('visibilitychange', hidden);
     };
   }, []);
-  async function toggle(index: number) {
+  function cancel() {
+    const owner = playback.current;
+    owner.request++;
+    owner.cancel?.();
+    owner.cancel = undefined;
+    setSounding(null);
+    setFailed(false);
+  }
+  async function toggle(
+    index: number,
+    seconds: number,
+    start: () => Promise<void | boolean>,
+  ) {
     window.dispatchEvent(new Event('oml:lesson-sound'));
     const owner = playback.current;
     const current = ++owner.request;
     setFailed(false);
     if (sounding?.index === index) {
-      stop();
+      stop?.();
       setSounding(null);
       return;
     }
-    const plan = planListenStep(steps[index]);
     // Named at once, so the caption does not wait for the audio to be ready.
     owner.cancel = stop;
     setSounding({
       index,
-      seconds: plan.total + START_ALLOWANCE,
+      seconds: seconds + START_ALLOWANCE,
       pending: true,
     });
     try {
-      await play(plan);
+      if ((await start()) === false && current === owner.request) {
+        owner.cancel = undefined;
+        setSounding(null);
+        return;
+      }
     } catch {
       // The button must not claim a sound that never began; say so here.
       if (current === owner.request) {
@@ -159,54 +227,8 @@ export function LessonListen({
     }
     // The tones are scheduled now: count their length from this moment.
     if (current === owner.request)
-      setSounding({ index, seconds: plan.total, pending: false });
+      setSounding({ index, seconds, pending: false });
   }
   const active = sounding?.index ?? null;
-  return (
-    <div className="lesson-listen">
-      <ul role="list" aria-label={labels.group[lang]}>
-        {steps.map((step, index) => (
-          <li key={step.label.en}>
-            <button
-              type="button"
-              className="listen-button"
-              aria-pressed={active === index}
-              onClick={() => void toggle(index)}
-            >
-              {active === index ? (
-                <Square size={14} aria-hidden="true" />
-              ) : (
-                <Play size={14} aria-hidden="true" />
-              )}
-              <span>
-                <NoteText text={step.label} lang={lang} />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {/* The caption is for the eye and is not a live region: the pressed
-          button already tells a screen reader what is sounding, and speech
-          over a two-second tone would cover the tone. Only a sound that could
-          not start is announced, because then there is nothing to hear. */}
-      <div className={failed ? 'listen-status failed' : 'listen-status'}>
-        {active !== null && (
-          <>
-            {labels.sounding[lang]}:{' '}
-            <NoteText text={steps[active].label} lang={lang} />
-          </>
-        )}
-        <output>{active === null && failed && labels.failed[lang]}</output>
-      </div>
-      <p className="listen-note">
-        <NoteText
-          text={
-            !sequence && namesOwnTuning(topic) ? labels.named : labels.equal
-          }
-          lang={lang}
-        />{' '}
-        {labels.stop[lang]}
-      </p>
-    </div>
-  );
+  return { active, failed, toggle, cancel };
 }

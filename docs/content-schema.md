@@ -3,7 +3,8 @@
 The personal learning site remains file-based. No database, account, upload
 flow or deployment is introduced. Canonical learning records live in
 `lib/content/topics/<permanent-topic-id>.ts`: 19 topics, 19 lessons, 19 experiment
-presets, 22 generated exercise rules, six topic studies, five entry diagnostic questions and 150
+presets, 22 generated exercise rules, one rhythmic dictation series,
+six topic studies, five entry diagnostic questions and 152
 encyclopedia concepts. `sources.ts` and `assets.ts` in the same directory hold
 shared citations and asset provenance.
 
@@ -19,7 +20,7 @@ executing files supplied by learners. There is no MDX or user-content evaluator.
 | Topic | Kind, permanent module/task assignments, prerequisites | Lessons, experiments, exercises, concepts |
 | Lesson | Localized title, goal/summary, paragraphs, formula, guided walk-through, optional notation reading | Topic, primary source, experiment, reading sources/assets |
 | Experiment | Localized instructions and bounded sound/notation presets | Topic; existing laboratory engine |
-| Exercise | Notation rule, topic study or diagnostic prompt with feedback | Topic, sources |
+| Exercise | Notation rule, rhythmic dictation, topic study or diagnostic prompt with feedback | Topic, sources |
 | Concept | Stable identity, localized heading/definition/aliases, display order | Topic, required primary citation in the graph, optional further sources, related topics, forward modules |
 | Source | Original title/URL, inherited edition/locator, verification limitation, evidence paths | Source-specific context |
 | Asset | Repository path/JSON entry, optional existing description, licenses by constituent part | Context, provenance documents |
@@ -115,7 +116,7 @@ The baseline is Git revision
 `7048228e64a88a7eeedbc957b9fa5d9ac815adf8` (merged tasks 537/542).
 `tests/fixtures/content-v1.json` stores SHA-256 fingerprints of resolved public
 views at that revision, with object keys sorted and concept IDs made explicit.
-The regression test compares all 19 lessons, 150 definitions, 44 standalone
+The regression test compares all 19 lessons, 152 definitions, 44 standalone
 references, notation readings/descriptions, source aliases, rules, presets,
 diagnostics and course text. It catches text/markup loss, altered sources,
 reordering and changed presets. For an intentional later educational edit,
@@ -136,12 +137,14 @@ Imported sources retain `inherited-unverified` until a check is recorded.
 A `checked` source requires a nonblank edition, locator, reviewer,
 ISO calendar date in `checkedOn` and an evidence document. This records the
 claims specified in the document only. All 19 lessons, supplemental readings,
-exercises (including the diagnostic) and the primary citations of 150 concepts
+exercises (including the diagnostic) and the primary citations of 152 concepts
 must point to checked records. The version 1 parser still reads an older
 concept without a citation so the graph validator can identify it by name
 and report the missing primary source. The build rejects this case.
 An inherited source may provide additional context. The historical Wolf
 reference 042 has an edition and page but was not rechecked against a copy.
+It is retained for provenance only. [Gehrkens §127](performance-source-review.md)
+supplies the historical example in the article on mancando, record 079.
 The [source review](foundation-practice.md) explains the limits of these checks.
 Full gate validation and publication states belong to task 531.
 
@@ -149,6 +152,12 @@ The `study` exercise uses `study-<topicId>` and checked sources. Register it
 in the topic and `lib/foundation-study.ts`. Keep the notation ledger and the
 diagnostic separate. Validate unique choices and feedback in all three languages
 and test the learning path in the lesson and its direct practice route.
+
+The `dictation` exercise is scoped to `rhythm-dictation` in `beat-division`.
+Its source IDs join the offline bibliography. The [worked example](rhythm-dictation.md)
+records the change to this lesson, two added terms and its programme links
+to №025–026. The rhythmic model checks one bar independently of the generated
+notation rules. It keeps no result in the practice ledger or local profile.
 
 Original educational text retains CC BY 4.0 and original code Apache-2.0.
 Notation SVGs combine original compositions with Leipzig font outlines: asset

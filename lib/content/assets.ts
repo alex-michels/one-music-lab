@@ -2201,7 +2201,7 @@ const content: Asset[] = [
   },
   {
     id: 'leipzig-glyphs',
-    version: 1,
+    version: 2,
     scopeId: 'western-notation',
     prerequisites: [],
     locales: [],

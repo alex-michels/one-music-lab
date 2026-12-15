@@ -42,7 +42,7 @@ test('The complete file catalog passes the seven-entity schema and graph checks 
   expect(catalog.topics.map((topic) => topic.id)).toEqual([...TOPIC_IDS]);
   expect(catalog.lessons).toHaveLength(19);
   expect(catalog.experiments).toHaveLength(19);
-  expect(catalog.concepts).toHaveLength(150);
+  expect(catalog.concepts).toHaveLength(152);
   expect(
     catalog.exercises
       .filter((exercise) => exercise.kind === 'generated')
@@ -78,9 +78,42 @@ test('Migration preserves every published text, citation, Russian note marker, p
     course,
   };
   for (const [key, value] of Object.entries(values))
-    expect(digest(value), `${key} changed from ${fixture.base}`).toBe(
-      fixture.digests[key],
-    );
+    expect
+      .soft(digest(value), `${key} changed from ${fixture.base}`)
+      .toBe(fixture.digests[key]);
+});
+
+test('Dictation in 2/4 has checked sources and does not become a scored notation rule', () => {
+  const [record] = view.dictations;
+  expect(record.prerequisites).toEqual(['durations', 'dots-ties']);
+  expect(
+    view.lessonSources['beat-division'].map((source) => source.id),
+  ).toEqual(
+    expect.arrayContaining([
+      'source-077',
+      'source-078',
+      'source-018',
+      'source-050',
+      'source-009',
+    ]),
+  );
+  expect(Object.keys(view.ruleTopic)).not.toContain(record.id);
+  for (const lang of ['en', 'ru', 'de']) {
+    expect(record.label[lang]).toContain('2/4');
+    for (const id of ['Rhythmic cell', 'Rhythmic dictation']) {
+      const term = view.terms.find((entry) => entry.id === id);
+      expect(term.lesson).toBe('beat-division');
+      expect(term.body[lang]).toBeTruthy();
+      expect(term.relatedTopics).toContain('dots-ties');
+    }
+  }
+  const invalid = copy();
+  invalid.exercises.find((item) => item.kind === 'dictation').sourceIds = [
+    'source-042',
+  ];
+  expect(contentProblems(invalid)).toContain(
+    'exercises.rhythm-dictation.sourceIds: unchecked source source-042',
+  );
 });
 
 test('Renaming a localized headword never changes its permanent concept URL', () => {

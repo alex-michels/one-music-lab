@@ -69,7 +69,12 @@ The [six foundation studies and teaching review](docs/foundation-practice.md)
 explain what you can check yourself. These self-checks are separate from the
 saved notation, ear training and creative work records.
 Use [the metre comparison](docs/metre-lab.md) to group the same six notes
-in different ways. In the tuning lesson, [match two pure tones](docs/beat-tuning.md)
+in different ways. In [rhythmic dictation](docs/rhythm-dictation.md), open
+`/#/ru/t/beat-division/drill`, listen to two count-in clicks and transcribe
+one bar in 2/4. Play your answer, compare your score with a diagram or
+work through all 16 bars without sound. At 0% volume the lessons omit
+playback controls and dictation shows its diagram. Change the volume in
+the Sound lab to hear examples again. In the tuning lesson, [match two pure tones](docs/beat-tuning.md)
 by listening for beats or following the amplitude envelope without audio.
 The [scope and spectrum guide](docs/signal-display.md)
 explains the units and normalization in the sound lab. The

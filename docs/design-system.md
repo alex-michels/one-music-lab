@@ -839,11 +839,11 @@ Facet selections are ids and carry over unchanged.
    card, label, heading, facet chip or index row shows a second language's term. The one
    carve-out is content, not chrome — cross-language material appears only in the running body
    text of entries whose subject *is* the difference between traditions.
-7. **No claim the engraver cannot draw.** `lib/glyphs.ts` has 11 glyphs and `lib/staff.ts`
-   three note values, four clefs and five accidentals. There are no rests, flags, beams, dots,
-   ties, time signatures or key signatures. Stems, ledger lines and barlines are plain
-   `<line>` elements and that is the whole vocabulary. No mockup, illustration or prose
-   example may show otherwise.
+7. **Show the notation each renderer supports.** `lib/glyphs.ts` has 14 glyphs.
+   The pitch staff in `lib/staff.ts` has three note values, four clefs and five
+   accidentals. The rhythm editor uses a separate single line with eight
+   fixed cells, including rests, an eighth flag, beams, dots, triplets and
+   a tie across the beat. Keep complex examples in the engraved figures.
 8. **A topic row exists only when its read lens has at least one authored paragraph in all
    three languages.** A topic with no prose is not a row, not a sidebar entry, not a rail
    target and not a 404 — it does not exist, and its place is in `ROADMAP.md`. Asserted beside

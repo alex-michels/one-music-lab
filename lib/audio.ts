@@ -7,6 +7,8 @@ const RELEASE_CONSTANT = 0.012;
 /** How long after the release begins the oscillator is stopped: well past it. */
 const RELEASE_SECONDS = 0.08;
 
+type RhythmEvent = { start: number; ticks: number };
+
 export class AudioEngine {
   context: AudioContext;
   private master: GainNode;
@@ -15,7 +17,10 @@ export class AudioEngine {
   private gain: GainNode | null = null;
   // Each preview voice with its own gain and the time it starts, so an
   // interrupted voice can be ended according to where it is in its envelope.
-  private voices = new Map<OscillatorNode, { gain: GainNode; start: number }>();
+  private voices = new Map<
+    OscillatorNode,
+    { gain: GainNode; start: number; fade?: number }
+  >();
   private data = new Uint8Array(2048);
   private generation = 0;
   constructor() {
@@ -91,28 +96,147 @@ export class AudioEngine {
     // shifting the relative phase of a unison or the timing of a sequence.
     const now = this.context.currentTime;
     this.master.gain.setTargetAtTime(volume * 0.35, now, 0.02);
-    frequencies.forEach((frequency, i) => {
-      if (frequency < 20 || frequency >= this.context.sampleRate / 2) return;
-      const osc = this.context.createOscillator(),
-        gain = this.context.createGain(),
-        start = now + 0.01 + i * spacing;
-      osc.type = wave;
-      osc.frequency.value = frequency;
-      const level = spacing ? 1 : 1 / frequencies.length;
+    // The master approaches zero gradually. Even a muted first note could
+    // otherwise sound during that fade or when the volume is raised later.
+    if (volume === 0) return;
+    try {
+      frequencies.forEach((frequency, i) => {
+        if (frequency < 20 || frequency >= this.context.sampleRate / 2) return;
+        const osc = this.context.createOscillator(),
+          gain = this.context.createGain(),
+          start = now + 0.01 + i * spacing;
+        osc.type = wave;
+        osc.frequency.value = frequency;
+        const level = spacing ? 1 : 1 / frequencies.length;
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(level, start + ATTACK_SECONDS);
+        gain.gain.setTargetAtTime(0, start + duration - 0.09, 0.025);
+        this.playVoice(osc, gain, start, start + duration + 0.05);
+      });
+    } catch (error) {
+      // Earlier notes may already be scheduled even if a later one failed.
+      this.stopVoices();
+      throw error;
+    }
+  }
+  /**
+   * One 2/4 bar after a two-beat count-in (№022–026). A quarter has 12 ticks.
+   * The nominal end, including trailing rests, is 0.05 + 4 * 60 / bpm seconds
+   * after scheduling. The caller initiates playback from a user gesture.
+   */
+  async rhythm(
+    events: readonly RhythmEvent[],
+    bpm: number,
+    volume: number,
+  ): Promise<boolean> {
+    if (
+      !Array.isArray(events) ||
+      events.length > 8 ||
+      !Number.isFinite(bpm) ||
+      bpm < 48 ||
+      bpm > 100 ||
+      !Number.isFinite(volume) ||
+      volume < 0 ||
+      volume > 1
+    )
+      throw new RangeError('Invalid rhythm settings');
+    // Take a snapshot before awaiting resume. A pending browser gesture must
+    // not let later edits change the bounds or the rhythm being heard.
+    const bar: RhythmEvent[] = [];
+    let end = 0;
+    for (const event of events) {
+      const start = event?.start;
+      const ticks = event?.ticks;
+      if (
+        !Number.isInteger(start) ||
+        start < end ||
+        !Number.isInteger(ticks) ||
+        ticks < 3 ||
+        start + ticks > 24
+      )
+        throw new RangeError('Invalid or overlapping rhythm event');
+      bar.push({ start, ticks });
+      end = start + ticks;
+    }
+
+    const generation = ++this.generation;
+    try {
+      await this.context.resume();
+    } catch (error) {
+      // Disposing the engine while permission is pending can reject resume.
+      if (generation !== this.generation) return false;
+      throw error;
+    }
+    if (generation !== this.generation) return false;
+    this.stop();
+    this.stopVoices();
+    const now = this.context.currentTime;
+    const origin = now + 0.05;
+    const beat = 60 / bpm;
+    const tick = beat / 12;
+    this.master.gain.setTargetAtTime(volume * 0.35, now, 0.005);
+    // Muting must be exact even while the shared master is still fading.
+    const level = volume === 0 ? 0 : 0.6;
+    const sound = (hz: number, start: number, until: number) => {
+      const osc = this.context.createOscillator();
+      const gain = this.context.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = hz;
+      const fade = until - 0.025;
       gain.gain.setValueAtTime(0, start);
       gain.gain.linearRampToValueAtTime(level, start + ATTACK_SECONDS);
-      gain.gain.setTargetAtTime(0, start + duration - 0.09, 0.025);
-      osc.connect(gain);
+      gain.gain.setValueAtTime(level, fade);
+      gain.gain.linearRampToValueAtTime(0, until);
+      this.playVoice(osc, gain, start, until, fade);
+    };
+    try {
+      sound(880, origin, origin + 0.07);
+      sound(880, origin + beat, origin + beat + 0.07);
+      const downbeat = origin + 2 * beat;
+      for (const { start, ticks } of bar) {
+        // A short gap separates repeated attacks. A tie is one long event.
+        sound(
+          440,
+          downbeat + start * tick,
+          downbeat + (start + ticks) * tick - 0.025,
+        );
+      }
+    } catch (error) {
+      this.stopVoices();
+      throw error;
+    }
+    return true;
+  }
+  private playVoice(
+    oscillator: OscillatorNode,
+    gain: GainNode,
+    start: number,
+    stop: number,
+    fade?: number,
+  ) {
+    const disconnect = () => {
+      this.voices.delete(oscillator);
+      oscillator.disconnect();
+      gain.disconnect();
+    };
+    oscillator.onended = disconnect;
+    this.voices.set(oscillator, { gain, start, fade });
+    try {
+      oscillator.connect(gain);
       gain.connect(this.master);
-      this.voices.set(osc, { gain, start });
-      osc.onended = () => {
-        this.voices.delete(osc);
-        osc.disconnect();
-        gain.disconnect();
-      };
-      osc.start(start);
-      osc.stop(start + duration + 0.05);
-    });
+      oscillator.start(start);
+      oscillator.stop(stop);
+    } catch (error) {
+      oscillator.onended = null;
+      disconnect();
+      // A refused scheduled stop may have left an oscillator running.
+      try {
+        oscillator.stop();
+      } catch {
+        // A node that failed to start cannot be stopped.
+      }
+      throw error;
+    }
   }
   samples() {
     this.analyser.getByteTimeDomainData(this.data);
@@ -140,17 +264,24 @@ export class AudioEngine {
    */
   private stopVoices() {
     const now = this.context.currentTime;
-    this.voices.forEach(({ gain, start }, voice) => {
+    this.voices.forEach(({ gain, start, fade }, voice) => {
       try {
         if (start >= now) {
           voice.stop(now);
           return;
         }
+        // Cancelling a linear fade in progress would snap back up to full
+        // level. It already reaches silence within the next 25 ms.
+        if (fade !== undefined && now >= fade) return;
         const from = Math.max(now, start + ATTACK_SECONDS + 0.001);
         gain.gain.cancelScheduledValues(from);
         gain.gain.setTargetAtTime(0, from, RELEASE_CONSTANT);
         voice.stop(from + RELEASE_SECONDS);
-      } catch {}
+      } catch {
+        // A browser refusing a second stop must not play future notes.
+        voice.disconnect();
+        gain.disconnect();
+      }
     });
     this.voices.clear();
   }

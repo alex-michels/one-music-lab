@@ -133,6 +133,12 @@ const exerciseFields = {
 export const exerciseSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     ...exerciseFields,
+    kind: z.literal('dictation'),
+    id: z.literal('rhythm-dictation'),
+    topicId: z.literal('beat-division'),
+  }),
+  z.strictObject({
+    ...exerciseFields,
     kind: z.literal('study'),
     topicId: z.enum([
       'sound',
